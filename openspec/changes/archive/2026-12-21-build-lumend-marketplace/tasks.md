@@ -79,31 +79,35 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
   - Scope · My activity, pembayaran, hak tarik dan klaim, tanda terima, status pending per hash dan jalur baca langsung jika indexer tertinggal.
   - Acceptance · Dua tab, refresh saat pending, respons hilang dan pergantian profil tidak memicu pembayaran kedua atau sukses palsu. Transaksi yang sudah terkonfirmasi tidak ditimpa snapshot lama. Tanpa RPC, hanya data lama berlabel yang tersedia.
   - Evidence · Rekaman keadaan antara, pemeriksaan keyboard, desktop dan 390 px, network dan console, hash dan perubahan saldo.
-- [ ] 3.4 Siapkan layanan dan uji pemulihan. OPS-01, IDX-02, API-01
+- [x] 3.4 Siapkan layanan dan uji pemulihan. OPS-01, IDX-02, API-01
   - Depends · 3.1
   - Scope · Konfigurasi Vercel, systemd user di VPS, HTTPS, Supabase dengan TLS dan role terbatas, kesiapan layanan, log aman, pemantauan worker dan TTL, cadangan terpisah serta pemilihan provider.
   - Acceptance · Restart mempertahankan data. Restore terisolasi diikuti pengejaran ledger menghasilkan saldo yang sama. Provider salah atau tertinggal tidak menurunkan checkpoint.
   - Evidence · Uji health, restart, restore dan pergantian provider. Catat lingkungan dan keterbatasan setiap layanan.
-- [ ] 3.5 Pasang dan verifikasi dua instance Testnet. MKT-05, IDX-01, OPS-01, DEMO-01
+  - Hasil · Vercel dan worker non-root aktif. Setelah restart, kedua checkpoint maju dari 6369043 ke 6369044 tanpa perubahan 10 event. Restore cadangan ledger 6368868 ke database lokal mengejar 6369046. Semua posisi, saldo dan hash cocok dengan Supabase dan Testnet. Gangguan, jaringan salah dan provider tertinggal disimulasikan lokal. Pemulihan memakai koneksi baru ke endpoint Testnet yang sama.
+- [x] 3.5 Pasang dan verifikasi dua instance Testnet. MKT-05, IDX-01, OPS-01, DEMO-01
   - Depends · 1.2, 2.5, 3.3, 3.4. Jalankan ketika deployment Testnet diizinkan.
   - Scope · Gunakan satu Wasm. Catat dua identitas deployment, periksa konfigurasi on-chain dan jalankan worker dari ledger masing-masing.
   - Acceptance · Hash Wasm cocok, contract ID berbeda, unit tepat, aset benar, indexer mengejar kepala jaringan. UI menolak manifest yang tertukar.
   - Evidence · Manifest tanpa rahasia, tautan deployment, hasil baca profil dan checkpoint awal.
+  - Hasil · [Dua deployment](../../../../docs/testnet-deployments.json) pada ledger 6368839 dan 6368840 memakai Wasm sama dengan waktu 86400 dan 60 detik per unit. Pemeriksaan on-chain dan TTL lulus. Kedua checkpoint siap di 6368859 dan terus maju. Uji manifest tertukar memakai fixture.
 
 ## 4. Demo dan bukti Full Orbit
 
-- [ ] 4.1 Jalankan dua perjalanan Testnet. DEMO-01, DEMO-02, SET-04, UX-03
+- [x] 4.1 Jalankan dua perjalanan Testnet. DEMO-01, DEMO-02, SET-04, UX-03
   - Depends · 3.5
   - Scope · A dari penawaran Standard 30 hari hingga lunas dini. B dari permintaan Accelerated 7 menit hingga klaim. Gunakan 100 XLM, pokok 8 USDC dan bunga 0,20 per posisi. Sertakan satu kegagalan yang dapat dipulihkan.
   - Acceptance · A mengembalikan 50 XLM dua kali dan lender menarik 8,20 USDC. B melepaskan 50 XLM saat bayar 4,10, lender mengklaim sisa 50 XLM mulai detik ke-420 lalu menarik 4,10. Tidak ada klaim ganda.
   - Evidence · Hash, ID, profil, waktu ledger, otorisasi, saldo dan biaya. Labeli waktu yang dipotong dan kegagalan yang disimulasikan.
+  - Hasil · [Bukti dua posisi dan sepuluh transaksi](../../../../docs/testnet-rehearsal.md#verified-on-21-december-2026). Penandatanganan memakai akun CLI khusus Testnet. Simulasi penolakan terjadi sebelum penandatanganan. Klaim pada 16:00:47 UTC terjadi 20 detik setelah tenggat. Simulasi terlalu dini dan klaim ulang ditolak.
 - [x] 4.2 Uji pemahaman dan penerimaan syarat. DEMO-02, UX-02
   - Depends · 3.2
   - Scope · Tunjukkan akad identik di kedua sisi. Uji pemahaman saat harga jatuh, setelah membayar separuh dan ketika telat.
   - Acceptance · Catat keberatan terhadap biaya dan kesediaan mengunci dana. Bila belum ada responden, tandai belum tervalidasi.
-  - Evidence · [Ketentuan kedua sisi dan batas validasi](../../../docs/testnet-rehearsal.md#compare-terms-with-no-wallet). Tampilan kedua sisi diuji lokal. Belum ada responden. Pemahaman dan kesediaan pengguna belum tervalidasi. Jangan menghubungi pihak luar tanpa persetujuan.
-- [ ] 4.3 Verifikasi checkout bersih dan bukti juri. DEMO-01, DEMO-02
+  - Evidence · [Ketentuan kedua sisi dan batas validasi](../../../../docs/testnet-rehearsal.md#compare-terms-with-no-wallet). Tampilan kedua sisi diuji lokal. Belum ada responden. Pemahaman dan kesediaan pengguna belum tervalidasi. Jangan menghubungi pihak luar tanpa persetujuan.
+- [x] 4.3 Verifikasi checkout bersih dan bukti juri. DEMO-01, DEMO-02
   - Depends · 4.1, 4.2
   - Scope · Validasi OpenSpec, lint, build, tes, petunjuk menjalankan, contoh konfigurasi aman dan bukti tanpa wallet.
   - Acceptance · Orang lain dapat menjalankan aplikasi dari nol dan membedakan Testnet, replay, contoh dan hal yang belum selesai.
   - Evidence · Revisi teruji, perintah, hasil, hambatan dan status tiap skenario. Arsipkan perubahan setelah implementasi diverifikasi. Publikasi tetap tindakan terpisah.
+  - Hasil · Checkout bersih `0dd4f7c` lulus `pnpm check`, uji dua tab dan pembandingan syarat. Di Vercel, dua halaman posisi tanpa wallet pada lebar 1440 dan 390 px menampilkan saldo dan sepuluh tautan sesuai transaksi. [Cara memeriksa bukti](../../../../docs/testnet-rehearsal.md#recheck-the-evidence) menyertakan manifest dan hash. Penolakan wallet di browser diuji dengan simulasi. Tanda tangan ekstensi dan minat pengguna belum diuji.
