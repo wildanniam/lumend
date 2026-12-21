@@ -254,6 +254,7 @@ function Loan({ id }: { id: string }) {
   const allowed = (!!fresh && !readError) || !fallback
   const now = direct?.closeTime ?? data?.meta.indexedCloseTime ?? null
   const role = p && side(p, wallet.address)
+  const settled = p?.dueAt && !p.unresolved && p.remainingDue === "0"
   // A failed signature alone says nothing about a listing. Only return to the
   // market after the contract or a refreshed index confirms the match was lost.
   const lost = checkRace && p && !p.unresolved && !p.rights.accept && !role
@@ -311,8 +312,10 @@ function Loan({ id }: { id: string }) {
           <section className="card pad actions">
             {p.dueAt ? (
               <div className="deadline">
-                <strong>{timeLeft(p.dueAt, now)}</strong>
-                <p>Repayment deadline · {date(p.dueAt)}</p>
+                <strong>{settled || p.unresolved ? state(p) : timeLeft(p.dueAt, now)}</strong>
+                <p>
+                  {settled ? "Original deadline" : "Repayment deadline"} · {date(p.dueAt)}
+                </p>
               </div>
             ) : (
               <div className="deadline">
