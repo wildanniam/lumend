@@ -9,7 +9,7 @@ import { type Intent, readPosition, toPosition, type Update } from "../../../wal
 import { useDesk, useIndexed } from "../../context"
 import { Icon } from "../../icons"
 import { Events } from "../../lists"
-import { date, side, state, timeLeft, units } from "../../numbers"
+import { date, percentage, side, state, timeLeft, units } from "../../numbers"
 import { Consequences, Downside, Evidence, LoanTerms, WalletButton } from "../../parts"
 import { Payment } from "../../repayment"
 
@@ -134,6 +134,30 @@ function Rights({
         )}
       </>
     )
+  if (!role && p.acceptedAt && p.remainingDue === "0" && p.lockedXlm === "0" && !r.withdraw) {
+    const returned = percentage(position.released, terms.collateral)
+    return (
+      <div className="settlement">
+        <h2>Collateral returned</h2>
+        <strong>{returned}</strong>
+        <div className="unlock-track" aria-hidden="true">
+          <div
+            style={{ width: `${(Number(position.released) / Number(terms.collateral)) * 100}%` }}
+          />
+        </div>
+        <dl className="figures">
+          <div>
+            <dt>To borrower</dt>
+            <dd>{units(p.released)} XLM</dd>
+          </div>
+          <div>
+            <dt>To lender</dt>
+            <dd>{units(p.claimedXlm)} XLM</dd>
+          </div>
+        </dl>
+      </div>
+    )
+  }
   if (!wallet.address)
     return (
       <>

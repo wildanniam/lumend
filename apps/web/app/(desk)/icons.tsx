@@ -1,5 +1,12 @@
 const paths = {
-  overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  overview:
+    "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z",
+  panel: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 0v16",
+  layers: "m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
+  lab: "M9 3h6M10 3v6L4 19a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2L14 9V3M7 14h10",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.3",
+  unlock: "M7 10V7a5 5 0 0 1 9.9-1M5 10h14v11H5zM12 14v3",
   borrow: "M19 5 5 19M5 8v11h11",
   lend: "M5 19 19 5M19 16V5H8",
   activity: "M3 10a9 9 0 1 1 1 6M3 4v6h6m3-3v6l3 2",
@@ -41,62 +48,24 @@ export function Mark() {
   )
 }
 
-// Four equal segments give the example a physical scale. All exact amounts
-// appear in text, including partial segments and base-unit rounding.
-export function Collateral({ fraction }: { fraction: number }) {
+export function Token({ asset, size = 24 }: { asset: "XLM" | "USDC"; size?: number }) {
   return (
-    <svg viewBox="0 0 238 218" aria-hidden="true" className="plates">
-      <defs>
-        <linearGradient id="plate" x2=".95" y2=".5">
-          <stop stopColor="#e2ff9e" />
-          <stop offset="1" stopColor="#b5ed76" />
-        </linearGradient>
-        <linearGradient id="held" x2=".9" y2=".6">
-          <stop stopColor="#90deff" stopOpacity=".96" />
-          <stop offset="1" stopColor="#4c8bff" stopOpacity=".8" />
-        </linearGradient>
-        <pattern id="strokes" width="3.8" height="3.8" patternUnits="userSpaceOnUse">
-          <path d="M1 0v4" stroke="white" strokeOpacity=".42" strokeWidth=".85" />
-        </pattern>
-      </defs>
-      {[3, 2, 1, 0].map((i) => {
-        const unlocked = Math.min(1, Math.max(0, fraction * 4 - i))
-        return (
-          <g key={i} transform={`translate(119 ${79 + i * 21})`}>
-            <g style={{ transform: `translateY(${-22 * unlocked}px)` }} className="plate">
-              <path
-                d="M-93 0v11q0 4 7 7l78 36q8 4 16 0l78-36q7-3 7-7V0"
-                fill={unlocked ? "#7fc469" : "#2151de"}
-                stroke="#dfffff"
-                strokeWidth="1"
-              />
-              <path d="M-93 0v11q0 4 7 7l78 36q8 4 16 0l78-36q7-3 7-7V0" fill="url(#strokes)" />
-              <path
-                d="M-86-6 -9-43Q0-47 9-43L86-6Q100 0 86 6L9 43Q0 47-9 43L-86 6Q-100 0-86-6Z"
-                fill="url(#held)"
-                stroke="#c4e7ff"
-              />
-              <path
-                d="M-86-6 -9-43Q0-47 9-43L86-6Q100 0 86 6L9 43Q0 47-9 43L-86 6Q-100 0-86-6Z"
-                fill="url(#plate)"
-                opacity={unlocked}
-                stroke="white"
-                strokeWidth="1.4"
-              />
-              {!i && (
-                <g
-                  transform="scale(1 .52)"
-                  stroke={unlocked ? "#346339" : "white"}
-                  strokeWidth="5.5"
-                  fill="none"
-                >
-                  <path d="M-29 8A30 30 0 0 1 27-13L-39 20M29-8A30 30 0 0 1-27 13L39-20" />
-                </g>
-              )}
-            </g>
-          </g>
-        )
-      })}
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" fill="none">
+      <circle cx="16" cy="16" r="16" fill={asset === "XLM" ? "#101626" : "#2775ca"} />
+      {asset === "XLM" ? (
+        <path
+          stroke="white"
+          strokeWidth="2.1"
+          d="M7.4 18a8.8 8.8 0 0 1 14.3-8.6M24.6 14A8.8 8.8 0 0 1 10.3 22.6M4 19.7 27 8M5 24 28 12.3"
+        />
+      ) : (
+        <path
+          stroke="white"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          d="M11.8 6.2a10.7 10.7 0 0 0 0 19.6m8.4-19.6a10.7 10.7 0 0 1 0 19.6M16 9v1.9m0 10.2V23m3.5-10c-.9-3.4-7.1-2.8-7.1.4 0 3.8 7.3 1.3 7.3 5.2 0 3.2-6.7 3.7-7.6-.1"
+        />
+      )}
     </svg>
   )
 }

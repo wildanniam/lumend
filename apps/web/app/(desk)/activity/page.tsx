@@ -2,7 +2,7 @@
 import { useState } from "react"
 import { useDesk } from "../context"
 import { Events, Positions } from "../lists"
-import { WalletButton } from "../parts"
+import { ReceiptArt, WalletButton } from "../parts"
 export default function Activity() {
   const { wallet } = useDesk()
   const [events, set] = useState(false)
@@ -10,9 +10,8 @@ export default function Activity() {
     <>
       <div className="page-intro">
         <h1>My activity</h1>
-        <p>Track your listings, loans and receipts in one place.</p>
       </div>
-      <section className="card pad" key={wallet.address}>
+      <section className="card pad personal-history" key={wallet.address}>
         {wallet.address ? (
           <>
             <div className="tabs">
@@ -26,9 +25,10 @@ export default function Activity() {
             {events ? <Events address={wallet.address} /> : <Positions />}
           </>
         ) : (
-          <div className="empty">
+          <div className="empty activity-invite">
+            <ReceiptArt asset="XLM" />
             <h2>Connect to see your activity</h2>
-            <p>Both borrower and lender positions appear here.</p>
+            <p>View your loans, listings and receipts.</p>
             <WalletButton />
           </div>
         )}

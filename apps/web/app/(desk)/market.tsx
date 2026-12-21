@@ -1,10 +1,11 @@
 "use client"
 
 import { type Term, type Terms, totalDue } from "@lumend/shared"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { useDesk } from "./context"
-import { Icon } from "./icons"
+import { Icon, Token } from "./icons"
 import { Positions } from "./lists"
 import { amount, duration, percentage, units } from "./numbers"
 import { Consequences, Downside, LoanTerms, WalletButton } from "./parts"
@@ -20,7 +21,7 @@ function Field({
   change,
 }: {
   title: string
-  unit: string
+  unit: "XLM" | "USDC" | "hours"
   value: string
   change: (s: string) => void
 }) {
@@ -29,13 +30,17 @@ function Field({
       {title}
       <span className="field-box">
         <input
-          inputMode="decimal"
+          inputMode={unit === "hours" ? "numeric" : "decimal"}
+          placeholder={unit === "hours" ? "24" : "0.00"}
           autoComplete="off"
           value={value}
           onChange={(e) => change(e.target.value)}
           maxLength={22}
         />
-        <strong>{unit}</strong>
+        <strong>
+          {unit !== "hours" && <Token asset={unit} size={20} />}
+          {unit}
+        </strong>
       </span>
     </label>
   )
@@ -89,7 +94,6 @@ function CreateListing({ side }: { side: Side }) {
       }}
     >
       <h2>{borrow ? "New request" : "New offer"}</h2>
-      <p>Set your own terms. A match is not guaranteed.</p>
       <fieldset disabled={busy}>
         <Field
           title={borrow ? "You request" : "You offer"}
@@ -103,23 +107,22 @@ function CreateListing({ side }: { side: Side }) {
           value={pledge}
           change={setPledge}
         />
-        <div className="amount-field">Loan duration</div>
-        <div className="quick">
-          {terms.map((t) => (
-            <button key={t} type="button" aria-pressed={term === t} onClick={() => setTerm(t)}>
-              {duration(profile, t)}
-            </button>
-          ))}
+        <fieldset className="amount-field">
+          <legend>Loan duration</legend>
+          <div className="quick">
+            {terms.map((t) => (
+              <button key={t} type="button" aria-pressed={term === t} onClick={() => setTerm(t)}>
+                {duration(profile, t)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="listing-cost">
+          <Field title="Fixed interest" unit="USDC" value={interest} change={setInterest} />
+          <Field title="Listing lifetime" unit="hours" value={hours} change={setHours} />
         </div>
-        <Field
-          title="Fixed interest for this term"
-          unit="USDC"
-          value={interest}
-          change={setInterest}
-        />
-        <Field title="Listing lifetime" unit="hours" value={hours} change={setHours} />
       </fieldset>
-      <p>Term starts at funding, even if you’re offline.</p>
+      {!value && <p>Matching starts the term, even offline. A match is not guaranteed.</p>}
       {filled && !value && (
         <p role="alert">
           Enter positive asset amounts and whole hours. Interest can be zero. Check the total and
@@ -128,7 +131,7 @@ function CreateListing({ side }: { side: Side }) {
       )}
       {value && (
         <>
-          <dl className="figures">
+          <dl className="figures listing-quote">
             <div>
               <dt>Interest for {duration(profile, term)}</dt>
               <dd>{percentage(value.interest, value.principal)}</dd>
@@ -153,6 +156,7 @@ function CreateListing({ side }: { side: Side }) {
       ) : wallet.address ? (
         <button disabled={!value || busy} className="btn solid wide" type="submit">
           {wallet.status === "reviewing" ? "Checking…" : borrow ? "Review request" : "Review offer"}
+          <Icon name="arrow" size={16} />
         </button>
       ) : (
         <WalletButton />
@@ -169,46 +173,47 @@ export function Market({ side }: { side: Side }) {
   const kind = borrow ? "offers" : "requests"
   return (
     <>
-      <div className="page-intro">
+      <div className="page-intro market-heading">
         <h1>{borrow ? "Borrow" : "Lend"} USDC</h1>
-        <p>
-          {borrow
-            ? "Take a funded offer or post your own request."
-            : "Choose an XLM-backed request or set your own lending terms."}
-        </p>
+        <Link href="#create" prefetch={false} className="link jump">
+          <Icon name="plus" size={16} />
+          New {borrow ? "request" : "offer"}
+        </Link>
       </div>
       {profile === "Accelerated" && (
         <p className="message warning">
-          Accelerated Testnet demo. Loan terms last only minutes, even when the borrower is offline.
+          Accelerated Testnet demo. Borrowers have minutes to repay, even offline.
         </p>
       )}
-      <a href="#create" className="link jump">
-        <Icon name="plus" />
-        New {borrow ? "request" : "offer"}
-      </a>
-      <div className="two-pane">
+      <div className="two-pane market">
         <div>
           <section className="card pad">
             <div className="section-heading">
               <h2>{borrow ? "Funded offers" : "Open requests"}</h2>
-              <select
-                aria-label="Filter by term"
-                value={term}
-                onChange={(e) => set(e.target.value)}
-              >
-                <option value="">All terms</option>
-                {terms.map((t) => (
-                  <option value={t} key={t}>
-                    {duration(profile, t)}
-                  </option>
-                ))}
-              </select>
+              <div className="term-filter">
+                <select
+                  aria-label="Filter by term"
+                  value={term}
+                  onChange={(e) => set(e.target.value)}
+                >
+                  <option value="">All terms</option>
+                  {terms.map((t) => (
+                    <option value={t} key={t}>
+                      {duration(profile, t)}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="down" size={15} />
+              </div>
             </div>
             <Positions kind={kind} term={term} key={term} />
           </section>
-          <details className="card sample" open>
+          <details className="card sample">
             <summary>
-              Example {borrow ? "offer" : "request"} <span>Preview only</span>
+              <Token asset={borrow ? "USDC" : "XLM"} size={22} />
+              Example {borrow ? "offer" : "request"}
+              <span>Preview only</span>
+              <Icon name="down" size={16} />
             </summary>
             <LoanTerms terms={sample} profile={profile} />
             <Consequences terms={sample} profile={profile} />

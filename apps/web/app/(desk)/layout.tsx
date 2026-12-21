@@ -10,6 +10,7 @@ import { units } from "./numbers"
 import { Address, WalletButton } from "./parts"
 import { Transaction } from "./transaction"
 import "./desk.css"
+import "./shell.css"
 
 const nav = [
   ["Overview", "overview", "/app"],
@@ -18,6 +19,14 @@ const nav = [
   ["My activity", "activity", "/activity"],
 ] as const
 
+function Loading() {
+  return (
+    <div role="status" className="desk-loading">
+      <Mark />
+      Opening Lumend…
+    </div>
+  )
+}
 function Dashboard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const path = usePathname()
@@ -49,6 +58,43 @@ function Dashboard({ children }: { children: ReactNode }) {
     })
   }, [receipt, wallet.status, d])
   const [showWallet, show] = useState(false)
+  const [collapsed, collapse] = useState(false)
+  const account = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    try {
+      collapse(localStorage.getItem("lumend:sidebar") === "closed")
+    } catch {
+      // Navigation is still usable when browser storage is disabled.
+    }
+  }, [])
+  function toggleSidebar() {
+    collapse(!collapsed)
+    try {
+      localStorage.setItem("lumend:sidebar", collapsed ? "open" : "closed")
+    } catch {
+      // Keep this session's layout.
+    }
+  }
+  useEffect(() => {
+    if (!showWallet) return
+    function dismiss(e: Event) {
+      if (!account.current?.contains(e.target as Node)) show(false)
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        show(false)
+        account.current?.querySelector("button")?.focus()
+      }
+    }
+    document.addEventListener("pointerdown", dismiss)
+    document.addEventListener("focusin", dismiss)
+    document.addEventListener("keydown", handleEscape)
+    return () => {
+      document.removeEventListener("pointerdown", dismiss)
+      document.removeEventListener("focusin", dismiss)
+      document.removeEventListener("keydown", handleEscape)
+    }
+  }, [showWallet])
   const busy = ["connecting", "reviewing", "signing", "pending"].includes(wallet.status)
   const choose = (next: Profile) => {
     const deployment = deployments.find((item) => item.profile === next)
@@ -60,19 +106,14 @@ function Dashboard({ children }: { children: ReactNode }) {
   const href = (page: string) =>
     `${page}${page.includes("?") ? "&" : "?"}${d ? `deployment=${encodeURIComponent(d.deployment)}` : `profile=${profile}`}`
   const unknown = requested !== null && !d
-  if (!data && !error)
-    return (
-      <p className="desk-loading" role="status">
-        Opening Lumend…
-      </p>
-    )
+  if (!data && !error) return <Loading />
   return (
     <Desk value={{ profile, deployment: d, href, wallet, busy, confirmed }}>
-      <div className="desk">
+      <div className="desk" data-collapsed={collapsed}>
         <a className="skip-actions" href="#desk-content">
           Skip to content
         </a>
-        <aside className="rail">
+        <aside id="sidebar" className="rail">
           <Link className="wordmark" href="/">
             <Mark />
             Lumend
@@ -85,7 +126,7 @@ function Dashboard({ children }: { children: ReactNode }) {
                 aria-current={path === route ? "page" : undefined}
               >
                 <Icon name={icon} />
-                {title}
+                <span>{title}</span>
               </Link>
             ))}
           </nav>
@@ -95,13 +136,29 @@ function Dashboard({ children }: { children: ReactNode }) {
               Wallet check
             </Link>
             <a href="https://lab.stellar.org/" rel="noreferrer" target="_blank">
+              <Icon name="lab" size={17} />
               Stellar Lab
-              <Icon name="lend" size={15} />
+              <Icon name="lend" size={14} />
             </a>
           </div>
         </aside>
         <section className="stage">
           <header className="deskbar">
+            <button
+              type="button"
+              className="rail-toggle"
+              aria-expanded={!collapsed}
+              aria-controls="sidebar"
+              aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+              title={collapsed ? "Show sidebar" : "Hide sidebar"}
+              onClick={toggleSidebar}
+            >
+              <Icon name="panel" size={20} />
+            </button>
+            <Link className="wordmark compact-brand" href="/">
+              <Mark />
+              Lumend
+            </Link>
             <div className="network-name">
               <span className={d ? "status-dot" : "status-dot offline"} />
               {d ? "Stellar Testnet" : "Testnet preview"}
@@ -136,7 +193,7 @@ function Dashboard({ children }: { children: ReactNode }) {
             {!wallet.address ? (
               <WalletButton />
             ) : (
-              <div className="account">
+              <div className="account" ref={account}>
                 <button
                   type="button"
                   className="btn"
@@ -227,7 +284,7 @@ function Balances() {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="desk-loading">Opening Lumend…</p>}>
+    <Suspense fallback={<Loading />}>
       <Dashboard>{children}</Dashboard>
     </Suspense>
   )

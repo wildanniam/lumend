@@ -1,157 +1,130 @@
 import Link from "next/link"
-import { Icon } from "./(desk)/icons"
-import { Stack } from "./landing/sculpture"
-import { Steps } from "./landing/steps"
+import { Icon, Mark } from "./(desk)/icons"
 import Story from "./landing/story"
 import "./landing/cobalt.css"
 
 const questions = [
   [
-    "What if XLM falls 30%?",
-    "A price drop never triggers a sale of your collateral. You have until the agreed deadline to repay. Each payment releases a proportional share of your XLM.",
-  ],
-  [
-    "What if I miss the deadline?",
-    "At the deadline, the lender can claim any XLM still locked. Everything you’ve already unlocked stays in your wallet. Repay in full before the deadline and there’s nothing left to claim.",
+    "What happens if I miss the deadline?",
+    "The lender can claim the XLM still locked at the deadline. You keep any XLM you’ve already unlocked.",
   ],
   [
     "Can a lender lose money?",
-    "Yes. If a borrower pays only 41 USDC and the remaining 500 XLM is worth 35 USDC, the lender recovers 76 USDC in value on an 80 USDC loan. That’s a loss of 4 USDC before fees.",
+    "Yes. Say you lend 80 USDC. If you receive 41 USDC and claim 500 XLM worth $35, you recover about $76 before fees.",
   ],
   [
     "Who sets the terms?",
-    "The person posting the request or offer chooses the principal, XLM collateral, fixed interest and duration. Standard terms are 7, 14 or 30 days. The accelerated Testnet demo uses minutes instead.",
+    "Borrowers can request a loan and lenders can post an offer. Whoever posts chooses the amount, collateral, fixed interest and term. Matching is never guaranteed.",
   ],
   [
-    "Can I cancel a listing?",
-    "Yes, while it’s open. Listings last 24 hours by default. Cancel or wait for expiry, then refund your deposit separately. If someone accepts first, the loan starts immediately. A match is never guaranteed.",
+    "Can I cancel?",
+    "Cancel an open listing or let it expire, then collect your refund. Once someone accepts, the loan starts immediately.",
   ],
   [
     "Where are my funds held?",
-    "A Stellar smart contract holds XLM for a request or USDC for an offer. Once matched, the borrower receives USDC and the XLM stays in escrow. Lumend runs on Stellar Testnet with test assets only.",
+    "A Stellar smart contract holds the deposit. When a loan starts, the borrower gets USDC and the contract holds the XLM. Lumend uses Testnet assets only.",
   ],
 ]
 
-function Receipt() {
+// Historical transactions from the two loans in docs/testnet-rehearsal.md.
+const receipts = [
+  {
+    term: "30 days",
+    status: "Repaid in full",
+    icon: "check",
+    amount: "8.2 USDC",
+    tx: "ff3d5bc83db4cdc647a32df8d635eebfb0395c7209f6a9b90aac1e7980a37a98",
+  },
+  {
+    term: "7 min demo",
+    status: "Collateral claimed",
+    icon: "clock",
+    amount: "50 XLM",
+    tx: "dbe40f8aa7d72a94c71e5eefa0989751ad832168db92df7e4d86eedbf21c70d9",
+  },
+] as const
+
+function Brand() {
   return (
-    <section className="proof" id="receipt">
-      <div className="wrap band">
-        <span className="eyebrow">Stellar · Sample receipt</span>
-        <div className="inline section-title">
-          <h2>
-            Follow every
-            <br />
-            repayment.
-          </h2>
-          <p>Here’s what happens when the borrower pays half of an 82 USDC balance.</p>
-        </div>
-        <div className="receipt-grid">
-          <div className="primary">
-            <span className="label">Borrower repaid</span>
-            <strong>
-              41 <small>USDC</small>
-            </strong>
-            <Stack percent={50} />
-          </div>
-          <div>
-            <span className="label">XLM released</span>
-            <strong>
-              +500 <small>XLM</small>
-            </strong>
-            <p>Locked &nbsp; 1,000 → 500</p>
-          </div>
-          <div>
-            <span className="label">Lender can withdraw</span>
-            <strong>
-              +41 <small>USDC</small>
-            </strong>
-            <p>Available &nbsp; 0 → 41</p>
-          </div>
-        </div>
-        <details>
-          <summary>
-            Illustration only · No on-chain transaction{" "}
-            <span>
-              View receipt <Icon name="plus" size={17} />
-            </span>
-          </summary>
-          <dl>
-            {[
-              ["Original loan", "80 USDC · 30 days"],
-              ["Fixed interest", "2 USDC"],
-              ["Outstanding", "82 → 41 USDC"],
-              ["Collateral in escrow", "1,000 → 500 XLM"],
-              ["Available to lender", "0 → 41 USDC"],
-            ].map(([dt, dd]) => (
-              <div className="inline" key={dt}>
-                <dt>{dt}</dt>
-                <dd>{dd}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </div>
-    </section>
+    <Link prefetch={false} href="#intro" className="brand">
+      <Mark />
+      Lumend
+    </Link>
   )
 }
 
 export default function Home() {
   return (
-    <div className="cobalt">
+    <div className="cobalt" id="intro">
+      <header className="landing-width mast">
+        <Brand />
+        <nav aria-label="Main">
+          <Link prefetch={false} href="#how">
+            How it works
+          </Link>
+          <Link prefetch={false} href="#receipt">
+            Testnet loans
+          </Link>
+          <Link prefetch={false} href="#faq">
+            FAQ
+          </Link>
+        </nav>
+        <div className="mast-actions">
+          <span>
+            <span className="network-prefix">Stellar</span> Testnet
+          </span>
+          <Link href="/app" className="launch" prefetch={false}>
+            Launch App <Icon name="lend" size={17} />
+          </Link>
+        </div>
+      </header>
       <main>
         <Story />
-        <Steps />
-        <Receipt />
-        <section id="faq" className="wrap band faq">
+        <section id="receipt" className="landing-width split">
+          <h2>Testnet loans</h2>
           <div>
-            <span className="eyebrow">FAQ</span>
-            <h2>Good to know.</h2>
+            {receipts.map(({ term, status, amount, tx, icon }) => (
+              <a
+                key={tx}
+                href={`https://stellar.expert/explorer/testnet/tx/${tx}`}
+                className="tx"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="tx-icon">
+                  <Icon name={icon} />
+                </span>
+                <div>
+                  <strong>{status}</strong>
+                  <span>{term} · 8 USDC loan</span>
+                </div>
+                <b>{amount}</b>
+                <Icon name="lend" />
+              </a>
+            ))}
           </div>
+        </section>
+        <section id="faq" className="landing-width split">
+          <h2>FAQ</h2>
           <div>
-            {questions.map(([question, answer]) => (
-              <details key={question}>
+            {questions.map(([q, a]) => (
+              <details key={q}>
                 <summary>
-                  {question}
+                  {q}
                   <Icon name="plus" />
                 </summary>
-                <p>{answer}</p>
+                <p>{a}</p>
               </details>
             ))}
           </div>
         </section>
       </main>
-      <footer className="sky">
-        <div className="wrap">
-          <div className="inline closing">
-            <div>
-              <h2>
-                Borrow on
-                <br />
-                your terms.
-              </h2>
-              <Link href="/app" prefetch={false} className="launch">
-                Launch App <Icon name="arrow" />
-              </Link>
-            </div>
-            <Stack percent={100} />
-          </div>
-          <nav className="inline" aria-label="Footer">
-            <a href="#how">How it works</a>
-            <a href="#receipt">Sample receipt</a>
-            <a href="#faq">FAQ</a>
-            <a href="#intro">Back to top ↑</a>
-          </nav>
-          <svg viewBox="0 0 1050 192" className="wordmark" role="img" aria-label="Lumend">
-            <title>Lumend</title>
-            <text textLength="1022" lengthAdjust="spacingAndGlyphs" x="0" y="171">
-              LUMEND
-            </text>
-          </svg>
-          <div className="inline fine">
-            <span>© Lumend</span>
-            <span>Stellar Testnet · Test assets only</span>
-          </div>
-        </div>
+      <footer className="landing-width">
+        <Brand />
+        <span className="test-network">Stellar Testnet · Test assets only</span>
+        <Link href="/app" prefetch={false} className="launch">
+          Launch App <Icon name="lend" size={17} />
+        </Link>
       </footer>
     </div>
   )

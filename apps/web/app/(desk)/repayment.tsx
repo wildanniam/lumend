@@ -2,8 +2,9 @@
 import { formatUnits, type Terms, totalDue } from "@lumend/shared"
 import { useState } from "react"
 import { useDesk } from "./context"
-import { Collateral, Icon } from "./icons"
-import { duration, preview, units } from "./numbers"
+import { Icon, Token } from "./icons"
+import { amount, preview, units } from "./numbers"
+import { ReleasePlot } from "./spotlight"
 
 type PaymentProps = {
   terms: Terms
@@ -13,43 +14,31 @@ type PaymentProps = {
   disabled?: boolean
 }
 export function Payment({ terms, paid = 0n, released = 0n, submit, disabled }: PaymentProps) {
-  const { busy, wallet, profile } = useDesk()
+  const { busy, wallet } = useDesk()
   const due = totalDue(terms) - paid
   const [text, set] = useState(() => formatUnits(due > 1n ? due / 2n : due))
-  const result = preview(terms, text, paid, released)
+  const result =
+    !submit && amount(text) === 0n
+      ? { payment: 0n, releasing: 0n, remaining: due, locked: terms.collateral }
+      : preview(terms, text, paid, released)
   const fraction = Number(((result?.releasing ?? 0n) * 10000n) / terms.collateral) / 10000
   const ratio = Number((released * 10000n) / terms.collateral) / 10000
   return (
     <div className={submit ? "payment" : "example"}>
       {!submit && (
-        <div className="release-art">
-          <div className="eyeline">
-            <Icon name="lock" size={15} />
-            Collateral preview
-          </div>
-          <Collateral fraction={fraction} />
-          <div
-            className={
-              result && units(result.releasing).length > 5
-                ? "release-result long"
-                : "release-result"
-            }
-          >
-            <strong>
-              {result ? units(result.releasing) : "—"} <small>XLM</small>
-            </strong>
-            <p>Would return to your wallet</p>
-          </div>
-          <span className="art-badge">Example only</span>
-        </div>
+        <ReleasePlot
+          terms={terms}
+          payment={result?.payment}
+          returned={result?.releasing}
+          onChange={set}
+        />
       )}
       <section className="calculator">
         <h2>{submit ? "Repay USDC" : "Try a repayment"}</h2>
         {!submit && (
-          <p>
-            Borrow {units(terms.principal)} USDC for {duration(profile, terms.term)} against{" "}
-            {units(terms.collateral)} XLM. Repay {units(due)} USDC including {units(terms.interest)}{" "}
-            USDC fixed interest.
+          <p className="calc-terms">
+            {units(terms.principal)} USDC + {units(terms.interest)} interest ·{" "}
+            {units(terms.collateral)} XLM locked
           </p>
         )}
         <label className="amount-field">
@@ -64,7 +53,10 @@ export function Payment({ terms, paid = 0n, released = 0n, submit, disabled }: P
               aria-describedby="repayment-result"
               onChange={(e) => set(e.target.value)}
             />
-            <strong>USDC</strong>
+            <strong>
+              <Token asset="USDC" size={20} />
+              USDC
+            </strong>
           </span>
         </label>
         <div className="quick">
@@ -90,10 +82,12 @@ export function Payment({ terms, paid = 0n, released = 0n, submit, disabled }: P
               least one unit of collateral.
             </p>
           )}
-          <div className="unlock-track" aria-hidden="true">
-            <div style={{ width: `${ratio * 100}%` }} />
-            <div style={{ width: `${fraction * 100}%` }} />
-          </div>
+          {submit && (
+            <div className="unlock-track" aria-hidden="true">
+              <div style={{ width: `${ratio * 100}%` }} />
+              <div style={{ width: `${fraction * 100}%` }} />
+            </div>
+          )}
           <dl className="figures">
             {released > 0n && (
               <div>
@@ -101,10 +95,12 @@ export function Payment({ terms, paid = 0n, released = 0n, submit, disabled }: P
                 <dd>{units(released)} XLM</dd>
               </div>
             )}
-            <div>
-              <dt>Would release</dt>
-              <dd className="positive">{result ? `${units(result.releasing)} XLM` : "—"}</dd>
-            </div>
+            {submit && (
+              <div>
+                <dt>Would release</dt>
+                <dd className="positive">{result ? `${units(result.releasing)} XLM` : "—"}</dd>
+              </div>
+            )}
             <div>
               <dt>Still locked</dt>
               <dd>{result ? `${units(result.locked)} XLM` : "—"}</dd>
