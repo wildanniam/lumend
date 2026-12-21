@@ -1,0 +1,31 @@
+{
+  "name": "lumend",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24.18.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @lumend/web dev",
+    "build": "pnpm --filter @lumend/web build",
+    "start": "pnpm --filter @lumend/web start",
+    "preflight": "pnpm --filter @lumend/worker preflight",
+    "lint": "biome check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "spec": "openspec validate --all --strict --no-interactive",
+    "check:rust": "cargo fmt --all -- --check && cargo clippy --locked --workspace --all-targets -- -D warnings && cargo test --locked --workspace",
+    "build:wasm": "PATH=\"$PWD/.tools/bin:$PATH\" stellar contract build --locked --package lumend",
+    "check": "pnpm spec && pnpm lint && pnpm typecheck && pnpm test && pnpm check:rust && pnpm build:wasm && pnpm build",
+    "setup:stellar": "bash scripts/setup-stellar.sh"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@fission-ai/openspec": "1.3.1",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}

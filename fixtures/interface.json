@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "Unauthorized": 1,
+    "Unavailable": 2,
+    "Expired": 3,
+    "TooEarly": 4,
+    "StalePreview": 5,
+    "InvalidAmount": 6,
+    "NothingDue": 7,
+    "InvalidTerm": 8,
+    "InvalidWindow": 9
+  },
+  "actions": [
+    "post_request",
+    "fund_offer",
+    "cancel",
+    "refund",
+    "accept",
+    "repay",
+    "withdraw_usdc",
+    "claim_remaining"
+  ],
+  "roles": {
+    "post_request": "Maker",
+    "fund_offer": "Maker",
+    "cancel": "Maker",
+    "refund": "Maker",
+    "accept": "Taker",
+    "repay": "Borrower",
+    "withdraw_usdc": "Lender",
+    "claim_remaining": "Lender"
+  }
+}

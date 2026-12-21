@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+:root {
+  --blue: #2748ed;
+  --ink: #101831;
+  --muted: #57627a;
+}
+
+body {
+  color: var(--ink);
+  background: #f5f7fb;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.frame {
+  width: min(1064px, 90%);
+  padding-block: 32px 28px;
+}
+.brand {
+  font-size: 25px;
+  letter-spacing: -1.3px;
+  font-weight: 650;
+}
+.network {
+  font-size: 14px;
+  font-weight: 500;
+  color: #39455d;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: #178a68;
+}
+main {
+  padding-block: 42px;
+}
+.workspace {
+  grid-template-columns: 44% 1fr;
+  border-radius: 25px;
+  overflow: hidden;
+  background: white;
+  box-shadow:
+    0 10px 38px #13285609,
+    0 0 0 1px #111c4010;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 565px;
+  color: white;
+  padding: 48px 44px 35px;
+  background:
+    radial-gradient(ellipse at 32% 46%, #4b7dff 0%, transparent 63%),
+    linear-gradient(135deg, #2a56fe, #1738d8 62%, #101f94);
+}
+h2 {
+  font-weight: 500;
+  font-size: clamp(30px, 3.4vw, 45px);
+  line-height: 1.085;
+  letter-spacing: -0.052em;
+}
+.orbit {
+  position: absolute;
+  width: 94%;
+  top: 53%;
+  left: 51%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+}
+.pair {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.rule {
+  width: 36px;
+  height: 1px;
+  background: #ffffff98;
+}
+.check {
+  align-self: center;
+  padding: 54px clamp(28px, 5.4vw, 74px);
+}
+h1 {
+  font-size: clamp(34px, 3vw, 42px);
+  letter-spacing: -0.05em;
+  line-height: 1.17;
+  font-weight: 550;
+}
+.intro {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.52;
+  margin-top: 12px;
+  max-width: 385px;
+}
+form {
+  margin-top: 34px;
+}
+label {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.018em;
+}
+.wallet {
+  color: #2246d7;
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 28px;
+}
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #fbfcfe;
+  border: 1px solid #d4d9e5;
+  color: var(--ink);
+  border-radius: 11px;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+}
+input::placeholder {
+  color: #788397;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+:focus-visible {
+  outline: 3px solid #98afff;
+  outline-offset: 3px;
+}
+input:focus-visible {
+  border-color: var(--blue);
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+.primary {
+  border-radius: 11px;
+  min-height: 53px;
+  font-size: 16px;
+  font-weight: 550;
+  background: var(--blue);
+  color: white;
+  margin-top: 6px;
+}
+.primary:enabled:hover {
+  background: #1936ce;
+}
+.hint,
+.success,
+[role="alert"],
+.balance {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin-top: 15px;
+}
+.hint {
+  color: var(--muted);
+  text-align: center;
+}
+.success,
+.balance {
+  color: #0b7053;
+}
+.balance {
+  margin-top: 7px;
+}
+[role="alert"] {
+  color: #ad2c26;
+}
+footer {
+  color: var(--muted);
+  font-size: 13px;
+}
+footer a:hover,
+.wallet:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 840px) {
+  .frame {
+    width: min(540px, 92%);
+    padding-block: 20px;
+  }
+  main {
+    padding-block: 24px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 19px;
+  }
+  aside {
+    min-height: 0;
+    padding: 25px 24px;
+  }
+  .orbit {
+    width: 55%;
+    left: 85%;
+    top: 48%;
+  }
+  .pair {
+    display: none;
+  }
+  h2 {
+    font-size: clamp(22px, 5.9vw, 30px);
+  }
+  .check {
+    padding: 28px 24px;
+  }
+  .intro {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  form {
+    margin-top: 22px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  .wallet {
+    min-height: 34px;
+  }
+  footer {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .check,
+  aside {
+    padding-inline: 17px;
+  }
+  footer > div {
+    gap: 10px;
+  }
+}
