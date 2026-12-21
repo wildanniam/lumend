@@ -35,6 +35,9 @@ importers:
       '@stellar/varial-sdk':
         specifier: 7.0.0
         version: 7.0.0
+      buffer:
+        specifier: 6.0.3
+        version: 6.0.3
       next:
         specifier: 16.5.3
         version: 16.5.3(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
