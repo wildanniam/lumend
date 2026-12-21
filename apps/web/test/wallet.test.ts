@@ -123,6 +123,54 @@ test("insufficient reserve/fees, unauthorized, absent or full destination, unava
   assert.throws(() => checkFunds(preview(repay), actor, { ...wallet, xlmRoom: 0n }), /capacity/)
 })
 
+test("Testnet fees are capped per action and cannot change after review", () => {
+  const accept: Intent = {
+    id,
+    position: { ...listing, maker: other, kind: "Offer" },
+    action: "accept",
+  }
+  function quote(intent: Intent, fee: bigint) {
+    const review = { ...preview(intent), fee }
+    const sim = simulate(review)
+    sim.minResourceFee = String(fee - 100n)
+    sim.transactionData.setResourceFee(fee - 100n)
+    return { tx: transaction(review, sim), review }
+  }
+  for (const [intent, limit] of [
+    [post, units("20")],
+    [accept, units("75")],
+  ] as const) {
+    const { tx, review } = quote(intent, limit)
+    verifyEnvelope(tx, deployment, actor, review)
+    assert.throws(
+      () => verifyEnvelope(tx, deployment, actor, { ...review, fee: limit - 1n }),
+      /Unexpected/,
+    )
+    const over = quote(intent, limit + 1n)
+    assert.throws(
+      () => verifyEnvelope(over.tx, deployment, actor, over.review),
+      /XLM Testnet limit/,
+    )
+    const wrong = new Transaction(tx.toXdr(), "other network")
+    assert.throws(
+      () =>
+        verifyEnvelope(
+          wrong,
+          { ...deployment, network: "other network" as typeof TESTNET.passphrase },
+          actor,
+          review,
+        ),
+      /Unexpected/,
+    )
+    const spend = terms.collateral + limit
+    checkFunds(review, actor, { ...wallet, xlm: spend })
+    assert.throws(
+      () => checkFunds(review, actor, { ...wallet, xlm: spend - 1n }),
+      /reserve and fees/,
+    )
+  }
+})
+
 test("SDK assembles the exact source authorization and rejects a substituted transaction", () => {
   const review = preview(repay)
   const tx = transaction(review)

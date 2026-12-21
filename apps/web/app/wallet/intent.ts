@@ -1,4 +1,12 @@
-import { type Deployment, positionId, type Terms, totalDue } from "@lumend/shared"
+import {
+  type Deployment,
+  formatUnits,
+  positionId,
+  TESTNET,
+  TESTNET_FEES,
+  type Terms,
+  totalDue,
+} from "@lumend/shared"
 import {
   Address,
   nativeToScVal,
@@ -149,7 +157,7 @@ export function verifyEnvelope(tx: Transaction, d: Deployment, actor: string, pr
     tx.source !== actor ||
     BigInt(tx.fee) !== fee ||
     fee <= 0n ||
-    fee > 10_000_000n ||
+    d.network !== TESTNET.passphrase ||
     tx.timeBounds?.maxTime !== String(expiresAt) ||
     tx.operations.length !== 1 ||
     op?.type !== "invokeHostFunction" ||
@@ -162,6 +170,12 @@ export function verifyEnvelope(tx: Transaction, d: Deployment, actor: string, pr
     !op.auth[0].rootInvocation.equals(expected)
   ) {
     throw Error("Unexpected call, authorization, expiry or fee. Discard this review.")
+  }
+  const limit = intent.action === "accept" ? TESTNET_FEES.accept : TESTNET_FEES.other
+  if (fee > limit) {
+    throw Error(
+      `Estimated fee exceeds the ${formatUnits(limit)} XLM Testnet limit. Wait and review again.`,
+    )
   }
 }
 

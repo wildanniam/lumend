@@ -32,7 +32,7 @@ function fixture() {
   }
   const native = {
     asset_type: "native",
-    balance: "203.5",
+    balance: "357.5",
     buying_liabilities: "0",
     selling_liabilities: "1",
   }
@@ -51,7 +51,7 @@ function fixture() {
     num_sponsored: 2,
     balances: [native, usdc],
   }
-  const lenderXlm = { ...native, balance: "3.5" }
+  const lenderXlm = { ...native, balance: "157.5" }
   const lenderUsdc = { ...usdc, balance: "16", buying_liabilities: "0", limit: "16.4" }
   const lender = {
     ...borrower,
@@ -92,12 +92,12 @@ test("two independent wallets at the exact thresholds, after sponsored reserves 
   const { request } = fixture()
   const report = await checkTestnet(accounts, request)
   assert.deepEqual(report.wallets?.borrower, {
-    spendable: "201",
+    spendable: "355",
     reserve: "1.5",
     available: "0.4",
     headroom: "16",
   })
-  assert.equal(report.wallets?.lender.spendable, "1")
+  assert.equal(report.wallets?.lender.spendable, "155")
   assert.ok(
     !JSON.stringify(report).includes(accounts.borrower) &&
       !JSON.stringify(report).includes(accounts.lender),
@@ -136,13 +136,13 @@ test("mismatched network, protocol or asset identity cannot trigger wallet reads
   await assert.rejects(checkTestnet(accounts, wrongAsset.request), /Asset mismatch/)
 })
 
-test("one stroop below the minimum fails and increasing base fees require a larger allowance", async () => {
+test("one stroop below the minimum fails and an excessive base fee blocks the rehearsal", async () => {
   const { request, native, ledger } = fixture()
-  native.balance = "203.4999999"
+  native.balance = "357.4999999"
   await assert.rejects(checkTestnet(accounts, request), /spendable XLM/)
-  native.balance = "203.5"
-  ledger.base_fee_in_stroops = 3_000_000
-  await assert.rejects(checkTestnet(accounts, request), /fee allowance/)
+  native.balance = "357.5"
+  ledger.base_fee_in_stroops = 200_000_001
+  await assert.rejects(checkTestnet(accounts, request), /Testnet fee limit/)
 })
 
 test("wrong issuer, frozen, empty, encumbered and full trustlines give distinct guidance", async () => {
@@ -170,7 +170,7 @@ test("lender needs funds and room for interest and the 50 XLM claim", async () =
   lenderUsdc.limit = "16.3999999"
   await assert.rejects(checkTestnet(accounts, request), /lender: need room for 0.4/)
   lenderUsdc.limit = "16.4"
-  lenderXlm.buying_liabilities = "922337203631.9775808"
+  lenderXlm.buying_liabilities = "922337203477.9775808"
   await assert.rejects(checkTestnet(accounts, request), /lender: insufficient XLM receiving/)
 })
 
