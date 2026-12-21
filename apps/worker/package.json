@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit",
     "preflight": "tsx src/preflight.ts",
     "start": "tsx src/main.ts",
-    "test": "tsx --test test/rpc*.test.ts"
+    "test": "tsx --test test/rpc*.test.ts test/ops.test.ts"
   },
   "dependencies": {
     "@lumend/shared": "workspace:*",

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { type Deployment, type Position, positionId } from "@lumend/shared"
+import { databaseConfig } from "@lumend/shared/database"
 import { deployments } from "@lumend/shared/manifest"
 import { StrKey } from "@stellar/stellar-sdk"
 import { Pool, type PoolClient } from "pg"
@@ -10,7 +11,7 @@ function connection() {
   if (!process.env.READ_DATABASE_URL) throw Error("Missing database")
   if (!pool) {
     pool = new Pool({
-      connectionString: process.env.READ_DATABASE_URL,
+      ...databaseConfig(process.env.READ_DATABASE_URL, process.env.READ_DATABASE_CA),
       max: 4,
       connectionTimeoutMillis: 4000,
       idleTimeoutMillis: 10000,

@@ -1,0 +1,19 @@
+[Unit]
+Description=Lumend Testnet event indexer
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/lumend
+EnvironmentFile=%h/.config/lumend/worker.env
+Environment=PATH=%h/.local/lumend-node/bin:/usr/bin:/bin
+ExecStart=%h/.local/lumend-node/bin/node --import tsx apps/worker/src/main.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+NoNewPrivileges=true
+UMask=0077
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

@@ -1,5 +1,6 @@
 import { setTimeout as pause } from "node:timers/promises"
 import { type Deployment, TESTNET } from "@lumend/shared"
+import { databaseConfig } from "@lumend/shared/database"
 import { deployments } from "@lumend/shared/manifest"
 import { Pool } from "pg"
 import { syncOnce } from "./indexer.js"
@@ -9,7 +10,7 @@ const list = deployments(process.env.LUMEND_DEPLOYMENTS)
 if (!list.length || !process.env.WORKER_DATABASE_URL)
   throw Error("Worker needs database and deployment configuration")
 const db = new Pool({
-  connectionString: process.env.WORKER_DATABASE_URL,
+  ...databaseConfig(process.env.WORKER_DATABASE_URL, process.env.WORKER_DATABASE_CA),
   max: 2,
   connectionTimeoutMillis: 10000,
 })
