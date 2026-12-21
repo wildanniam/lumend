@@ -1,0 +1,156 @@
+import assert from "node:assert/strict"
+import { TESTNET } from "@lumend/shared"
+import { chromium, type Page } from "playwright"
+import { positionView } from "../app/data"
+import { keyFor } from "../app/wallet/recovery"
+import { actor, deployment, escrow, fast, id, loan, now } from "../test/fixtures/wallet"
+import { envelope, expected, rpc, txHash } from "./ledger"
+
+// Use only the local Next server. The API, Testnet RPC and extension are controlled fixtures.
+const port = Number(process.argv[2] ?? 3000)
+assert.ok(Number.isInteger(port) && port > 0 && port <= 65535)
+const origin = `http://localhost:${port}`
+const url = `${origin}/loans/${id}?deployment=${deployment.deployment}`
+const key = keyFor(deployment, actor)
+const indexed = {
+  meta: {
+    deployment: deployment.deployment,
+    profile: deployment.profile,
+    contractId: escrow,
+    network: TESTNET.passphrase,
+    source: "indexer",
+    freshness: "stale",
+    indexedThrough: 79,
+    indexedCloseTime: now - 1,
+    historyCoverage: "complete",
+    head: 80,
+    lag: 1,
+    ageSeconds: 1,
+  },
+  position: positionView(id, loan, 79, now - 1),
+  items: [],
+  nextCursor: null,
+}
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).first()
+const seen = (page: Page, text: string) => page.getByText(text).first().waitFor()
+async function review(page: Page) {
+  await seen(page, "Contract read")
+  await button(page, "50%").click()
+  await button(page, "Review repayment").click()
+  await button(page, "Confirm in wallet").waitFor()
+  const dialog = await page.getByRole("dialog").innerText()
+  assert.match(dialog, /4\.10 USDC · Your wallet/)
+  assert.match(dialog, /50 XLM · Lumend escrow/)
+}
+
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+})
+try {
+  const ctx = await browser.newContext({ serviceWorkers: "block" })
+  ctx.setDefaultTimeout(15000)
+  const errors: string[] = []
+  let signs = 0
+  let sends = 0
+  let confirmed = false
+  const approval = Promise.withResolvers<void>()
+  ctx.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)))
+  ctx.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  await ctx.route("**/*", async (route) => {
+    const req = route.request()
+    const target = new URL(req.url())
+    if (target.origin === origin) {
+      if (target.pathname === "/api/deployments")
+        return route.fulfill({ json: { deployments: [deployment, fast] } })
+      if (target.pathname.startsWith("/api/")) return route.fulfill({ json: indexed })
+      return route.continue()
+    }
+    if (target.origin !== new URL(TESTNET.rpcUrl).origin) {
+      errors.push(`Unexpected request to ${target.origin}`)
+      return route.abort()
+    }
+    const { method, params, id } = req.postDataJSON()
+    if (method === "sendTransaction") sends++
+    const result = rpc(method, params, confirmed)
+    return route.fulfill({
+      json: { jsonrpc: "2.0", id, result },
+      headers: { "access-control-allow-origin": "*" },
+    })
+  })
+
+  // Varial SDK 7 uses Freighter's postMessage protocol, including "messagedId".
+  // Only release the known test envelope. Never sign arbitrary page input.
+  await ctx.exposeFunction("approve", async (xdr: string, account: string, network: string) => {
+    signs++
+    assert.equal(xdr, expected)
+    assert.equal(account, actor)
+    assert.equal(network, TESTNET.passphrase)
+    await approval.promise
+    return envelope
+  })
+  await ctx.addInitScript(
+    ({ actor, passphrase }) => {
+      const { approve } = window as unknown as {
+        approve: (tx: string, account: string, network: string) => Promise<string>
+      }
+      window.addEventListener("message", async ({ data }) => {
+        if (data?.source !== "FREIGHTER_EXTERNAL_MSG_REQUEST") return
+        const signedTransaction =
+          data.type === "SUBMIT_TRANSACTION"
+            ? await approve(data.transactionXdr, data.accountToSign, data.networkPassphrase)
+            : undefined
+        window.postMessage(
+          {
+            source: "FREIGHTER_EXTERNAL_MSG_RESPONSE",
+            messagedId: data.messageId,
+            publicKey: actor,
+            isConnected: true,
+            isAllowed: true,
+            networkDetails: { network: "TESTNET", networkPassphrase: passphrase },
+            signerAddress: actor,
+            signedTransaction,
+          },
+          location.origin,
+        )
+      })
+    },
+    { actor, passphrase: TESTNET.passphrase },
+  )
+
+  const first = await ctx.newPage()
+  const second = await ctx.newPage()
+  await first.goto(url)
+  await button(first, "Connect wallet").click()
+  await review(first)
+  await second.goto(url)
+  await review(second)
+  await button(first, "Confirm in wallet").click()
+  await seen(first, "Waiting for wallet")
+  await button(second, "Confirm in wallet").click()
+  await seen(second, "other tab")
+  approval.resolve()
+  const pending = "Checking the saved transaction hash"
+  await Promise.all([seen(first, pending), seen(second, pending)])
+  await first.reload()
+  await seen(first, pending)
+  await seen(first, "Contract read")
+  const stored = () => first.evaluate((k) => localStorage.getItem(k), key)
+  assert.equal(JSON.parse((await stored()) ?? "null")?.hash, txHash)
+  assert.ok(await button(first, "Review repayment").isDisabled())
+  confirmed = true
+  for (const page of [first, second]) {
+    await seen(page, "Confirmed on Stellar Testnet")
+    await seen(page, "Already released")
+    await seen(page, "15.90 USDC")
+    assert.match(await page.locator("main").innerText(), /Already released\s+50 XLM/)
+  }
+  assert.equal(await stored(), null)
+  assert.deepEqual({ signs, sends, errors }, { signs: 1, sends: 1, errors: [] })
+  console.log(
+    "PASS · two tabs, reload, one 4.10 USDC repayment, 50 XLM released (offline fixtures)",
+  )
+} finally {
+  await browser.close()
+}
