@@ -15,6 +15,7 @@ export function deployments(raw: string | undefined): Deployment[] {
       typeof v.deployment !== "string" ||
       !/^[a-zA-Z0-9_-]{1,96}$/.test(v.deployment) ||
       v.network !== TESTNET.passphrase ||
+      typeof v.profile !== "string" ||
       !Object.hasOwn(secondsPerUnit, v.profile) ||
       secondsPerUnit[v.profile] !== v.secondsPerUnit ||
       v.eventVersion !== "v1" ||

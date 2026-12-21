@@ -53,16 +53,7 @@ export function Evidence({
                 : `ledger ${meta.indexedThrough}`}{" "}
               {meta.indexedCloseTime !== null && `· ${date(meta.indexedCloseTime)}`}
             </span>
-            {!current && (
-              <p>
-                Sync delayed
-                {meta.ageSeconds !== null ? ` · ${meta.ageSeconds}s since last check` : ""}
-                {meta.checkedAt !== null && meta.ageSeconds === null
-                  ? ` · last check ${date(meta.checkedAt)}`
-                  : ""}
-                . Deadlines continue on Stellar.
-              </p>
-            )}
+            {!current && <p>Sync delayed. Deadlines continue on Stellar.</p>}
             {meta.historyCoverage === "partial" && (
               <p>Partial history. Some earlier receipts are unavailable.</p>
             )}

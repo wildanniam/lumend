@@ -93,8 +93,10 @@ async function metadata(db: PoolClient, d: Deployment): Promise<Meta> {
     [d.deployment, JSON.stringify(d)],
   )
   const age = s?.checked_at ? Number(s.now) - Number(s.checked_at) : null
-  const current =
-    s?.status === "ready" && s.through === s.head && age !== null && age >= 0 && age < 30
+  // A successful poll is insufficient if the provider stopped advancing.
+  const ledgerAge = s?.close_time ? Number(s.now) - Number(s.close_time) : null
+  const recent = (seconds: number | null) => seconds !== null && seconds >= 0 && seconds < 30
+  const current = s?.status === "ready" && s.through === s.head && recent(age) && recent(ledgerAge)
   return {
     network: d.network,
     deployment: d.deployment,

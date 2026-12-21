@@ -15,13 +15,14 @@ const terms = {
   listingSeconds: "86400",
   term: 7,
 }
+const closeTime = Math.floor(Date.now() / 1000) - 3
 const data = {
   terms,
   kind: "Offer",
   revision: "1",
   maker,
-  postedAt: "20",
-  expiresAt: "86420",
+  postedAt: String(closeTime - 80),
+  expiresAt: String(closeTime + 86320),
   cancelled: false,
   refunded: false,
   borrower: null,
@@ -106,7 +107,8 @@ test("read-only Postgres responses preserve ledger time, profile, pagination and
   assert.equal((await get("health?deployment=a")).meta.freshness, "unavailable")
   await get(market, 503)
   await run(
-    "update lumend.sync_state set through=10,head=10,close_time=100,checked_at=floor(extract(epoch from now())),status='ready'",
+    "update lumend.sync_state set through=10,head=10,close_time=$1,checked_at=floor(extract(epoch from now())),status='ready'",
+    [closeTime],
   )
   for (const [key, id, value] of [
     ["a", large, { ...data, cancelled: true }],
@@ -120,8 +122,8 @@ test("read-only Postgres responses preserve ledger time, profile, pagination and
         borrower,
         lender: maker,
         revision: "2",
-        acceptedAt: "30",
-        dueAt: "101",
+        acceptedAt: String(closeTime - 70),
+        dueAt: String(closeTime + 1),
         paid: "41000000",
         released: "500000000",
       },
@@ -177,9 +179,21 @@ test("read-only Postgres responses preserve ledger time, profile, pagination and
     "1",
   )
   await get(`${activity}events&positionId=2&cursor=${events.nextCursor}`, 400)
-  await run("update lumend.sync_state set close_time=101,gaps='[[1,2]]',through=11,head=11")
+  // A frozen RPC can report the same head on every successful worker poll.
+  await run(
+    "update lumend.sync_state set close_time=floor(extract(epoch from now()))-30,checked_at=floor(extract(epoch from now())) where deployment='a'",
+  )
+  const frozen = await get(detail)
+  assert.equal(frozen.meta.freshness, "stale")
+  assert.equal(frozen.meta.lag, 0)
+  assert.equal(frozen.position.rights.claim, false)
+  assert.equal((await get("health?deployment=b")).meta.freshness, "current")
+  await run("update lumend.sync_state set close_time=$1,gaps='[[1,2]]',through=11,head=11", [
+    closeTime + 1,
+  ])
   const after = await get(detail)
   assert.equal(after.meta.historyCoverage, "partial")
+  assert.equal(after.meta.freshness, "current")
   assert.equal(after.position.rights.claim, true)
   assert.equal(after.position.rights.repay, false)
   assert.equal(after.position.claimedXlm, "0")
