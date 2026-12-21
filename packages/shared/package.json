@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./events": "./src/events.ts",
-    "./preflight": "./src/preflight.ts"
+    "./preflight": "./src/preflight.ts",
+    "./deployment": "./src/deployment.ts",
+    "./manifest": "./src/manifest.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

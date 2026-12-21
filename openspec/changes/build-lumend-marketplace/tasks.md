@@ -46,17 +46,17 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
   - Acceptance · Setiap perubahan posisi sukses punya satu event versi dikenal. Baca, simulasi, kegagalan dan waktu berlalu tidak menghasilkan mutasi terkonfirmasi. Rekonstruksi per revisi sama dengan hasil baca posisi.
   - Evidence · Hash artefak, tipe hasil generate, contoh XDR dan tes lintas Rust dan TypeScript.
   - Batas bukti 2.1–2.5 · `pnpm check` menjalankan uji native, Wasm dan pembacaan XDR di host Soroban lokal dengan akun dan ledger terkontrol. Uji RPC, tanda tangan wallet dan deployment Testnet tetap terpisah.
-- [ ] 2.6 Buat penyimpanan PostgreSQL. IDX-01, IDX-02, OPS-01
+- [x] 2.6 Buat penyimpanan PostgreSQL. IDX-01, IDX-02, OPS-01
   - Depends · 1.1
   - Scope · Migrasi events, positions dan sync_state, kunci unik per deployment, indeks pasar dan alamat, role web dan worker.
   - Acceptance · Migrasi berjalan di database kosong. Dua deployment dapat menyimpan ID lokal yang sama. Tolak duplikasi dan nilai tidak valid. Web tidak bisa menulis.
   - Evidence · Hasil migrasi, uji hak akses dan batas angka.
-- [ ] 2.7 Implementasikan worker event. EVT-01, IDX-01
+- [x] 2.7 Implementasikan worker event. EVT-01, IDX-01
   - Depends · 2.5, 2.6
   - Scope · Baca dari ledger deployment, urutkan event, simpan bukti, posisi dan checkpoint lengkap dalam satu transaksi. Pisahkan stream kedua profil.
   - Acceptance · Halaman kosong atau pendek, dua event satu hash, replay, versi asing dan restart sebelum commit tidak menghilangkan atau menggandakan pembayaran. Ledger kosong tetap memperbarui waktu terproses.
   - Evidence · Log rentang, cursor dan checkpoint, pemeriksaan hasil SQL terhadap fixture kontrak sebelum dan setelah restart.
-- [ ] 2.8 Pulihkan ketertinggalan dan riwayat parsial. IDX-02, IDX-01, SET-05, OPS-01
+- [x] 2.8 Pulihkan ketertinggalan dan riwayat parsial. IDX-02, IDX-01, SET-05, OPS-01
   - Depends · 2.7
   - Scope · Deteksi kehilangan retensi, rekonsiliasi per ID, tangani arsip, perubahan provider, versi data dan reset jaringan.
   - Acceptance · Snapshot baru tahan replay lama. Tampilkan celah riwayat dan posisi yang belum pulih. Setelah catch-up, saldo aktual cocok dengan kontrak dan riwayat deployment lama tetap terpisah.
@@ -81,9 +81,9 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
   - Evidence · Rekaman keadaan antara, pemeriksaan keyboard, desktop dan 390 px, network dan console, hash dan perubahan saldo.
 - [ ] 3.4 Siapkan layanan dan uji pemulihan. OPS-01, IDX-02, API-01
   - Depends · 3.1
-  - Scope · Konfigurasi Compose, HTTPS, penyimpanan privat, kesiapan layanan, log aman, pemantauan worker dan TTL, cadangan terpisah serta pemilihan provider.
+  - Scope · Konfigurasi Vercel, systemd user di VPS, HTTPS, Supabase dengan TLS dan role terbatas, kesiapan layanan, log aman, pemantauan worker dan TTL, cadangan terpisah serta pemilihan provider.
   - Acceptance · Restart mempertahankan data. Restore terisolasi diikuti pengejaran ledger menghasilkan saldo yang sama. Provider salah atau tertinggal tidak menurunkan checkpoint.
-  - Evidence · Uji health, restart, restore dan pergantian provider. Catat lingkungan dan keterbatasan host tunggal.
+  - Evidence · Uji health, restart, restore dan pergantian provider. Catat lingkungan dan keterbatasan setiap layanan.
 - [ ] 3.5 Pasang dan verifikasi dua instance Testnet. MKT-05, IDX-01, OPS-01, DEMO-01
   - Depends · 1.2, 2.5, 3.3, 3.4. Jalankan ketika deployment Testnet diizinkan.
   - Scope · Gunakan satu Wasm. Catat dua identitas deployment, periksa konfigurasi on-chain dan jalankan worker dari ledger masing-masing.

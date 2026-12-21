@@ -12,3 +12,4 @@ packages/shared/node_modules/.bin/stellar-js generate \
 pnpm exec tsc -p "$tmp/lumend" --rootDir "$tmp/lumend/src"
 cargo test --locked -p lumend --test abi -- --ignored
 pnpm exec tsx --test packages/shared/test/abi.ts
+bash scripts/test-db.sh pnpm exec tsx --test apps/worker/test/indexer.test.ts

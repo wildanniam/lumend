@@ -33,7 +33,7 @@ function fields(value: xdr.ScVal, size: number) {
   }
 }
 
-function position(value: xdr.ScVal): Position {
+export function decodePosition(value: xdr.ScVal): Position {
   const p = fields(value, 16)
   const t = fields(p("terms"), 5)
   const side = p("kind")
@@ -103,6 +103,6 @@ export function decodePositionChanged(
     topics: ["v1", name as keyof typeof roles, positionId],
     actor: read(data("actor"), "scvAddress"),
     timestamp: read(data("timestamp"), "scvU64"),
-    position: position(data("position")),
+    position: decodePosition(data("position")),
   }
 }

@@ -6,7 +6,7 @@ The web app and CLI run a **read-only Stellar Testnet wallet check**. The Soroba
 
 ## Run locally
 
-Use Node.js 24.18.0 with Corepack, Rust 1.95.0 with rustup, and macOS or Linux (glibc) on arm64 or x86_64. From the repository root run the following commands.
+Use Node.js 24.18.0 with Corepack, Rust 1.95.0 with rustup, PostgreSQL 16+ (including pg_config, initdb, pg_ctl and psql), and macOS or Linux (glibc) on arm64 or x86_64. From the repository root run the following commands.
 
 ```sh
 nvm use
@@ -36,3 +36,10 @@ The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After acco
 For the CLI, run `pnpm preflight --network-only` to verify the network and assets. To include accounts, export `LUMEND_BORROWER` and `LUMEND_LENDER` as public addresses and run `pnpm preflight`. Alternatively, copy `.env.example` to `.env`, fill in the two addresses and run `node --env-file=.env --import tsx apps/worker/src/preflight.ts`.
 
 The [OpenSpec tasks](openspec/changes/build-lumend-marketplace/tasks.md) track implementation. The [manifest example](packages/shared/test/manifest.example.ts) contains placeholders. No deployment is required for the wallet check.
+
+
+## Index contract events
+
+The ABI check projects fresh Wasm events into a disposable PostgreSQL cluster on a private Unix socket. Run as a non-root user. It never connects to a hosted database.
+
+For a separate deployment, apply `apps/worker/sql/001_index.sql` once to an empty database as its migration owner. Grant `lumend_writer` to a dedicated worker login and `lumend_reader` to a different web login. Set `WORKER_DATABASE_URL` to a direct or **session** connection with TLS verification. The worker uses a session advisory lock per deployment. Set `LUMEND_DEPLOYMENTS` to a JSON array of two [deployment manifests](packages/shared/test/manifest.example.ts), including each contract creation transaction hash. Run `pnpm --filter @lumend/worker start`. To change provider, restart with a trusted Testnet `STELLAR_RPC_URL`. Never put a signing key in either service.

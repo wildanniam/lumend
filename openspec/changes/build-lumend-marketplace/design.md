@@ -183,7 +183,7 @@ Daftar memakai limit awal 20, rentang 1–100 dan nextCursor yang terikat pada d
 
 #### 4.6 · Operasi layanan
 
-Target awal satu VPS dengan Docker Compose, reverse proxy HTTPS, web, worker dan PostgreSQL di jaringan privat dengan volume persisten. Pilihan host tetap terbuka. Gunakan akses minimal, health check, backup di luar host dan latihan restore terisolasi. Pantau ketertinggalan worker, error dekode, celah riwayat, koneksi RPC dan TTL. SDF menjadi kandidat RPC utama dan Gateway FM cadangan. Periksa jaringan, identitas kontrak dan retensi sebelum melanjutkan dari batas lengkap terakhir pada provider lain. Jangan mengirim ulang transaksi pengguna saat pergantian provider.
+Vercel melayani Next.js dan API baca lewat HTTPS. PostgreSQL berada di Supabase Singapore. Worker memakai Node 24 dan systemd user non-root di VPS. Pisahkan role baca, penulis dan migrasi. Verifikasi TLS ke pooler, gunakan koneksi sesi untuk advisory lock worker. Gunakan akses minimal, health check, backup di luar host dan latihan restore terisolasi. Pantau ketertinggalan worker, error dekode, celah riwayat, koneksi RPC dan TTL. SDF menjadi kandidat RPC utama dan Gateway FM cadangan. Periksa jaringan, identitas kontrak dan retensi sebelum melanjutkan dari batas lengkap terakhir pada provider lain. Jangan mengirim ulang transaksi pengguna saat pergantian provider.
 
 Periksa kompatibilitas sebelum mengunci versi. Acuan riset 21 Desember 2026 adalah Node 24, [Stellar CLI 30.0.1 dan Rust SDK 30.0.0](https://developers.stellar.org/docs/networks/software-versions), JS SDK 17.5.0 dan Varial SDK 7.0.0. Catat versi yang benar-benar diuji. Gunakan akun Stellar klasik dengan reserve dan trustline realistis. [Lingkungan tes Rust](https://developers.stellar.org/docs/build/guides/testing/test-environment) perlu disesuaikan agar kasus ini teruji.
 
@@ -212,7 +212,7 @@ B boleh dimulai lebih dahulu agar waktunya bertepatan dengan demo. Catat profil,
 - Tanpa oracle, kondisi harga basi bisa merugikan lender. Ia bisa menilai permintaan sebelum mendanai, atau membatalkan tawarannya sendiri sebelum diambil. Tawaran singkat membatasi durasi risiko, tanpa menjamin keamanan pokok.
 - Menyetor lebih dahulu menjadikan tawaran siap diambil, tetapi dana menunggu. Tunjukkan kapan dan bagaimana mengembalikannya. Pembatalan dan penarikan terpisah memberi jalan keluar bila trustline bermasalah.
 - Sari dapat mulai berutang ketika offline. Saat memasang permintaan, jelaskan hal itu beserta durasi pinjaman, jumlah tebus dan batas waktu pendanaan.
-- Satu VPS menjadi titik kegagalan bersama bagi web dan worker. Uji pemulihan dan simpan bukti transaksi di luar host. Daftar dari database dapat tertinggal meski kontrak sudah berubah.
+- Ketika VPS mati, API tetap bisa membaca snapshot terakhir dari Supabase dengan label usang. Kegagalan database memutus pembacaan terindeks. Uji pemulihan dan simpan bukti transaksi di luar host. Daftar dari database dapat tertinggal meski kontrak sudah berubah.
 - Tenggat tetap berjalan saat wallet atau RPC gagal. Tunjukkan sisa waktu dan beri peringatan saat mendekati batas. Tidak ada janji transaksi yang baru ditandatangani pasti sempat masuk.
 - Validasikan ketersediaan [USDC testnet Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses), saldo untuk biaya dan cadangan, serta SDK wallet lebih awal. Gunakan dua akun siap uji, tanpa kunci di source. [Faucet Circle](https://faucet.circle.com/) memiliki pembatasan. Gunakan skenario kecil 8 + 0,20 USDC dengan 100 XLM untuk uji ulang.
 
