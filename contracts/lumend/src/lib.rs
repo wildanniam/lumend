@@ -1,6 +1,105 @@
 #![no_std]
 
-use soroban_sdk::{Address, Symbol, contracterror, contractevent, contracttype};
+mod marketplace;
+mod settlement;
+mod storage;
+
+use soroban_sdk::{
+    Address, Bytes, Env, Symbol, contract, contracterror, contractevent, contractimpl,
+    contracttype, symbol_short, token,
+};
+
+pub use settlement::release_amount;
+
+#[contract]
+pub struct Lumend;
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Config {
+    pub version: u32,
+    pub profile: Profile,
+    pub seconds_per_unit: u32,
+    pub xlm: Address,
+    pub usdc: Address,
+}
+
+#[contractimpl]
+impl Lumend {
+    pub fn __constructor(
+        env: Env,
+        profile: Profile,
+        xlm: Address,
+        usdc: Address,
+    ) -> Result<(), Error> {
+        // The only supported deployment is Stellar Testnet, for both profiles.
+        let passphrase = Bytes::from_slice(&env, b"Test SDF Network ; September 2015");
+        if env.ledger().network_id() != env.crypto().sha256(&passphrase).to_bytes()
+            || xlm
+                != Address::from_str(
+                    &env,
+                    "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+                )
+            || usdc
+                != Address::from_str(
+                    &env,
+                    "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+                )
+            || env.storage().instance().has(&symbol_short!("config"))
+        {
+            return Err(Error::InvalidConfig);
+        }
+        let config = Config {
+            version: 1,
+            profile,
+            seconds_per_unit: profile.seconds_per_unit(),
+            xlm,
+            usdc,
+        };
+        env.storage()
+            .instance()
+            .set(&symbol_short!("config"), &config);
+        env.storage()
+            .instance()
+            .set(&symbol_short!("last_id"), &0_u64);
+        Ok(())
+    }
+
+    pub fn get_config(env: &Env) -> Result<Config, Error> {
+        env.storage()
+            .instance()
+            .get(&symbol_short!("config"))
+            .ok_or(Error::Unavailable)
+    }
+
+    pub fn last_id(env: &Env) -> Result<u64, Error> {
+        env.storage()
+            .instance()
+            .get(&symbol_short!("last_id"))
+            .ok_or(Error::Unavailable)
+    }
+
+    pub fn get_position(env: &Env, id: u64) -> Result<Position, Error> {
+        env.storage()
+            .persistent()
+            .get(&id)
+            .ok_or(Error::Unavailable)
+    }
+}
+
+// SAC errors have their own numbering. Do not decode them as Lumend errors.
+fn transfer(
+    env: &Env,
+    asset: &Address,
+    from: &Address,
+    to: &Address,
+    amount: i128,
+) -> Result<(), Error> {
+    match token::TokenClient::new(env, asset).try_transfer(from, to, &amount) {
+        Ok(Ok(())) => Ok(()),
+        _ => Err(Error::TransferFailed),
+    }
+}
 
 #[contracttype]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -10,15 +109,18 @@ pub enum Profile {
 }
 
 impl Profile {
+    fn seconds_per_unit(self) -> u32 {
+        match self {
+            Self::Standard => 86_400,
+            Self::Accelerated => 60,
+        }
+    }
+
     pub fn duration_seconds(self, term: u32) -> Result<u64, Error> {
         if !matches!(term, 7 | 14 | 30) {
             return Err(Error::InvalidTerm);
         }
-        let seconds_per_unit = match self {
-            Self::Standard => 86_400,
-            Self::Accelerated => 60,
-        };
-        Ok(u64::from(term) * seconds_per_unit)
+        Ok(u64::from(term) * u64::from(self.seconds_per_unit()))
     }
 }
 
@@ -120,4 +222,6 @@ pub enum Error {
     NothingDue = 7,
     InvalidTerm = 8,
     InvalidWindow = 9,
+    InvalidConfig = 10,
+    TransferFailed = 11,
 }

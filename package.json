@@ -18,7 +18,8 @@
     "spec": "openspec validate --all --strict --no-interactive",
     "check:rust": "cargo fmt --all -- --check && cargo clippy --locked --workspace --all-targets -- -D warnings && cargo test --locked --workspace",
     "build:wasm": "PATH=\"$PWD/.tools/bin:$PATH\" stellar contract build --locked --package lumend",
-    "check": "pnpm spec && pnpm lint && pnpm typecheck && pnpm test && pnpm check:rust && pnpm build:wasm && pnpm build",
+    "check:abi": "sh scripts/check-abi.sh",
+    "check": "pnpm spec && pnpm lint && pnpm typecheck && pnpm test && pnpm check:rust && pnpm build:wasm && pnpm check:abi && pnpm build",
     "setup:stellar": "bash scripts/setup-stellar.sh"
   },
   "devDependencies": {
