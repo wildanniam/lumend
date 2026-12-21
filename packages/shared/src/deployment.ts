@@ -1,6 +1,6 @@
+import { type Deployment, secondsPerUnit, TESTNET } from "@lumend/shared"
 import { Asset, Contract, scValToNative, TransactionBuilder, xdr } from "@stellar/stellar-sdk"
 import type { Api, Server } from "@stellar/stellar-sdk/rpc"
-import { type Deployment, secondsPerUnit, TESTNET } from "./index.js"
 
 /** Check immutable identity even on a provider whose transaction history has rolled over. */
 export async function readInstance(

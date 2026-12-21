@@ -43,3 +43,7 @@ The [OpenSpec tasks](openspec/changes/build-lumend-marketplace/tasks.md) track i
 The ABI check projects fresh Wasm events into a disposable PostgreSQL cluster on a private Unix socket. Run as a non-root user. It never connects to a hosted database.
 
 For a separate deployment, apply `apps/worker/sql/001_index.sql` once to an empty database as its migration owner. Grant `lumend_writer` to a dedicated worker login and `lumend_reader` to a different web login. Set `WORKER_DATABASE_URL` to a direct or **session** connection with TLS verification. The worker uses a session advisory lock per deployment. Set `LUMEND_DEPLOYMENTS` to a JSON array of two [deployment manifests](packages/shared/test/manifest.example.ts), including each contract creation transaction hash. Run `pnpm --filter @lumend/worker start`. To change provider, restart with a trusted Testnet `STELLAR_RPC_URL`. Never put a signing key in either service.
+
+## Read API
+
+Set server-only `READ_DATABASE_URL` for the reader login and the same public `LUMEND_DEPLOYMENTS` as the worker. `GET /api/deployments` lists validated profiles. Use a returned `deployment` key on `/api/health`, `/api/positions/{id}`, `/api/market?kind=offers` (or `requests`) and `/api/activity?view=positions&address=G…` (or `events`). Use `term` on market or `positionId` on events to filter. Follow `nextCursor` as `cursor` with the same filters, even on an empty page. Amounts are decimal strings in base units. Check `meta.freshness` and `meta.historyCoverage` independently.
