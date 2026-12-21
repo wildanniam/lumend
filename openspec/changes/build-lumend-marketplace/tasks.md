@@ -64,7 +64,7 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
 
 ## 3. Aplikasi dan operasi
 
-- [ ] 3.1 Buat API baca dengan PostgreSQL. API-01, READ-01, IDX-02
+- [x] 3.1 Buat API baca dengan PostgreSQL. API-01, READ-01, IDX-02
   - Depends · 2.8
   - Scope · Route handlers market, positions, activity dan health. Sertakan konteks deployment, ledger, usia data dan cakupan riwayat.
   - Acceptance · Cursor valid melewati halaman terfilter, cursor silang ditolak. Hak berubah tepat waktu tanpa event bisnis. Respons membedakan kosong, usang, tidak tersedia dan riwayat parsial.

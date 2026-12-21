@@ -1,5 +1,5 @@
+import { type Deployment, secondsPerUnit, TESTNET } from "@lumend/shared"
 import { StrKey } from "@stellar/stellar-sdk"
-import { type Deployment, secondsPerUnit, TESTNET } from "./index.js"
 
 const hash = /^[a-f0-9]{64}$/
 

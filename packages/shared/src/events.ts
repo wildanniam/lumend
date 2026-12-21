@@ -1,6 +1,6 @@
+import { type Position, type PositionChanged, roles, totalDue } from "@lumend/shared"
 import { scValToNative, type xdr } from "@stellar/stellar-sdk"
 import type { Api } from "@stellar/stellar-sdk/rpc"
-import { type Position, type PositionChanged, roles, totalDue } from "./index.js"
 
 type Scalar = {
   scvAddress: string
