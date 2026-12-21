@@ -2,7 +2,7 @@
 
 Liquidation-free lending on Stellar
 
-Open **/app** to preview collateral release or browse both sides of the market. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
+From **/**, try the illustrative 30-day loan. Choose **Launch App** to open **/app** and preview collateral release or browse both sides of the market. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
 
 ## Run locally
 

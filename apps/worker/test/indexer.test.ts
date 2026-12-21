@@ -94,6 +94,8 @@ test("manifest requires distinct deployment profiles, one Wasm and pinned Testne
   assert.deepEqual(deployments(JSON.stringify([{ ...a, extra: "omit" }, b])), [a, b])
   for (const override of [
     { profile: a.profile },
+    { profile: ["Standard"], secondsPerUnit: 86400 },
+    { profile: ["Accelerated"] },
     { wasmHash: "a".repeat(64) },
     { network: "other" },
     { secondsPerUnit: 86400 },

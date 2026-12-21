@@ -69,6 +69,9 @@ function Dashboard({ children }: { children: ReactNode }) {
   return (
     <Desk value={{ profile, deployment: d, href, wallet, busy, confirmed }}>
       <div className="desk">
+        <a className="skip-actions" href="#desk-content">
+          Skip to content
+        </a>
         <aside className="rail">
           <Link className="wordmark" href="/">
             <Mark />
@@ -100,8 +103,8 @@ function Dashboard({ children }: { children: ReactNode }) {
         <section className="stage">
           <header className="deskbar">
             <div className="network-name">
-              <span className="status-dot" />
-              Stellar Testnet
+              <span className={d ? "status-dot" : "status-dot offline"} />
+              {d ? "Stellar Testnet" : "Testnet preview"}
             </div>
             <div className="select-profile">
               <select
@@ -164,7 +167,7 @@ function Dashboard({ children }: { children: ReactNode }) {
               </div>
             )}
           </header>
-          <main className="content" key={d?.deployment ?? profile}>
+          <main id="desk-content" tabIndex={-1} className="content" key={d?.deployment ?? profile}>
             {error && (
               <div className="message warning">
                 Could not load Testnet deployments.{" "}
@@ -189,6 +192,15 @@ function Dashboard({ children }: { children: ReactNode }) {
               children
             )}
           </main>
+          <nav className="mobile-tools" aria-label="Testnet tools">
+            <Link href="/check">
+              <Icon name="wallet" size={16} />
+              Wallet check
+            </Link>
+            <a href="https://lab.stellar.org/" rel="noreferrer" target="_blank">
+              Stellar Lab <Icon name="lend" size={15} />
+            </a>
+          </nav>
         </section>
       </div>
     </Desk>
