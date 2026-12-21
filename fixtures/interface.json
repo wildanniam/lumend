@@ -8,7 +8,9 @@
     "InvalidAmount": 6,
     "NothingDue": 7,
     "InvalidTerm": 8,
-    "InvalidWindow": 9
+    "InvalidWindow": 9,
+    "InvalidConfig": 10,
+    "TransferFailed": 11
   },
   "actions": [
     "post_request",

@@ -77,6 +77,8 @@ export const errors = {
   NothingDue: 7,
   InvalidTerm: 8,
   InvalidWindow: 9,
+  InvalidConfig: 10,
+  TransferFailed: 11,
 } as const
 
 export const roles = {

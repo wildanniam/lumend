@@ -20,31 +20,32 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
 
 ## 2. Soroban dan sinkronisasi
 
-- [ ] 2.1 Bangun dua profil dan jalur penawaran berdana. MKT-01, MKT-02, MKT-04, MKT-05, EVT-01
+- [x] 2.1 Bangun dua profil dan jalur penawaran berdana. MKT-01, MKT-02, MKT-04, MKT-05, EVT-01
   - Depends · 1.1
   - Scope · Konstruktor, penyimpanan, konfigurasi baca, ID, tawaran USDC, penerimaan atomik dan event.
   - Acceptance · Uji 7/14/30 hari di Standard dan 7/14/30 menit di Accelerated. Hanya tenor yang berubah. Tolak profil cepat di luar Testnet, perubahan konfigurasi, tenor lain, signer salah dan self-match. Dua peminjam bersaing hanya satu menang.
   - Evidence · Uji kedua profil, masa pajang dari ledger posting, alokasi ID tanpa celah, ID lokal sama, pohon otorisasi dan saldo ketika transfer berhasil atau gagal.
-- [ ] 2.2 Tambahkan permintaan berjaminan, pembatalan dan refund. MKT-01, MKT-02, MKT-03, MKT-04, EVT-01
+- [x] 2.2 Tambahkan permintaan berjaminan, pembatalan dan refund. MKT-01, MKT-02, MKT-03, MKT-04, EVT-01
   - Depends · 2.1
   - Scope · Setoran XLM, pendanaan saat peminjam offline, pembatalan dan pengembalian deposit kedua sisi.
   - Acceptance · Satu penerimaan mencairkan dana tanpa tanda tangan ulang. Trustline hilang, penuh atau dibekukan membatalkan pencairan. Hanya pembuat mengambil kembali deposit yang sah sekali.
   - Evidence · Uji dua lender, cancel bersamaan dengan accept, batas expiresAt, refund gagal lalu pulih.
-- [ ] 2.3 Terapkan pembayaran parsial. SET-01, SET-02, EVT-01
+- [x] 2.3 Terapkan pembayaran parsial. SET-01, SET-02, EVT-01
   - Depends · 2.1
   - Scope · Preview dan eksekusi berbagi rumus integer serta validasi waktu ledger dan expectedPaid.
   - Acceptance · Dua kali 20,50 setara 41. Tiga cicilan yang membagi 1 XLM menjadi tiga tidak menyisakan unit. Tolak angka ekstrem, hasil nol, data usang dan kegagalan pelepasan tanpa memindahkan dana.
   - Evidence · Tabel uji batas, hasil pengujian berbasis properti dengan seed yang dapat diulang dan perbandingan preview dengan eksekusi.
-- [ ] 2.4 Terapkan hak lender dan ketahanan penyimpanan. SET-01, SET-03, SET-04, SET-05, EVT-01
+- [x] 2.4 Terapkan hak lender dan ketahanan penyimpanan. SET-01, SET-03, SET-04, SET-05, EVT-01
   - Depends · 2.2, 2.3
   - Scope · Penarikan USDC, klaim sisa XLM, perpanjangan TTL posisi, kode dan instance, pemulihan arsip.
   - Acceptance · Uji satu detik sebelum, tepat saat dan sesudah dueAt pada kedua profil. Urutan klaim dan tarik tidak mengubah hasil. Pemulihan mempertahankan tenggat, refund, kredit dan ID.
   - Evidence · Saldo dua posisi berselang, trustline hilang lalu pulih, pembuktian tanpa klaim ganda, batas TTL dan uji pemulihan.
-- [ ] 2.5 Verifikasi ABI dan event seluruh mutasi. EVT-01, MKT-05, SET-04
+- [x] 2.5 Verifikasi ABI dan event seluruh mutasi. EVT-01, MKT-05, SET-04
   - Depends · 2.4
   - Scope · Bangun Wasm, hasilkan binding dari ABI dan dekode contoh event setiap mutasi dengan kode pembaca TypeScript.
   - Acceptance · Setiap perubahan posisi sukses punya satu event versi dikenal. Baca, simulasi, kegagalan dan waktu berlalu tidak menghasilkan mutasi terkonfirmasi. Rekonstruksi per revisi sama dengan hasil baca posisi.
   - Evidence · Hash artefak, tipe hasil generate, contoh XDR dan tes lintas Rust dan TypeScript.
+  - Batas bukti 2.1–2.5 · `pnpm check` menjalankan uji native, Wasm dan pembacaan XDR di host Soroban lokal dengan akun dan ledger terkontrol. Uji RPC, tanda tangan wallet dan deployment Testnet tetap terpisah.
 - [ ] 2.6 Buat penyimpanan PostgreSQL. IDX-01, IDX-02, OPS-01
   - Depends · 1.1
   - Scope · Migrasi events, positions dan sync_state, kunci unik per deployment, indeks pasar dan alamat, role web dan worker.

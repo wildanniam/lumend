@@ -2,7 +2,7 @@
 
 Liquidation-free lending on Stellar
 
-The current workspace runs a **read-only Stellar Testnet wallet check** for a two-account lending rehearsal. The Soroban crate defines the interface and numeric rules. Its Wasm has no callable lending functions yet.
+The web app and CLI run a **read-only Stellar Testnet wallet check**. The Soroban contract supports both listing directions, escrow, cancellation, refunds, partial repayment, collateral release, withdrawals and claims. Run it locally with the tests below. The app does not submit transactions and there is no deployed Lumend contract yet.
 
 ## Run locally
 
@@ -20,6 +20,12 @@ pnpm dev
 ```
 
 If you use another Node manager, select the version in `.nvmrc` in place of `nvm use`. The setup script verifies the Stellar CLI 30.0.1 archive and installs it in the ignored `.tools/bin` directory. `pnpm check` validates OpenSpec, lints, checks types, runs the TypeScript and Rust tests, and builds Wasm and Next.js. CI uses offline test fixtures and requires no wallet.
+
+## Run the contract tests
+
+`pnpm check:rust` exercises the contract with local Stellar Asset Contracts and simulated classic accounts. Then run `pnpm build:wasm && pnpm check:abi` to run the Wasm-only tests, generate temporary TypeScript bindings and compare the emitted events with position reads. The full `pnpm check` runs both stages.
+
+The same Wasm supports Standard (7, 14 or 30 days) and Accelerated (7, 14 or 30 minutes). Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
 
 ## Check Testnet accounts
 
