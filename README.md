@@ -2,6 +2,8 @@
 
 Liquidation-free lending on Stellar
 
+[Open Lumend on Stellar Testnet](https://lumend-tau.vercel.app) or [inspect two settled loans without a wallet](docs/testnet-rehearsal.md#verified-on-21-december-2026). A price drop cannot trigger liquidation. After the deadline the lender can claim the unreleased collateral.
+
 From **/**, try the illustrative 30-day loan. Choose **Launch App** to open **/app** and preview collateral release or browse both sides of the market. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
 
 ## Run locally
@@ -41,7 +43,7 @@ The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After acco
 
 For the CLI, run `pnpm preflight --network-only` to verify the network and assets. To include accounts, export `LUMEND_BORROWER` and `LUMEND_LENDER` as public addresses and run `pnpm preflight`. Alternatively, copy `.env.example` to `.env`, fill in the two addresses and run `node --env-file=.env --import tsx apps/worker/src/preflight.ts`.
 
-The [OpenSpec tasks](openspec/changes/build-lumend-marketplace/tasks.md) track implementation. The [manifest example](packages/shared/test/manifest.example.ts) contains placeholders. No deployment is required for the wallet check.
+The [specifications](openspec/specs) define the behavior. The [archived checklist](openspec/changes/archive/2026-12-21-build-lumend-marketplace/tasks.md) records verification. The [manifest example](packages/shared/test/manifest.example.ts) contains placeholders. No deployment is required for the wallet check.
 
 
 ## Index contract events
