@@ -1,0 +1,13 @@
+{
+  "name": "@lumend/worker",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "preflight": "tsx src/preflight.ts"
+  },
+  "dependencies": {
+    "@lumend/shared": "workspace:*"
+  }
+}

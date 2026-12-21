@@ -1,0 +1,25 @@
+schema: spec-driven
+context: |
+  Lumend — Liquidation-free lending on Stellar
+  Wildan locked the name, tagline, two-sided discovery, and OpenSpec SDD on 2026-12-21.
+  The maker escrows XLM for a request or USDC for an offer. Matching disburses immediately without another maker signature. The loan term starts at disbursement.
+  This is a specification. No implementation, testnet deployment or mainnet use is implied.
+  Read the active change proposal, design, specs and tasks before proposing code.
+  One developer with AI. English product UI. Indonesian explanatory prose. English normative requirements and identifiers.
+  The working scope is XLM collateral and USDC borrowing on Stellar Testnet. No custody by the web server.
+  One Soroban Wasm, two immutable Testnet deployments. Standard terms are 7/14/30 days. Accelerated demo terms are 7/14/30 minutes. Only the loan term scales.
+  Use deployment-scoped IDs. A single wallet can borrow and lend on different positions. Only the wallet signs.
+  Next.js provides the dashboard and read API. A TypeScript worker indexes Lumend events into PostgreSQL from deployment. Contract state and ledger time govern settlement.
+  Price cannot trigger a collateral claim. Unredeemed collateral is at risk at the deadline.
+  Treat wallet, asset, RPC and testnet availability as items to verify. Do not assert verified adoption.
+rules:
+  proposal:
+    - Distinguish user decisions, proposed choices, test fixtures and unresolved assumptions.
+  design:
+    - Specify both roles, authorization, units, timestamps, state transitions, trust boundaries and recovery.
+  specs:
+    - Give each requirement a stable ID, an English SHALL and concrete GIVEN, WHEN and THEN examples.
+    - Cover time boundaries, cancellation, races, failed transfers and stale client views where applicable.
+  tasks:
+    - State dependencies, requirement IDs, acceptance checks and evidence. Leave unimplemented work unchecked.
+    - Never present a preview, local model or historic receipt as a fresh testnet transaction.

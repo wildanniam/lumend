@@ -1,0 +1,38 @@
+[
+  {
+    "principal": "80",
+    "interest": "2",
+    "collateral": "1000",
+    "principalUnits": "800000000",
+    "interestUnits": "20000000",
+    "collateralUnits": "10000000000",
+    "totalUnits": "820000000",
+    "term": "30",
+    "profile": "Standard",
+    "durationSeconds": "2592000"
+  },
+  {
+    "principal": "8",
+    "interest": "0.20",
+    "collateral": "100",
+    "principalUnits": "80000000",
+    "interestUnits": "2000000",
+    "collateralUnits": "1000000000",
+    "totalUnits": "82000000",
+    "term": "30",
+    "profile": "Standard",
+    "durationSeconds": "2592000"
+  },
+  {
+    "principal": "8",
+    "interest": "0.20",
+    "collateral": "100",
+    "principalUnits": "80000000",
+    "interestUnits": "2000000",
+    "collateralUnits": "1000000000",
+    "totalUnits": "82000000",
+    "term": "7",
+    "profile": "Accelerated",
+    "durationSeconds": "420"
+  }
+]
