@@ -9,6 +9,8 @@ export const TESTNET = {
 } as const
 
 const SCALE = 10_000_000n
+// Testnet rent is highest when a listing is extended through the loan term.
+export const TESTNET_FEES = { accept: 75n * SCALE, other: 20n * SCALE } as const
 const MAX_I64 = (1n << 63n) - 1n
 const MAX_U64 = (1n << 64n) - 1n
 

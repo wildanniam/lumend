@@ -37,7 +37,7 @@ To sign, use localhost or HTTPS and a browser with Web Locks. After an interrupt
 
 Open [the wallet check](http://localhost:3000/check). Paste two different public Stellar addresses beginning with G or use Varial on Testnet to fill an address. The browser reads public balances and trustlines from Stellar's Testnet providers. Never provide a secret key or recovery phrase.
 
-The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After account reserves and open liabilities, the borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC. The lender needs 16 USDC and room for the interest and a 50 XLM claim. Both need a Circle USDC trustline and an estimated fee allowance of at least 1 XLM. The transaction review estimates the fee from simulation.
+The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After account reserves and open liabilities, the borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC. The lender needs 16 USDC and room for the interest and a 50 XLM claim. Both need a Circle USDC trustline and a separate fee allowance of 155 Testnet XLM each for the two journeys. Preflight budgets one acceptance (up to 75 XLM for extending storage) and four other calls (up to 20 XLM each). These limits apply only to Testnet. Review the simulated fee before signing each transaction.
 
 For the CLI, run `pnpm preflight --network-only` to verify the network and assets. To include accounts, export `LUMEND_BORROWER` and `LUMEND_LENDER` as public addresses and run `pnpm preflight`. Alternatively, copy `.env.example` to `.env`, fill in the two addresses and run `node --env-file=.env --import tsx apps/worker/src/preflight.ts`.
 

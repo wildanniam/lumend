@@ -1,4 +1,4 @@
-import { formatUnits, parseUnits, TESTNET } from "@lumend/shared"
+import { formatUnits, parseUnits, TESTNET, TESTNET_FEES } from "@lumend/shared"
 import { Asset, StrKey } from "@stellar/stellar-sdk/base"
 
 type JsonObject = Record<string, unknown>
@@ -175,9 +175,10 @@ export async function checkTestnet(accounts: Accounts | null, request = fetch) {
   const sequence = count(ledger.sequence)
   if (!reserve || !baseFee || !sequence)
     throw new Error("Missing Testnet ledger parameters. Retry.")
-  // Five transactions per wallet in the planned demo. Actual Soroban costs require simulation.
-  const allowance = parseUnits("1")
-  const fees = baseFee * 5n > allowance ? baseFee * 5n : allowance
+  // Each demo wallet accepts one listing and signs four other transactions.
+  if (baseFee > TESTNET_FEES.other)
+    throw Error("Base fee exceeds the Testnet fee limit. Retry later.")
+  const fees = TESTNET_FEES.accept + 4n * TESTNET_FEES.other
   const report = {
     ledger: sequence.toString(),
     reserve: formatUnits(reserve),
