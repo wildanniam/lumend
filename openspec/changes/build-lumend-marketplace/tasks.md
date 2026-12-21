@@ -97,11 +97,11 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
   - Scope · A dari penawaran Standard 30 hari hingga lunas dini. B dari permintaan Accelerated 7 menit hingga klaim. Gunakan 100 XLM, pokok 8 USDC dan bunga 0,20 per posisi. Sertakan satu kegagalan yang dapat dipulihkan.
   - Acceptance · A mengembalikan 50 XLM dua kali dan lender menarik 8,20 USDC. B melepaskan 50 XLM saat bayar 4,10, lender mengklaim sisa 50 XLM mulai detik ke-420 lalu menarik 4,10. Tidak ada klaim ganda.
   - Evidence · Hash, ID, profil, waktu ledger, otorisasi, saldo dan biaya. Labeli waktu yang dipotong dan kegagalan yang disimulasikan.
-- [ ] 4.2 Uji pemahaman dan penerimaan syarat. DEMO-02, UX-02
+- [x] 4.2 Uji pemahaman dan penerimaan syarat. DEMO-02, UX-02
   - Depends · 3.2
   - Scope · Tunjukkan akad identik di kedua sisi. Uji pemahaman saat harga jatuh, setelah membayar separuh dan ketika telat.
   - Acceptance · Catat keberatan terhadap biaya dan kesediaan mengunci dana. Bila belum ada responden, tandai belum tervalidasi.
-  - Evidence · Catatan anonim yang diizinkan atau pernyataan keterbatasan. Jangan menghubungi pihak luar tanpa persetujuan.
+  - Evidence · [Ketentuan kedua sisi dan batas validasi](../../../docs/testnet-rehearsal.md#compare-terms-with-no-wallet). Tampilan kedua sisi diuji lokal. Belum ada responden. Pemahaman dan kesediaan pengguna belum tervalidasi. Jangan menghubungi pihak luar tanpa persetujuan.
 - [ ] 4.3 Verifikasi checkout bersih dan bukti juri. DEMO-01, DEMO-02
   - Depends · 4.1, 4.2
   - Scope · Validasi OpenSpec, lint, build, tes, petunjuk menjalankan, contoh konfigurasi aman dan bukti tanpa wallet.

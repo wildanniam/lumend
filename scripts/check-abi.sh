@@ -14,3 +14,4 @@ cargo test --locked -p lumend --test abi -- --ignored
 pnpm exec tsx --test packages/shared/test/abi.ts
 bash scripts/test-db.sh pnpm exec tsx --test apps/worker/test/indexer.test.ts
 bash scripts/test-db.sh pnpm exec tsx --test apps/worker/test/restore.test.ts
+pnpm exec tsx --test apps/worker/test/proof.test.ts

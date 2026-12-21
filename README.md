@@ -53,3 +53,9 @@ For [Testnet deployment](docs/deploy-testnet.md) and [hosting, verified TLS, bac
 ## Read API
 
 Set server-only `READ_DATABASE_URL` for the reader login and the same public `LUMEND_DEPLOYMENTS` as the worker. `GET /api/deployments` lists validated profiles. Use a returned `deployment` key on `/api/health`, `/api/positions/{id}`, `/api/market?kind=offers` (or `requests`) and `/api/activity?view=positions&address=G…` (or `events`). Use `term` on market or `positionId` on events to filter. Follow `nextCursor` as `cursor` with the same filters, even on an empty page. Amounts are decimal strings in base units. Check `meta.freshness` and `meta.historyCoverage` independently.
+
+## Verify the loan journeys
+
+For a local browser regression, run `pnpm --filter @lumend/web exec playwright install --only-shell chromium` once. After `pnpm build`, run `pnpm start`. In a second terminal run `pnpm exec tsx apps/web/e2e/wallet.ts 3000` from the repository root. This checks one partial payment across two tabs and a reload using synthetic ledgers, disposable in-memory keys and a simulated wallet. No RPC call leaves the browser.
+
+Use the [Testnet rehearsal and receipt verifier](docs/testnet-rehearsal.md) for the two actual loans. The verifier requires confirmed public transaction hashes from both deployed profiles. Local examples and test fixtures are excluded from that evidence.
