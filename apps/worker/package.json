@@ -5,9 +5,16 @@
   "version": "0.1.0",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "preflight": "tsx src/preflight.ts"
+    "preflight": "tsx src/preflight.ts",
+    "start": "tsx src/main.ts",
+    "test": "tsx --test test/rpc*.test.ts"
   },
   "dependencies": {
-    "@lumend/shared": "workspace:*"
+    "@lumend/shared": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "8.15.5"
   }
 }
