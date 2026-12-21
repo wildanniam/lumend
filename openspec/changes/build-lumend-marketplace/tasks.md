@@ -69,12 +69,12 @@ Semua tugas di bawah adalah rencana implementasi. Uji integrasi sebelum 3.5 mema
   - Scope · Route handlers market, positions, activity dan health. Sertakan konteks deployment, ledger, usia data dan cakupan riwayat.
   - Acceptance · Cursor valid melewati halaman terfilter, cursor silang ditolak. Hak berubah tepat waktu tanpa event bisnis. Respons membedakan kosong, usang, tidak tersedia dan riwayat parsial.
   - Evidence · Tes respons, paginasi, filter alamat dua peran, data lama dan kasus provider tidak terjangkau.
-- [ ] 3.2 Bangun dashboard sederhana dan pasar dua arah. UX-01, UX-02, UX-03, MKT-01, MKT-02, MKT-03, MKT-04, MKT-05
+- [x] 3.2 Bangun dashboard sederhana dan pasar dua arah. UX-01, UX-02, UX-03, MKT-01, MKT-02, MKT-03, MKT-04, MKT-05
   - Depends · 1.2, 3.1
   - Scope · Overview, Borrow, Lend, contoh tanpa wallet, review, simulasi, posting, menerima, batal dan refund.
   - Acceptance · Satu wallet dapat memakai dua sisi di posisi berbeda. Profil, risiko offline, nominal, unit tenor dan biaya jelas. Contoh tidak dapat diterima sebagai transaksi asli.
   - Evidence · Rekaman pasar kosong dan terisi, kedua profil, ganti akun, penolakan tanda tangan dan tawaran yang baru diambil pihak lain.
-- [ ] 3.3 Selesaikan detail posisi dan pemulihan transaksi. UX-02, UX-03, READ-01, SET-01, SET-02, SET-03, SET-04, API-01
+- [x] 3.3 Selesaikan detail posisi dan pemulihan transaksi. UX-02, UX-03, READ-01, SET-01, SET-02, SET-03, SET-04, API-01
   - Depends · 3.2
   - Scope · My activity, pembayaran, hak tarik dan klaim, tanda terima, status pending per hash dan jalur baca langsung jika indexer tertinggal.
   - Acceptance · Dua tab, refresh saat pending, respons hilang dan pergantian profil tidak memicu pembayaran kedua atau sukses palsu. Transaksi yang sudah terkonfirmasi tidak ditimpa snapshot lama. Tanpa RPC, hanya data lama berlabel yang tersedia.

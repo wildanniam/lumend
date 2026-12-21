@@ -2,7 +2,7 @@
 
 Liquidation-free lending on Stellar
 
-The web app and CLI run a **read-only Stellar Testnet wallet check**. The Soroban contract supports both listing directions, escrow, cancellation, refunds, partial repayment, collateral release, withdrawals and claims. Run it locally with the tests below. The app does not submit transactions and there is no deployed Lumend contract yet.
+Open **/app** to preview collateral release or browse both sides of the market. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
 
 ## Run locally
 
@@ -27,11 +27,17 @@ If you use another Node manager, select the version in `.nvmrc` in place of `nvm
 
 The same Wasm supports Standard (7, 14 or 30 days) and Accelerated (7, 14 or 30 minutes). Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
 
+## Use the marketplace
+
+Select Standard (days) or Accelerated (minutes). The posting window defaults to 24 hours on both. Posting locks the maker's asset. A counterparty can start the loan while the maker is offline. Review the fixed interest, fee, release and deadline before signing. A price drop cannot trigger a sale. At maturity the lender can claim any remaining XLM and withdraw repayments separately. Loss is possible.
+
+To sign, use localhost or HTTPS and a browser with Web Locks. After an interrupted submission reconnect the same wallet and profile to check the saved hash. Check the receipt before starting a new review. Never clear pending transaction data to force a retry.
+
 ## Check Testnet accounts
 
-Open [localhost:3000](http://localhost:3000). Paste two different public Stellar addresses beginning with G or use Varial on Testnet to fill an address. The browser reads public balances and trustlines from Stellar's Testnet providers. Never provide a secret key or recovery phrase.
+Open [the wallet check](http://localhost:3000/check). Paste two different public Stellar addresses beginning with G or use Varial on Testnet to fill an address. The browser reads public balances and trustlines from Stellar's Testnet providers. Never provide a secret key or recovery phrase.
 
-The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After account reserves and open liabilities, the borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC. The lender needs 16 USDC and room for the interest and a 50 XLM claim. Both need a Circle USDC trustline and an estimated fee allowance of at least 1 XLM. Actual fees require simulation when transactions are implemented.
+The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After account reserves and open liabilities, the borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC. The lender needs 16 USDC and room for the interest and a 50 XLM claim. Both need a Circle USDC trustline and an estimated fee allowance of at least 1 XLM. The transaction review estimates the fee from simulation.
 
 For the CLI, run `pnpm preflight --network-only` to verify the network and assets. To include accounts, export `LUMEND_BORROWER` and `LUMEND_LENDER` as public addresses and run `pnpm preflight`. Alternatively, copy `.env.example` to `.env`, fill in the two addresses and run `node --env-file=.env --import tsx apps/worker/src/preflight.ts`.
 

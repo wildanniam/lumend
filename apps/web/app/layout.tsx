@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Lumend • Wallet check",
-  description: "Check two public Stellar Testnet accounts before a Lumend rehearsal.",
+  title: "Lumend · Stellar Testnet",
+  description: "Liquidation-free lending on Stellar",
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
