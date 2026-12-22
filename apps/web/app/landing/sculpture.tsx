@@ -6,24 +6,7 @@ const milling = Array.from({ length: 114 }, (_, n) => {
   return `M${(157 * Math.cos(t)).toFixed(2)} ${(5 + 81 * Math.sin(t)).toFixed(2)}v21`
 }).join("")
 
-const rim = [
-  "#02176a",
-  "#2d5bf6",
-  "#e6ffff",
-  "#678fff",
-  "#234bfd",
-  "#071ecc",
-  "#779cff",
-  "#3957ff",
-  "#0834e8",
-  "#0b25a4",
-  "#112481",
-  "#254bf5",
-  "#a1d0ff",
-  "#2559ff",
-  "#010c66",
-]
-const ice = [
+const edge = [
   "#607bcc",
   "#bedcff",
   "#fff",
@@ -41,8 +24,7 @@ const ice = [
   "#4368e1",
 ]
 
-function Disc({ id, clear = false }: { id: string; clear?: boolean }) {
-  const edge = clear ? ice : rim
+function Disc({ id }: { id: string }) {
   return (
     <g id={id}>
       <linearGradient id={`${id}-edge`}>
@@ -51,11 +33,11 @@ function Disc({ id, clear = false }: { id: string; clear?: boolean }) {
         ))}
       </linearGradient>
       <linearGradient id={`${id}-face`} x2=".8" y2="1">
-        <stop stopColor={clear ? "#7096f0" : "#1231c0"} />
-        <stop offset=".35" stopColor={clear ? "#ffffff" : "#568aff"} />
-        <stop offset=".51" stopColor={clear ? "#c1daff" : "#2c5cff"} />
-        <stop offset=".86" stopColor={clear ? "#83aaf9" : "#0b24c2"} />
-        <stop offset="1" stopColor={clear ? "#ffffff" : "#4a7bff"} />
+        <stop stopColor="#7096f0" />
+        <stop offset=".35" stopColor="#ffffff" />
+        <stop offset=".51" stopColor="#c1daff" />
+        <stop offset=".86" stopColor="#83aaf9" />
+        <stop offset="1" stopColor="#ffffff" />
       </linearGradient>
       <path fill={`url(#${id}-edge)`} d="M-157 0a157 81 0 0 0 314 0v30a157 81 0 0 1-314 0Z" />
       <path stroke="#fff" opacity=".35" strokeWidth=".85" d={milling} />
@@ -78,7 +60,7 @@ function Disc({ id, clear = false }: { id: string; clear?: boolean }) {
           strokeDasharray="1.2 4.55"
         />
         <circle r="133" stroke="#fff" opacity=".47" fill="none" />
-        <g color={clear ? "#234fde" : "#001787"}>
+        <g color="#234fde">
           <path
             id={`${id}-star`}
             strokeWidth="18"
@@ -98,45 +80,9 @@ export function Coin() {
   return (
     <svg className="mini-coin" viewBox="-180 -145 360 310" aria-hidden="true" fill="none">
       <defs>
-        <Disc id={id} clear />
+        <Disc id={id} />
       </defs>
       <use href={`#${id}`} transform="rotate(-28)" />
-    </svg>
-  )
-}
-
-export function Sculpture({ released }: { released: number }) {
-  const uid = useId()
-  return (
-    <svg className="sculpture" viewBox="0 0 600 500" aria-hidden="true" fill="none">
-      <defs>
-        <Disc id={`${uid}-blue`} />
-        <Disc id={`${uid}-glass`} clear />
-        <radialGradient id={`${uid}-shadow`}>
-          <stop stopColor="#0a2cb9" stopOpacity=".57" />
-          <stop offset="1" stopColor="#2f66ff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse
-        cx="323"
-        cy="411"
-        rx="207"
-        ry="64"
-        fill={`url(#${uid}-shadow)`}
-        transform="rotate(-10 323 411)"
-      />
-      <g transform="translate(300 262) rotate(-13)">
-        {[3, 2, 1, 0].map((i) => (
-          <g
-            key={i}
-            className="disc"
-            style={{ transform: `translateY(${i * 49 - 61 - (i < released ? 66 : 0)}px)` }}
-          >
-            <use href={`#${uid}-blue`} />
-            <use href={`#${uid}-glass`} opacity={i < released ? 1 : 0} />
-          </g>
-        ))}
-      </g>
     </svg>
   )
 }

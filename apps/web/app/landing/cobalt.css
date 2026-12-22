@@ -1,924 +1,718 @@
-.cobalt {
-  --edge: #dce3f2;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse 56vw 52vw at 79% 390px, #ccddff, transparent 85%),
-    linear-gradient(#f5f8ff, white 1250px);
+.lightflow {
+  container: opening / inline-size;
+  position: relative;
+  isolation: isolate;
+  color-scheme: light;
+  --brand: #204ffc;
+  --ink: #081737;
+  --mut: #4b5a72;
+  --gutter: 6.2cqw;
   color: var(--ink);
+  font:
+    500 15px / 1.5 var(--font-sans-lumend),
+    "Helvetica Neue",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --blue: var(--brand);
+  background: white;
+  overflow: clip;
+  --unit: clamp(14px, 1.6cqw, 23px);
+  --caption: clamp(12px, 1.33cqw, 19px);
+  --pad: 6.2cqw;
+  --sea: #1846ed;
+  --ease: cubic-bezier(0.21, 0.72, 0.16, 1);
   letter-spacing: -0.025em;
-  .landing-width {
-    width: min(86%, 1320px);
-    margin: auto;
+}
+.lightflow [tabindex="-1"]:focus-visible {
+  outline-offset: -3px;
+}
+.lightflow svg {
+  display: block;
+  flex: none;
+}
+.lightflow h2 {
+  font:
+    555 clamp(32px, 4.64cqw, 88px) / 1.044 var(--font-sans-lumend),
+    sans-serif;
+  letter-spacing: -0.063em;
+  margin: 0;
+  color: inherit;
+}
+.lightflow h2 em {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--brand);
+}
+.lightflow p {
+  font:
+    445 var(--unit) / 1.52 var(--font-sans-lumend),
+    sans-serif;
+  letter-spacing: -0.019em;
+  color: var(--mut);
+  text-wrap: pretty;
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.lightflow) {
+    scroll-behavior: smooth;
   }
-  :where(h1) span {
-    color: var(--blue);
+}
+.lightflow .lm-page {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 58% 66% at 82% 62%, #c6dfff99, transparent 84%),
+    linear-gradient(170deg, #fff 6%, #f4f9ff 69%, #eef6ff 100%);
+}
+.lightflow .lm-nav {
+  min-height: max(78px, 9.25cqw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 var(--gutter);
+  position: relative;
+  z-index: 4;
+}
+.lightflow .lm-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  font-size: clamp(22px, 2.5cqw, 40px);
+  font-weight: 740;
+  letter-spacing: -0.066em;
+  min-height: 44px;
+}
+.lightflow .lm-logo svg {
+  width: 1.17em;
+  height: 1.17em;
+}
+.lightflow .lm-navlinks {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3.1cqw;
+  font-size: clamp(13px, 1.39cqw, 21px);
+  font-weight: 560;
+  letter-spacing: -0.023em;
+  white-space: nowrap;
+}
+.lightflow .lm-navlinks > * {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  transition: color 0.2s;
+}
+.lightflow .lm-navlinks svg {
+  width: 1.06em;
+  height: 1.06em;
+  transition: transform 0.25s;
+}
+.lightflow .lm-navlinks :where([aria-expanded="true"]) svg {
+  transform: scaleY(-1);
+}
+.lightflow .lm-network {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  letter-spacing: -0.025em;
+  font-size: clamp(12px, 1.28cqw, 19px);
+  font-weight: 590;
+}
+.lightflow .lm-network svg {
+  width: 1.49em;
+  height: 1.49em;
+}
+.lightflow .lm-burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.lightflow .lm-body {
+  min-height: max(386px, 52.3cqw);
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 52% 48%;
+  padding-bottom: 3cqw;
+}
+.lightflow .lm-copy {
+  margin-left: var(--gutter);
+  position: relative;
+  z-index: 2;
+  padding: 2.2cqw 0;
+}
+.lightflow .lm-copy h1 {
+  font:
+    555 5.83cqw / 1.04 var(--font-sans-lumend),
+    sans-serif;
+  letter-spacing: -0.064em;
+  margin: 0 0 0 -0.048em;
+  color: var(--ink);
+}
+.lightflow .lm-copy :where(h1) span {
+  display: block;
+  white-space: nowrap;
+}
+.lightflow .lm-copy em {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--brand);
+}
+.lightflow .lm-copy p {
+  font:
+    440 clamp(14px, 1.73cqw, 26px) / 1.52 var(--font-sans-lumend),
+    sans-serif;
+  color: var(--mut);
+  letter-spacing: -0.023em;
+  max-width: 22.4em;
+  margin: 2.1cqw 0 0;
+  text-wrap: balance;
+}
+.lightflow .lm-actions {
+  margin-top: 3.14cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  letter-spacing: -0.025em;
+  font-size: clamp(13px, 1.52cqw, 22px);
+  font-weight: 610;
+}
+.lightflow .lm-open,
+.lightflow .lm-demo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.62em;
+  min-height: max(44px, 4.92cqw);
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    transform 0.2s,
+    box-shadow 0.25s;
+}
+.lightflow .lm-open {
+  background: linear-gradient(to bottom, #3467ff 0%, var(--brand) 58%, #1646f0 100%);
+  border-radius: 99px;
+  box-shadow:
+    inset 0 1.5px 1.5px #9fb5ff90,
+    inset 0 0 0 1px #193bdb40,
+    0 5px 14px #204ffc23,
+    0 2px 3px #204ffc15;
+  padding: 0 1.49em;
+  color: white;
+}
+.lightflow .lm-open:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 1px #94aeff82,
+    0 7px 20px #204ffc3a;
+}
+.lightflow .lm-open:active,
+.lightflow .lm-demo:active {
+  transform: scale(0.974);
+}
+.lightflow .lm-actions svg,
+.lightflow .lm-open svg {
+  width: 1.19em;
+  height: 1.19em;
+  transition: transform 0.24s;
+}
+.lightflow .lm-demo svg {
+  width: 1.38em;
+  height: 1.38em;
+}
+.lightflow .lm-open:where(:hover) svg {
+  transform: translate(2px, -2px);
+}
+.lightflow .lm-demo:where(:hover) svg {
+  transform: scale(1.07);
+}
+.lightflow .lm-art {
+  position: absolute;
+  width: 57.5cqw;
+  height: 47.91667cqw;
+  left: 45.45cqw;
+  top: calc(50% - 25cqw);
+  isolation: isolate;
+  z-index: 1;
+}
+.lightflow .lm-light {
+  position: absolute;
+  max-width: none;
+  width: 180%;
+  height: 130%;
+  left: -44%;
+  top: -15%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: -2;
+  opacity: 0.95;
+}
+.lightflow .lm-floor {
+  position: absolute;
+  left: -70%;
+  right: -35%;
+  opacity: 0.54;
+  height: 62%;
+  bottom: -27%;
+  background:
+    radial-gradient(ellipse 28% 28% at 58.5% 43%, #90bfffbe, transparent),
+    radial-gradient(ellipse 42% 36% at 65% 69%, #b5d3ff8c, transparent);
+  z-index: -3;
+  pointer-events: none;
+}
+.lightflow .lm-shadow {
+  position: absolute;
+  bottom: 2.8%;
+  height: 11.4%;
+  left: 16%;
+  right: 16%;
+  background:
+    radial-gradient(ellipse 28% 33% at 56% 38%, #d0eeff9e, transparent),
+    radial-gradient(
+      ellipse 36% 51% at 45% 50%,
+      #144edab3 0%,
+      #3f87f9a9 30%,
+      #5289e761 61%,
+      transparent
+    ),
+    radial-gradient(ellipse 50% 43% at 56% 50%, #65cfff85, transparent);
+  filter: blur(0.65cqw);
+  pointer-events: none;
+  z-index: -1;
+}
+.lightflow .lm-orb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lightflow .lm-orb img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+.lightflow .lm-menu {
+  position: absolute;
+  top: calc(50% + 26px);
+  left: 50%;
+  min-width: 203px;
+  background: #fff;
+  box-shadow:
+    0 12px 44px #15346318,
+    0 2px 6px #1632570b;
+  border: 1px solid #e7edf6;
+  border-radius: 16px;
+  padding: 6px;
+  letter-spacing: -0.02em;
+}
+.lightflow .lm-menu > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 14px;
+  min-height: 46px;
+  gap: 16px;
+  padding: 0 13px;
+  border-radius: 10px;
+  width: 100%;
+}
+.lightflow .lm-navlinks > *:hover,
+.lightflow .lm-demo:hover {
+  color: var(--brand);
+}
+.lightflow .lm-menu > *:hover {
+  background: #f2f6ff;
+  color: var(--brand);
+}
+.lightflow .lm-menu .mobile {
+  display: none;
+}
+.lightflow .lm-menu:not([hidden]) {
+  animation: open-panel 0.18s var(--ease);
+  translate: -30% 0;
+  transform: none;
+}
+.lightflow .lm-navlinks button[aria-expanded="true"] {
+  color: var(--brand);
+}
+.lightflow .lm-orb:after {
+  content: "";
+  position: absolute;
+  inset: 10% 14%;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 25% 28% at var(--x, 50%) var(--y, 40%),
+    #d1f7ff7a,
+    transparent
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.42s;
+}
+.lightflow .lm-shadow {
+  transition: opacity 0.6s;
+}
+.lightflow .lm-orb {
+  transition: translate 0.85s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lightflow .lm-art:hover .lm-orb:after {
+    opacity: 0.55;
   }
-  .mast,
-  .mast-actions,
-  :where(.mast-actions) > span,
-  .mast nav,
-  .brand,
-  .launch,
-  .hero-links,
-  .hero-links a,
-  footer,
-  .demo-strip,
-  .loan-sample,
-  .tag,
-  .chart-head,
-  .chart-scale,
-  .tx,
-  summary {
-    display: flex;
-    align-items: center;
+  .lightflow .lm-art:hover .lm-shadow {
+    opacity: 0.77;
   }
-  .mast,
-  footer {
-    justify-content: space-between;
-    gap: 16px;
-    padding: 28px 0;
+  .lightflow .lm-art:hover .lm-orb {
+    translate: 0 -0.7cqw;
   }
-  .brand {
-    font-size: 27px;
-    font-weight: 730;
-    gap: 9px;
-    letter-spacing: -0.065em;
+}
+.lightflow .lm-light .ls-light-tip {
+  stroke: #fff;
+  stroke-dasharray: 0.09 0.91;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.lightflow .lm-page:is(:hover, :focus-within) .ls-light-tip {
+  animation: ls-highlight 2.1s var(--ease) both;
+}
+@keyframes ls-highlight {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
   }
-  .brand svg {
-    transition: transform 0.24s;
+  20%,
+  60% {
+    opacity: 0.82;
   }
-  .mast nav {
-    gap: 36px;
-    font-size: 15px;
-    color: #4a5771;
-    font-weight: 540;
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
-  .mast nav a,
-  .hero-links a + a {
-    transition: color 0.18s;
+}
+.lightflow .ls-demo {
+  background: linear-gradient(#eef6ff, #fff 18%, #f6faff 30%, #cedfff 53%);
+  position: relative;
+  isolation: isolate;
+}
+.lightflow .ls-bridge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.lightflow .ls-guidelight {
+  stroke-dasharray: 0.1 0.9;
+  stroke-dashoffset: -0.125;
+  opacity: 0;
+}
+.lightflow details {
+  border-bottom: 1px solid #dbe4f0;
+}
+.lightflow summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7em;
+  list-style: none;
+  padding: 0.99em 0;
+  line-height: 1.3;
+  cursor: pointer;
+  min-height: 46px;
+  letter-spacing: -0.026em;
+  font-weight: 575;
+  font-size: clamp(14px, 1.7cqw, 24px);
+}
+.lightflow summary::-webkit-details-marker {
+  display: none;
+}
+.lightflow summary:after {
+  content: "+";
+  font-weight: 400;
+  color: #3158de;
+  font-size: 1.3em;
+}
+.lightflow [open] summary:after {
+  content: "−";
+}
+.lightflow .ls-faq {
+  margin: 0 var(--pad);
+  display: grid;
+  justify-content: space-between;
+  border-top: 1px solid #dfe7f5;
+  padding: 6.5cqw 0 8.5cqw;
+  grid-template-columns: 30% 64%;
+  align-items: start;
+}
+.lightflow .ls-faq h2 {
+  padding-top: 0.15em;
+}
+.lightflow .ls-faq summary:hover {
+  color: var(--brand);
+}
+.lightflow .ls-faq details p {
+  font-size: clamp(13px, 1.42cqw, 21px);
+  line-height: 1.58;
+  margin: 0 8% 1.3em 0;
+}
+.lightflow .ls-faq details[open] p {
+  animation: open-panel 0.22s var(--ease);
+}
+.lightflow .ls-finish {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 7cqw 0 9cqw;
+  background:
+    radial-gradient(ellipse 58% 90% at 50% 10%, #fff, #ecf6ff66 65%, transparent),
+    linear-gradient(#fff, #e6f3ff 59%, #96bcff);
+}
+.lightflow .ls-finish > svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lightflow .ls-finish:after {
+  content: "";
+  position: absolute;
+  height: 5%;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, #1644e0);
+  z-index: -1;
+}
+.lightflow .ls-finish h2 {
+  font-size: 5.75cqw;
+}
+.lightflow .ls-finish .lm-open {
+  font-size: clamp(14px, 1.52cqw, 22px);
+  font-weight: 590;
+  margin-top: 2.6cqw;
+}
+.lightflow .ls-finish .lm-open svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.lightflow .ls-last {
+  display: flex;
+  align-items: center;
+  padding: 1.9cqw var(--pad);
+  background: #1644e0;
+  color: #fff;
+  gap: 1.65em;
+  font-size: var(--caption);
+}
+.lightflow .ls-last .lm-logo {
+  font-size: clamp(20px, 2.23cqw, 38px);
+}
+.lightflow .ls-last .lm-logo svg {
+  background: white;
+  border-radius: 27%;
+}
+.lightflow .ls-last .lm-logo rect {
+  fill: white;
+}
+.lightflow .ls-last .lm-logo path {
+  fill: #1742de;
+}
+.lightflow .ls-last > span {
+  color: #dbe7ff;
+}
+.lightflow .ls-last a:last-child {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  min-height: 44px;
+}
+.lightflow .ls-last a:last-child span {
+  display: inline-block;
+  transition: transform 0.2s;
+  font-size: 1.15em;
+  margin-left: 0.35em;
+}
+.lightflow .ls-last a:last-child:hover span {
+  transform: translateY(-3px);
+}
+/* Keep the actions above the fold in landscape and on ultrawide monitors. */
+@media (min-aspect-ratio: 2 / 1), (orientation: landscape) and (max-height: 390px) {
+  .lightflow .lm-nav {
+    min-height: max(58px, 7cqw);
   }
-  .mast-actions {
-    gap: 24px;
+  .lightflow .lm-body {
+    min-height: max(276px, 40cqw);
   }
-  :where(.mast-actions) > span {
-    font-size: 13px;
-    gap: 8px;
-    color: #415473;
-    font-weight: 550;
+  .lightflow .lm-art {
+    width: 48cqw;
+    height: 40cqw;
+    left: 50cqw;
+    top: calc(50% - 21cqw);
   }
-  .mast-actions > span::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    background: #2256ff;
-    box-shadow: 0 0 0 4px #2453f416;
-    border-radius: 50%;
-  }
-  .launch {
-    padding: 13px 21px;
-    gap: 14px;
-    background: var(--ink);
-    border-radius: 99px;
-    font-size: 14px;
-    font-weight: 580;
-    color: white;
-    transition:
-      transform 0.2s,
-      background 0.2s,
-      box-shadow 0.2s;
-  }
-  .launch svg,
-  .hero-links :where(a) svg,
-  .tx > svg {
-    transition: transform 0.2s;
-  }
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    padding: clamp(24px, 3vw, 56px) 0 clamp(65px, 8vw, 122px);
-  }
-  .intro {
-    position: relative;
-    z-index: 1;
-  }
-  h1 {
-    font-size: clamp(56px, 5.3vw, 82px);
-    letter-spacing: -0.068em;
-    line-height: 1.015;
-    font-weight: 560;
-    white-space: nowrap;
-  }
-  .intro p {
-    font-size: clamp(18px, 1.5vw, 23px);
-    letter-spacing: -0.032em;
-    line-height: 1.45;
-    color: #52617d;
-    margin: 28px 0 36px;
-  }
-  .hero-links {
-    font-weight: 560;
-    gap: 30px;
-  }
-  :where(.hero-links) .launch {
-    font-size: 17px;
-    background: var(--blue);
-    padding: 17px 27px;
-    gap: 28px;
-    box-shadow:
-      0 6px 11px #1e48fd24,
-      inset 0 1px 0 #ffffff66;
-  }
-  .hero-links a + a {
-    gap: 8px;
-  }
-  .mast nav a:hover,
-  .hero-links a + a:hover {
-    color: var(--blue);
-  }
-  .launch:hover {
-    transform: translateY(-2px);
-    background: #143cdf;
-    box-shadow: 0 8px 18px #244cea35;
-  }
-  .launch:active {
-    transform: translateY(0) scale(0.98);
-  }
-  .object {
-    position: relative;
-    isolation: isolate;
-    width: 108%;
-    margin-left: -2%;
-    aspect-ratio: 6 / 5;
-    display: grid;
-    place-items: center;
-  }
-  .sculpture {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    @media (prefers-reduced-motion: no-preference) {
-      transform: perspective(950px) rotateY(var(--tilt, 0deg)) rotate(var(--tilt, 0deg));
-      animation: lift-in 0.65s cubic-bezier(0.25, 0.76, 0.28, 1) both;
-    }
-    transition: transform 0.5s cubic-bezier(0.17, 0.71, 0.3, 1);
-    pointer-events: none;
-    overflow: visible;
-  }
-  .disc {
-    transition: transform 0.62s cubic-bezier(0.19, 0.86, 0.24, 1.12);
-  }
-  .disc use {
-    transition: opacity 0.36s;
-  }
-  .orbits {
-    position: absolute;
-    inset: 6% -1%;
-    transform: rotate(-23deg);
-    pointer-events: none;
-  }
-  .orbits i {
-    position: absolute;
-    inset: 5% 0;
-    border: 1px solid #5982e53b;
-    border-radius: 50%;
-  }
-  .orbits i:first-child {
-    inset: -7% -14%;
-    border-color: #6f96ed24;
-  }
-  .orbits i:last-child {
-    inset: 16% 11%;
-    border-color: #5883f944;
-    border-style: dashed;
-  }
-  .orbits i::after {
-    content: "";
-    position: absolute;
-    left: 18.3%;
-    top: 10.6%;
-    width: 10px;
-    height: 10px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(at 40% 20%, white, #5381ff 40%, #0d35b9);
-    border-radius: 50%;
-    box-shadow: 0 3px 9px #6593ff8c;
-  }
-  .orbits i:first-child::after {
-    left: 77%;
-    top: 92.1%;
-    width: 7px;
-    height: 7px;
-  }
-  .orbits i:last-child::after {
-    left: 98.9%;
-    top: 60%;
-    width: 14px;
-    height: 14px;
-  }
-  .tag {
-    position: absolute;
-    gap: 12px;
-    padding: 14px 22px 14px 16px;
-    box-shadow:
-      0 12px 32px #2156aa1c,
-      inset 0 0 15px #ffffff94;
-    background: #f9fcffb8;
-    border: 1px solid #fff;
-    border-radius: 20px;
-    backdrop-filter: blur(14px);
-    color: var(--muted);
-    font-size: 13px;
-    transition: transform 0.3s;
-  }
-  .tag :where(span) {
-    display: grid;
-    place-items: center;
-    background: #e3eafb;
-    color: #28334a;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-  }
-  .tag strong {
-    display: block;
-    font-size: 19px;
-    line-height: 1.25;
-    color: var(--ink);
-    font-weight: 640;
-    letter-spacing: -0.04em;
-  }
-  .unlocked {
-    right: 3%;
-    top: 16%;
-  }
-  .unlocked span {
-    background: #dce7ff;
-    color: var(--blue);
-  }
-  .locked {
-    left: 5%;
-    bottom: 17%;
-  }
-  .object:hover .unlocked {
-    transform: translate(2px, -5px);
-  }
-  .object:hover .locked {
-    transform: translate(-2px, 5px);
-  }
-  .demo-strip {
-    position: relative;
-    grid-column: 1 / -1;
-    gap: 5%;
-    background: #ffffffcf;
-    backdrop-filter: blur(18px);
-    margin-top: 16px;
-    border-radius: 25px;
-    border: 1px solid #fff;
-    padding: 28px 3.5%;
-    box-shadow:
-      0 16px 42px #253a7910,
-      0 1px 4px #234bd612;
-  }
-  .loan-sample {
-    gap: 16px;
-  }
-  .demo-strip span,
-  .repay-range label {
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .demo-strip strong {
-    display: block;
-    font-size: clamp(17px, 1.4vw, 22px);
-    font-weight: 620;
-    color: var(--ink);
-    letter-spacing: -0.035em;
-  }
-  .repay-range {
-    flex: 1;
-    min-width: 0;
-    border-inline: 1px solid var(--edge);
-    padding: 0 5%;
-  }
-  .repay-range label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .repay-range strong {
-    font-weight: 650;
-    color: var(--blue);
-  }
-  .repay-range input {
-    appearance: none;
-    width: 100%;
-    height: 32px;
-    display: block;
-    background: transparent;
-    cursor: ew-resize;
-    touch-action: pan-y;
-    --track: linear-gradient(90deg, var(--blue) var(--paid), #e3e9f9 var(--paid));
-    --glow: 0 0 0 1px #173fca25, 0 2px 8px #173fca40;
-  }
-  .repay-range input::-webkit-slider-runnable-track {
-    background: var(--track);
-    height: 7px;
-    border-radius: 9px;
-  }
-  .repay-range input::-moz-range-track {
-    background: var(--track);
-    height: 7px;
-    border-radius: 9px;
-  }
-  .repay-range input::-webkit-slider-thumb {
-    appearance: none;
-    box-sizing: border-box;
-    border: 4px solid white;
-    background: var(--blue);
-    border-radius: 50%;
-    height: 25px;
-    width: 25px;
-    margin-top: -9px;
-    box-shadow: var(--glow);
-    transition: box-shadow 0.2s;
-  }
-  .repay-range input::-moz-range-thumb {
-    box-sizing: border-box;
-    border: 4px solid white;
-    background: var(--blue);
-    border-radius: 50%;
-    height: 25px;
-    width: 25px;
-    box-shadow: var(--glow);
-  }
-  .repay-range input:hover,
-  .repay-range input:focus {
-    --glow: 0 0 0 6px #2256ff24, 0 2px 9px #1339ba59;
-  }
-  .released {
-    min-width: 125px;
-  }
-  .released strong {
-    font-size: clamp(24px, 2.1vw, 34px);
-    letter-spacing: -0.05em;
-    line-height: 1.2;
-  }
-  .loan-story {
+}
+@container opening (max-width: 680px) {
+  .lightflow .lm-page {
+    --gutter: 6.4cqw;
     background:
-      radial-gradient(ellipse at 86% 126%, #507eff, transparent 66%),
-      linear-gradient(117deg, #0b1875, #184cfb);
-    color: white;
+      radial-gradient(ellipse 85% 34% at 60% 85%, #cfe2ff, transparent),
+      linear-gradient(#fff, #eef6ff);
   }
-  .scene,
-  .split {
-    display: grid;
-    grid-template-columns: 44% 1fr;
-    gap: 6%;
-    padding: clamp(70px, 7vw, 120px) 0;
+  .lightflow h2 {
+    font-size: min(8.1cqw, 42px);
   }
-  .scene {
-    align-items: center;
+  .lightflow .lm-nav {
+    min-height: 70px;
+    margin-right: calc(var(--gutter) - 9px);
   }
-  .day-tabs {
-    display: inline-flex;
-    gap: 4px;
-    padding: 5px;
-    border-radius: 30px;
-    background: #000c5438;
-    border: 1px solid #ffffff2b;
+  .lightflow .lm-navlinks {
+    display: none;
   }
-  .day-tabs button {
-    border-radius: 30px;
-    font-weight: 540;
-    font-size: 14px;
-    padding: 10px 19px;
-    transition:
-      background 0.2s,
-      color 0.2s;
+  .lightflow .lm-network {
+    margin-left: auto;
+    margin-right: 1.45cqw;
+    font-size: 12px;
+    gap: 0.33em;
   }
-  .day-tabs button:hover {
-    background: #ffffff1c;
+  .lightflow .lm-burger {
+    display: flex;
   }
-  .day-tabs button[aria-pressed="true"] {
-    background: white;
-    color: var(--blue);
+  .lightflow .lm-menu {
+    top: calc(50% + 22px);
+    left: auto;
+    right: 6px;
   }
-  .scene-text > div {
-    animation: open-panel 0.32s;
+  .lightflow .lm-menu .mobile {
+    display: flex;
   }
-  .scene-text {
-    min-height: 288px;
-    padding-top: 42px;
-    max-width: 440px;
+  .lightflow .lm-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 0 3cqw;
+    min-height: 0;
+  }
+  .lightflow .lm-copy {
+    padding: clamp(25px, 7.3cqw, 44px) 0 0;
+    margin: 0 var(--gutter);
+    text-align: center;
+  }
+  .lightflow .lm-copy h1 {
+    font-size: 10.88cqw;
+    letter-spacing: -0.064em;
+    line-height: 1.05;
+  }
+  .lightflow .lm-copy p {
+    font-size: clamp(14px, 3.96cqw, 20px);
+    max-width: 22em;
+    margin: 4cqw auto 0;
+    line-height: 1.45;
     text-wrap: balance;
   }
-  h2 {
-    font-size: clamp(40px, 4.25vw, 67px);
-    line-height: 1.05;
-    letter-spacing: -0.067em;
-    font-weight: 560;
+  .lightflow .lm-actions {
+    justify-content: center;
+    font-size: clamp(13px, 3.65cqw, 18px);
+    margin-top: 6.25cqw;
+    gap: 5cqw;
   }
-  .scene-text p {
-    font-size: clamp(17px, 1.45vw, 21px);
-    line-height: 1.5;
-    color: #d5e3ff;
-    margin-top: 20px;
+  .lightflow .lm-open {
+    padding-inline: 1.23em;
+    min-height: clamp(45px, 11.75cqw, 56px);
   }
-  .chart {
-    padding: clamp(24px, 3vw, 44px);
-    border-radius: 32px;
-    background: #cbe5ff18;
-    border: 1px solid #ffffff3b;
-    box-shadow: 0 30px 48px -28px #06197457;
+  .lightflow .lm-demo {
+    gap: 0.45em;
   }
-  .chart-head {
-    gap: 10px;
-    font-weight: 540;
+  .lightflow .lm-art {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(106cqw, 524px);
+    height: auto;
+    aspect-ratio: 6 / 5;
+    margin: 5cqw 0 0;
+    align-self: center;
   }
-  .chart-head small {
-    margin-left: auto;
-    color: #dae6ff;
+  .lightflow .lm-shadow {
+    filter: blur(1.2cqw);
   }
-  .quote {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: 40px;
-    font-weight: 580;
-    letter-spacing: -0.055em;
-    margin: 8px 0 24px;
-  }
-  .quote span {
-    font-size: 15px;
-    letter-spacing: -0.02em;
-    background: #1128776e;
-    padding: 5px 10px;
-    border-radius: 10px;
-  }
-  .chart > svg {
-    width: 100%;
-    overflow: visible;
-  }
-  .chart polyline,
-  .chart g {
-    transition:
-      stroke-dashoffset 0.5s,
-      transform 0.5s;
-  }
-  .chart-scale {
-    justify-content: space-between;
-    margin-top: 12px;
-    font-size: 13px;
-    color: #deebff;
-  }
-  .split {
-    grid-template-columns: 34% minmax(0, 1fr);
-  }
-  .split h2 {
-    font-size: clamp(38px, 3.5vw, 56px);
-  }
-  .split + .split,
-  footer {
-    border-top: 1px solid var(--edge);
-  }
-  .tx,
-  summary {
-    font-size: clamp(17px, 1.4vw, 21px);
-    gap: 18px;
-    font-weight: 550;
-    letter-spacing: -0.035em;
-    transition: color 0.2s;
-  }
-  .tx {
-    padding: 20px 0;
-  }
-  .tx:first-child {
-    padding-top: 0;
-  }
-  .tx-icon {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    background: #ecf2ff;
-    color: var(--blue);
-    border-radius: 16px;
-  }
-  .tx :where(div) span {
-    display: block;
-    color: var(--muted);
-    font-size: 14px;
-    letter-spacing: -0.02em;
-  }
-  .tx strong,
-  .tx b {
-    font-weight: 600;
-  }
-  .tx b {
-    margin-left: auto;
-  }
-  .tx + .tx,
-  details + details {
-    border-top: 1px solid var(--edge);
-  }
-  summary {
-    justify-content: space-between;
-    list-style: none;
-    cursor: pointer;
-    padding: 24px 0;
-  }
-  .tx:hover,
-  summary:hover {
-    color: var(--blue);
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  details:first-child summary {
-    padding-top: 6px;
-  }
-  .split summary svg {
-    flex: none;
-    transition: transform 0.25s;
-  }
-  details[open] summary svg {
-    transform: rotate(45deg);
-  }
-  details[open] p {
-    max-width: 56ch;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--muted);
-    margin: -6px 32px 24px 0;
-    animation: open-panel 0.24s;
-  }
-  .brand:hover svg {
-    transform: rotate(-7deg);
-  }
-  .launch:hover svg,
-  .tx:hover > svg {
-    transform: translate(2px, -2px);
-  }
-  .hero-links a + a:hover svg {
-    transform: translateY(3px);
-  }
-  .hero-links .launch:hover svg {
-    transform: translateX(4px);
-  }
-  footer .test-network {
-    color: var(--muted);
-    font-size: 14px;
-  }
-}
-/* Keep the repayment control in view on short laptop displays. */
-@media (min-width: 1161px) and (max-height: 890px) {
-  .cobalt {
-    .mast {
-      padding-block: 20px;
+  @media (orientation: landscape) and (max-height: 460px) {
+    .lightflow .lm-nav {
+      min-height: 54px;
     }
-    .hero {
-      padding-top: 14px;
+    .lightflow .lm-copy {
+      padding-top: 10px;
     }
-    .object {
-      width: min(108%, max(510px, calc((100svh - 266px) * 1.2)));
-      margin-left: 4%;
-      justify-self: center;
+    .lightflow .lm-copy h1 {
+      font-size: 8.2cqw;
     }
-    .demo-strip {
-      padding-block: 22px;
-    }
-  }
-}
-@media (max-width: 1160px) {
-  .cobalt {
-    .landing-width {
-      width: 90%;
-    }
-    h1 {
-      font-size: 5.6vw;
-    }
-    .object {
-      margin-left: 0;
-      width: 102%;
-    }
-    .hero-links {
-      gap: 18px;
-    }
-    .tag {
-      font-size: 12px;
-      padding: 10px 14px;
-      gap: 9px;
-      border-radius: 15px;
-    }
-    .tag strong {
-      font-size: 16px;
-    }
-    .tag :where(span) {
-      width: 29px;
-      height: 29px;
-    }
-    .mast nav {
-      gap: 20px;
-    }
-  }
-}
-@media (max-width: 920px) {
-  .cobalt {
-    .mast nav {
-      display: none;
-    }
-    :where(.hero-links) .launch {
-      padding: 14px 21px;
-      gap: 12px;
+    .lightflow .lm-copy p {
+      margin-top: 12px;
       font-size: 15px;
     }
-    .hero-links a + a {
-      font-size: 14px;
-    }
-    .intro p {
-      font-size: 17px;
-      margin: 20px 0 26px;
-    }
-    .locked {
-      left: 0%;
-      bottom: 10%;
-    }
-    .unlocked {
-      right: -3%;
-      top: 13%;
-    }
-    .demo-strip {
-      margin-top: 38px;
-      gap: 3%;
-      padding: 22px;
-    }
-    .loan-sample {
-      gap: 10px;
-    }
-    .loan-sample svg {
-      width: 28px;
-    }
-    .released {
-      min-width: 105px;
-    }
-    .repay-range {
-      padding: 0 3%;
-    }
-    .scene,
-    .split {
-      gap: 4%;
-    }
-    .day-tabs button {
-      font-size: 13px;
-      padding: 9px 16px;
+    .lightflow .lm-actions {
+      margin-top: 16px;
     }
   }
-}
-@media (max-width: 740px) {
-  .cobalt {
-    background:
-      radial-gradient(ellipse 100% 460px at 60% 500px, #cedfff, transparent 84%),
-      linear-gradient(#f6f9ff, white 980px);
-    .landing-width {
-      width: 89%;
-    }
-    .mast {
-      padding: 19px 0;
-    }
-    .brand {
-      font-size: 22px;
-      gap: 7px;
-    }
-    .brand svg {
-      width: 29px;
-      height: 29px;
-    }
-    .mast-actions {
-      gap: 10px;
-    }
-    :where(.mast-actions) > span {
-      font-size: 11px;
-      gap: 6px;
-    }
-    .mast-actions > span::before {
-      width: 5px;
-      height: 5px;
-    }
-    .launch {
-      padding: 11px 17px;
-      font-size: 13px;
-      gap: 9px;
-    }
-    .hero {
-      display: flex;
-      flex-direction: column;
-      padding: 34px 0 56px;
-    }
-    .intro {
-      text-align: center;
-    }
-    h1 {
-      font-size: min(11.35vw, 68px);
-    }
-    .intro p {
-      font-size: 17px;
-      line-height: 1.4;
-      margin: 16px 0 21px;
-    }
-    .hero-links {
-      justify-content: center;
-      gap: 22px;
-    }
-    .object {
-      width: min(110%, 490px);
-      margin: 6px 0 -6px;
-    }
-    .unlocked {
-      right: 4%;
-      top: 15%;
-    }
-    .locked {
-      left: 4%;
-      bottom: 16%;
-    }
-    .tag {
-      padding: 9px 12px;
-      gap: 6px;
-      font-size: 11px;
-    }
-    .tag :where(span) {
-      width: 22px;
-      height: 22px;
-    }
-    .tag svg {
-      width: 13px;
-      height: 13px;
-    }
-    .tag strong {
-      font-size: 14px;
-    }
-    .demo-strip {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      width: 100%;
-      gap: 13px 8px;
-      margin: 0;
-      padding: 18px 20px 14px;
-      border-radius: 20px;
-    }
-    .loan-sample svg {
-      display: none;
-    }
-    .demo-strip span,
-    .repay-range label {
-      font-size: 12px;
-    }
-    .demo-strip strong {
-      font-size: 16px;
-    }
-    .repay-range {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      border: 0;
-      border-top: 1px solid var(--edge);
-      padding: 12px 0 0;
-    }
-    .released {
-      text-align: right;
-      min-width: 0;
-    }
-    .scene,
-    .split {
-      display: block;
-      padding: 54px 0;
-    }
-    .scene-text {
-      padding-top: 28px;
-      min-height: 0;
-      max-width: 100%;
-    }
-    .scene-text p {
-      margin: 16px 0 28px;
-    }
-    .quote {
-      font-size: 34px;
-      margin: 5px 0 16px;
-    }
-    .chart {
-      border-radius: 24px;
-    }
-    .split h2 {
-      margin-bottom: 30px;
-    }
-    .tx,
-    summary {
-      gap: 12px;
-    }
-    .tx-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      flex: none;
-    }
-    .tx b {
-      font-size: 15px;
-    }
-    .tx :where(div) span {
-      font-size: 13px;
-    }
-    details[open] p {
-      font-size: 16px;
-    }
-    footer {
-      flex-wrap: wrap;
-    }
-    footer .test-network {
-      width: 100%;
-      order: 3;
-    }
-  }
-}
-@media (max-width: 400px) {
-  .cobalt .mast-actions > span::before {
-    display: none;
-  }
-  .cobalt .mast-actions {
-    gap: 8px;
-  }
-  .cobalt .mast-actions .launch {
-    padding: 11px 13px;
-    gap: 5px;
-  }
-}
-@media (max-width: 370px) {
-  .cobalt {
-    .mast {
-      gap: 6px;
-    }
-    .mast-actions {
-      gap: 5px;
-    }
-    .mast-actions .launch svg {
-      display: none;
-    }
-    .mast-actions .network-prefix {
-      display: none;
-    }
-    .hero-links {
-      gap: 14px;
-    }
-    :where(.hero-links) .launch {
-      padding: 12px 16px;
-    }
-    .tag span,
-    .tx-icon {
-      display: none;
-    }
-    .demo-strip {
-      padding: 16px 14px 12px;
-    }
-  }
-}
-
-@media (max-width: 480px) and (max-height: 820px) {
-  .cobalt {
-    .mast {
-      padding-block: 14px;
-    }
-    .hero {
-      padding-top: 14px;
-    }
-    .object {
-      max-width: max(270px, calc((100svh - 475px) * 1.2));
-    }
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .cobalt .chart {
-      animation: lift-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 82%;
-    }
-  }
-}
-
-@keyframes lift-in {
-  from {
-    opacity: 0.3;
-    translate: 0 24px;
-  }
-  to {
-    opacity: 1;
+  .lightflow .lm-menu:not([hidden]) {
     translate: none;
   }
+  .lightflow .ls-bridge {
+    opacity: 0.54;
+  }
+  .lightflow .ls-faq {
+    display: block;
+    padding: 15cqw 0 12cqw;
+  }
+  .lightflow .ls-faq h2 {
+    margin-bottom: 6cqw;
+  }
+  .lightflow .ls-faq details[open] p {
+    animation: open-panel 0.22s var(--ease);
+  }
+  .lightflow .ls-finish {
+    padding: 9cqw 0 25cqw;
+  }
+  .lightflow .ls-finish h2 {
+    font-size: 9.5cqw;
+  }
+  .lightflow .ls-finish .lm-open {
+    margin-top: 5cqw;
+  }
+  .lightflow .ls-last {
+    padding: 3cqw var(--pad);
+    justify-content: space-between;
+    gap: 0.4em;
+  }
+  .lightflow .ls-last > span {
+    display: none;
+  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cobalt .object:hover .tag {
-    transform: none;
+@container opening (max-width: 360px) {
+  .lightflow .lm-network span {
+    display: none;
+  }
+  .lightflow .lm-actions {
+    gap: 4cqw;
+  }
+  .lightflow .lm-open {
+    padding-inline: 1.1em;
   }
 }
