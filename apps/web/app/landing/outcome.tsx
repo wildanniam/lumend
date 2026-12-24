@@ -32,8 +32,8 @@ const ticks = [10, 15, 22].map((size, level) => {
     <path
       key={size}
       d={lines.join("")}
-      stroke="#ddedff"
-      strokeOpacity={0.38 + level * 0.26}
+      stroke="#315ad1"
+      strokeOpacity={0.28 + level * 0.26}
       strokeWidth={1 + level * 0.4}
     />
   )
@@ -50,7 +50,9 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
   return (
     <div className="ls-outcome" style={selected}>
       <div className="ls-terms">
-        <h2>At the deadline.</h2>
+        <h2>
+          At the <em>deadline.</em>
+        </h2>
         <p>
           {locked === 0
             ? "Fully repaid. All 1,000 XLM return to the borrower. The lender earns 2 USDC in interest."
@@ -87,40 +89,40 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
         <div className="ls-dial">
           <svg viewBox="-200 -200 400 400" fill="none" aria-hidden="true">
             <defs>
-              <linearGradient id="dial-silver" x2=".8" y2=".9">
-                <stop stopColor="#ffffff" />
-                <stop offset=".46" stopColor="#99eeff" />
-                <stop offset="1" stopColor="#699eff" />
+              <linearGradient id="dial-usdc" x2=".8" y2=".9">
+                <stop stopColor="#68acff" />
+                <stop offset=".46" stopColor="#265dff" />
+                <stop offset="1" stopColor="#1539ed" />
               </linearGradient>
-              <linearGradient id="dial-gold" x2=".9" y2="1">
-                <stop stopColor="#fff9dd" />
-                <stop offset=".57" stopColor="#ffd17b" />
-                <stop offset="1" stopColor="#fff3ce" />
+              <linearGradient id="dial-xlm" x2=".9" y2="1">
+                <stop stopColor="#a1c6ff" />
+                <stop offset="1" stopColor="#d7e7ff" />
               </linearGradient>
             </defs>
-            <circle r="188" stroke="#bad4ff" opacity=".27" />
+            <circle r="188" fill="#fff" stroke="#d8e6ff" />
             {ticks}
             <g transform="rotate(-90)">
-              <circle r="139" stroke="url(#dial-gold)" strokeWidth="19" />
+              <circle r="139" stroke="url(#dial-xlm)" strokeWidth="19" />
               <circle
                 className="ls-cash"
                 r="139"
                 pathLength="100"
-                stroke="url(#dial-silver)"
+                stroke="url(#dial-usdc)"
                 strokeWidth="20"
               />
               <circle
                 r="139"
                 pathLength="180"
-                stroke="#062aa4"
+                stroke="#fff"
                 strokeWidth="21"
-                strokeDasharray=".10 .9"
+                strokeDasharray=".12 .88"
               />
             </g>
-            <circle r="123" stroke="#b6dcff" strokeOpacity=".46" />
+            <circle r="123" stroke="#d8e6ff" />
             <g className="ls-hand">
-              <circle cy="-139" r="8.5" stroke="white" strokeWidth="3" fill="#193cd6" />
-              <path d="M-4 -196h8l-4 7z" fill="white" />
+              <circle cy="-139" r="10" stroke="white" strokeWidth="3" fill="#173eda" />
+              <circle cy="-139" r="3" fill="white" />
+              <path d="M-5 -196h10l-5 9z" fill="#204ffc" />
             </g>
           </svg>
           <div aria-live="polite" aria-atomic="true">
@@ -144,7 +146,7 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
           >
             <span aria-hidden="true">−</span>
           </button>
-          <span>
+          <span aria-live="polite" aria-atomic="true">
             <strong>{money.format(cents / 100)} per XLM</strong> · $1 per USDC
           </span>
           <button

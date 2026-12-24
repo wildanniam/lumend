@@ -17,6 +17,8 @@ export function SectionLink({
         // A focusable wrapper would take focus from the mobile menu before a WebKit tap lands.
         const target = href === "#intro" ? ".lm-nav .lm-logo" : href
         document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
+        // The router skips scrolling for a second visit to the current fragment.
+        if (location.hash === href) document.querySelector(href)?.scrollIntoView()
       }}
     />
   )
@@ -131,46 +133,9 @@ export function Header({ children }: { children: ReactNode }) {
   )
 }
 
-// Join the cut in the hero to the starting price marker, even when the layout stacks.
-const strands = Array.from({ length: 17 }, (_, i) => i - 8)
-
-export function LightBridge() {
-  const bridge = useRef<SVGSVGElement>(null)
+// Entrance effects play once. Unobserved scenes are always readable without motion.
+export function ScrollScenes() {
   useEffect(() => {
-    const svg = bridge.current
-    const hero = document.querySelector<HTMLElement>(".lm-page")
-    const cut = hero?.querySelector<SVGPathElement>(".ls-light-tip")
-    const ocean = svg?.parentElement?.querySelector<HTMLElement>(".ls-ocean")
-    const spark = svg?.querySelector<SVGPathElement>(".ls-guidelight")
-    if (!svg || !cut || !hero || !ocean || !spark) return
-
-    const paths = svg.querySelectorAll("g path")
-    const connect = () => {
-      const frame = svg.getBoundingClientRect()
-      const w = frame.width
-      const matrix = cut.getScreenCTM()
-      if (!w || !matrix) return
-      const end = ocean.getBoundingClientRect()
-      const ey = end.top - frame.top + 0.24 * end.height
-      const point = cut
-        .getPointAtLength(cut.getTotalLength() * (w > 680 ? 0.179 : 0.225))
-        .matrixTransform(matrix)
-      const x = point.x - frame.left,
-        y = point.y - frame.top
-      paths.forEach((path, index) => {
-        const offset = (index - 8) * 0.0035 * w
-        const d = `M${x} ${y} C${x - 0.16 * w} ${y + 0.116 * w + offset} ${0.067 * w + offset} ${0.062 * w} ${0.06 * w + offset * 0.41} ${0.14 * w} S${-0.09 * w + offset} ${ey} ${0.08 * w} ${ey}`
-        path.setAttribute("d", d)
-        if (!offset) spark.setAttribute("d", d)
-      })
-    }
-    const size = new ResizeObserver(connect)
-    size.observe(hero)
-    size.observe(svg)
-    size.observe(ocean)
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    // Keep offscreen content readable and let each illustration run its entrance only once.
     const scenes = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
@@ -182,59 +147,10 @@ export function LightBridge() {
       { threshold: 0.18 },
     )
     for (const scene of document.querySelectorAll(
-      ".lightflow :is(.ls-stacks,.ls-dial,.ls-paper,.ls-finish)",
-    )) {
+      ".lightflow :is(.ls-ocean,.ls-sheet,.ls-dial,.ls-paper,.ls-wordmark)",
+    ))
       scenes.observe(scene)
-    }
-    const visible = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting || reduced.matches) return
-        for (const animation of spark.getAnimations()) animation.cancel()
-        spark.animate(
-          [
-            { strokeDashoffset: "1.1", opacity: 0 },
-            { strokeDashoffset: "1", opacity: 1, offset: 0.13 },
-            { strokeDashoffset: ".05", opacity: 1, offset: 0.85 },
-            { strokeDashoffset: "-.11", opacity: 0 },
-          ],
-          { duration: 1060, easing: "cubic-bezier(.44,.12,.32,.93)" },
-        )
-      },
-      { threshold: 0.19 },
-    )
-    visible.observe(ocean)
-    return () => {
-      size.disconnect()
-      scenes.disconnect()
-      visible.disconnect()
-    }
+    return () => scenes.disconnect()
   }, [])
-  return (
-    <svg className="ls-bridge" fill="none" aria-hidden="true" ref={bridge}>
-      <defs>
-        <linearGradient id="ls-spark" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#bfdcff" stopOpacity=".08" />
-          <stop offset=".42" stopColor="#6eacff" stopOpacity=".42" />
-          <stop offset=".86" stopColor="#2771ff" stopOpacity=".21" />
-          <stop offset="1" stopColor="#2571ff" stopOpacity=".76" />
-        </linearGradient>
-      </defs>
-      <g stroke="url(#ls-spark)">
-        {strands.map((index) => (
-          <path
-            key={index}
-            strokeWidth={index === 0 ? 1.9 : 0.66}
-            opacity={index === 0 ? 0.86 : 0.44}
-          />
-        ))}
-      </g>
-      <path
-        className="ls-guidelight"
-        pathLength="1"
-        stroke="#488eff"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
+  return null
 }

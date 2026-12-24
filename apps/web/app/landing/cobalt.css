@@ -19,7 +19,6 @@
   --unit: clamp(14px, 1.6cqw, 23px);
   --caption: clamp(12px, 1.33cqw, 19px);
   --pad: 6.2cqw;
-  --sea: #1846ed;
   --ease: cubic-bezier(0.21, 0.72, 0.16, 1);
   letter-spacing: -0.025em;
 }
@@ -61,11 +60,12 @@
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 58% 66% at 82% 62%, #c6dfff99, transparent 84%),
-    linear-gradient(170deg, #fff 6%, #f4f9ff 69%, #eef6ff 100%);
+    linear-gradient(transparent 81%, #f2f8ff),
+    radial-gradient(ellipse 55% 63% at 82% 58%, #cfe3ff 4%, transparent 95%),
+    linear-gradient(160deg, white 35%, #f2f8ff);
 }
 .lightflow .lm-nav {
-  min-height: max(78px, 9.25cqw);
+  min-height: max(78px, 7.6cqw);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -162,11 +162,11 @@
   justify-content: center;
 }
 .lightflow .lm-body {
-  min-height: max(386px, 52.3cqw);
+  min-height: max(386px, 55cqw);
   position: relative;
   display: grid;
   align-items: center;
-  grid-template-columns: 52% 48%;
+  grid-template-columns: 50% 50%;
   padding-bottom: 3cqw;
 }
 .lightflow .lm-copy {
@@ -177,7 +177,7 @@
 }
 .lightflow .lm-copy h1 {
   font:
-    555 5.83cqw / 1.04 var(--font-sans-lumend),
+    555 6.19cqw / 1.04 var(--font-sans-lumend),
     sans-serif;
   letter-spacing: -0.064em;
   margin: 0 0 0 -0.048em;
@@ -191,6 +191,7 @@
 .lightflow .lm-copy em {
   font: inherit;
   letter-spacing: inherit;
+  display: block;
   color: var(--brand);
 }
 .lightflow .lm-copy p {
@@ -347,78 +348,6 @@
     opacity: 0;
   }
 }
-.lightflow .lm-demo:where(:hover, :focus-visible) svg {
-  color: white;
-  background: var(--brand);
-  box-shadow: 0 0 0 4px #205bff25;
-}
-.lightflow .lm-demo:is(:hover, :focus-visible) circle {
-  opacity: 0;
-}
-.lightflow .lm-demo:is(:hover, :focus-visible) path {
-  animation: lm-play 0.42s var(--ease);
-}
-@keyframes lm-play {
-  from {
-    translate: -7px 0;
-    opacity: 0;
-  }
-}
-
-.lightflow .lm-art {
-  position: absolute;
-  width: 57.5cqw;
-  height: 47.91667cqw;
-  left: 45.45cqw;
-  top: calc(50% - 25cqw);
-  isolation: isolate;
-  z-index: 1;
-}
-.lightflow .lm-light {
-  position: absolute;
-  max-width: none;
-  width: 180%;
-  height: 130%;
-  left: -44%;
-  top: -15%;
-  pointer-events: none;
-  overflow: visible;
-  z-index: -2;
-  opacity: 0.95;
-}
-.lightflow .lm-floor {
-  position: absolute;
-  left: -70%;
-  right: -35%;
-  opacity: 0.54;
-  height: 62%;
-  bottom: -27%;
-  background:
-    radial-gradient(ellipse 28% 28% at 58.5% 43%, #90bfffbe, transparent),
-    radial-gradient(ellipse 42% 36% at 65% 69%, #b5d3ff8c, transparent);
-  z-index: -3;
-  pointer-events: none;
-}
-.lightflow .lm-shadow {
-  position: absolute;
-  bottom: 2.8%;
-  height: 11.4%;
-  left: 16%;
-  right: 16%;
-  background:
-    radial-gradient(ellipse 28% 33% at 56% 38%, #d0eeff9e, transparent),
-    radial-gradient(
-      ellipse 36% 51% at 45% 50%,
-      #144edab3 0%,
-      #3f87f9a9 30%,
-      #5289e761 61%,
-      transparent
-    ),
-    radial-gradient(ellipse 50% 43% at 56% 50%, #65cfff85, transparent);
-  filter: blur(0.65cqw);
-  pointer-events: none;
-  z-index: -1;
-}
 .lightflow .lm-menu {
   position: absolute;
   top: calc(50% + 26px);
@@ -470,65 +399,93 @@
 .lightflow .lm-navlinks button[aria-expanded="true"] {
   color: var(--brand);
 }
-.lightflow .lm-light .ls-light-tip {
-  stroke: #448aff;
-  stroke-dasharray: 0.09 0.91;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dashoffset: 1;
-  opacity: 0;
+
+.lightflow .lm-art {
+  position: absolute;
+  width: 56%;
+  aspect-ratio: 600 / 480;
+  right: -1%;
+  top: 49%;
+  translate: 0 -50%;
 }
-.lightflow .lm-page:is(:hover, :focus-within) .ls-light-tip {
-  animation: ls-highlight 2.4s var(--ease) both;
+.lightflow .lm-down {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 3cqw;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 44px;
+  font-size: var(--caption);
 }
-@keyframes ls-highlight {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 0;
+.lightflow .lm-down span,
+.lightflow .ls-last :where(a) span {
+  transition: translate 0.28s var(--ease);
+  font-size: 1.25em;
+}
+.lightflow .lm-down:where(:hover) span {
+  translate: 0 4px;
+}
+.lightflow .lm-thread {
+  position: absolute;
+  right: 27%;
+  bottom: 0;
+  width: 23%;
+  height: 30%;
+  stroke: #9bc0ff;
+  mask-image: linear-gradient(transparent, black 50%, transparent);
+}
+.lightflow .lm-thread use {
+  stroke: var(--blue);
+  stroke-width: 2;
+  animation: lm-thread 2.7s ease-in-out 2;
+}
+@keyframes lm-thread {
+  from {
+    stroke-dashoffset: 0.15;
   }
-  20%,
-  60% {
-    opacity: 0.82;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
+  to {
+    stroke-dashoffset: -0.85;
   }
 }
 .lightflow .ls-demo {
-  background: linear-gradient(#eef6ff, #fff 18%, #f6faff 30%, #cedfff 53%);
   position: relative;
-  isolation: isolate;
+  background: linear-gradient(#f2f8ff, white 12%, #f2f7ff 32%, white 57%, #f1f7ff 78%);
 }
-.lightflow .ls-bridge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 0;
+@supports (animation-timeline: view()) {
+  .lightflow :is(.ls-drop, .ls-deadline, .ls-terms, .ls-proof, .ls-faq, .ls-finish) h2 {
+    animation: ls-settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
 }
-.lightflow .ls-guidelight {
-  stroke-dasharray: 0.1 0.9;
-  stroke-dashoffset: -0.125;
-  opacity: 0;
+@keyframes ls-settle {
+  from {
+    translate: 0 0.4em;
+    opacity: 0.6;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
 }
 .lightflow details {
   border-bottom: 1px solid #dbe4f0;
 }
-@supports (interpolate-size: allow-keywords) {
-  .lightflow details::details-content {
-    interpolate-size: allow-keywords;
-    height: 0;
-    overflow: clip;
-    transition:
-      height 0.36s var(--ease),
-      content-visibility 0.36s allow-discrete;
-  }
-  .lightflow details[open]::details-content {
-    height: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .lightflow details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.36s var(--ease),
+        content-visibility 0.36s allow-discrete;
+    }
+    .lightflow details[open]::details-content {
+      height: auto;
+    }
   }
 }
 .lightflow summary {
@@ -620,123 +577,93 @@
 .lightflow .ls-faq details[open] p {
   animation: open-panel 0.22s var(--ease);
 }
+
 .lightflow .ls-finish {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 7cqw 0 9cqw;
-  background:
-    radial-gradient(ellipse 58% 90% at 50% 10%, #fff, #ecf6ff66 65%, transparent),
-    linear-gradient(#fff, #e6f3ff 59%, #96bcff);
-}
-.lightflow .ls-finish > svg {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: center bottom;
-  transition: scale 0.86s var(--ease);
-}
-.lightflow .ls-finish:after {
-  content: "";
-  position: absolute;
-  height: 5%;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  background: linear-gradient(transparent, #1644e0);
-  z-index: -1;
-}
-.lightflow .ls-finish h2 {
-  font-size: 5.75cqw;
-}
-.lightflow .ls-finish .lm-open {
-  font-size: clamp(14px, 1.52cqw, 22px);
-  font-weight: 590;
-  margin-top: 2.6cqw;
-}
-.lightflow .ls-finish .lm-open svg {
-  width: 1.12em;
-  height: 1.12em;
-}
-.lightflow .ls-finish[data-arrived] > svg {
-  animation: lm-surge 1.16s var(--ease);
-}
-.lightflow .ls-finish:has(.lm-open:where(:focus-visible, :hover)) > svg {
-  scale: 1.06 1.16;
-}
-@keyframes lm-surge {
-  from {
-    transform: scale(1.13, 0.56);
-  }
-}
-.lightflow .ls-last {
+  margin-inline: var(--pad);
   display: flex;
   align-items: center;
-  padding: 1.9cqw var(--pad);
-  background: #1644e0;
-  color: #fff;
-  gap: 1.65em;
+  justify-content: space-between;
+  gap: 2em;
+  padding-block: 4.8cqw;
+  border-top: 1px solid #dfe7f5;
+  font-size: clamp(15px, 1.55cqw, 24px);
+}
+.lightflow .ls-last {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2.5cqw;
+  padding: 2cqw var(--pad) 5cqw;
+  background: linear-gradient(white, #eaf3ff);
   font-size: var(--caption);
 }
-.lightflow .ls-last .lm-logo {
-  font-size: clamp(20px, 2.23cqw, 38px);
-}
-.lightflow .ls-last .lm-logo svg {
-  background: white;
-  border-radius: 27%;
-}
-.lightflow .ls-last .lm-logo rect {
-  fill: white;
-}
-.lightflow .ls-last .lm-logo path {
-  fill: #1742de;
-}
 .lightflow .ls-last > span {
-  color: #dbe7ff;
+  color: var(--mut);
 }
-.lightflow .ls-last a:last-child {
-  display: inline-flex;
+.lightflow .ls-last > span::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.75em;
+  border-radius: 50%;
+  background: #10aa81;
+  box-shadow: 0 0 0 0.24em #11ac8017;
+}
+.lightflow .ls-last a {
+  display: flex;
   align-items: center;
-  margin-left: auto;
+  gap: 0.65em;
   min-height: 44px;
 }
-.lightflow .ls-last a:last-child span {
-  display: inline-block;
-  transition: transform 0.2s;
-  font-size: 1.15em;
-  margin-left: 0.35em;
+.lightflow .ls-last a:hover span {
+  translate: 0 -4px;
 }
-.lightflow .ls-last a:last-child:hover span {
-  transform: translateY(-3px);
+.lightflow .ls-wordmark {
+  pointer-events: none;
+  user-select: none;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  color: var(--blue);
+  font-size: 25cqw;
+  line-height: 0.97;
+  font-weight: 720;
+  letter-spacing: -0.085em;
+  padding-right: 0.07em;
 }
-/* Keep the actions above the fold in landscape and on ultrawide monitors. */
-@media (min-aspect-ratio: 2 / 1), (orientation: landscape) and (max-height: 390px) {
-  .lightflow .lm-nav {
-    min-height: max(58px, 7cqw);
+.lightflow .ls-wordmark[data-arrived] span:first-child {
+  animation: lm-grow 0.78s var(--ease) backwards;
+  transform-origin: bottom left;
+}
+.lightflow .ls-wordmark[data-arrived] span:last-child {
+  animation: lm-reveal 0.96s 0.15s var(--ease) backwards;
+}
+@keyframes lm-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.32) translateX(110%);
   }
-  .lightflow .lm-body {
-    min-height: max(276px, 40cqw);
+}
+@keyframes lm-reveal {
+  from {
+    opacity: 0.2;
+    clip-path: inset(0 100% 0 0);
+    translate: -0.14em 0;
   }
-  .lightflow .lm-art {
-    width: 48cqw;
-    height: 40cqw;
-    left: 50cqw;
-    top: calc(50% - 21cqw);
+  to {
+    clip-path: inset(0 -10% 0 0);
   }
 }
 @container opening (max-width: 680px) {
   .lightflow .lm-page {
     --gutter: 6.4cqw;
     background:
-      radial-gradient(ellipse 85% 34% at 60% 85%, #cfe2ff, transparent),
-      linear-gradient(#fff, #eef6ff);
+      radial-gradient(ellipse 85% 29% at 60% 70%, #cfe2ff, transparent),
+      linear-gradient(#fff, #f2f8ff);
   }
   .lightflow h2 {
-    font-size: min(8.1cqw, 42px);
+    font-size: min(8.7cqw, 42px);
   }
   .lightflow .lm-nav {
     min-height: 70px;
@@ -762,79 +689,51 @@
   .lightflow .lm-menu .mobile {
     display: flex;
   }
+
   .lightflow .lm-body {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 0 0 3cqw;
-    min-height: 0;
+    padding: clamp(26px, 5svh, 56px) 0 0;
   }
   .lightflow .lm-copy {
-    padding: clamp(25px, 7.3cqw, 44px) 0 0;
-    margin: 0 var(--gutter);
-    text-align: center;
+    padding: 0;
+    margin-bottom: 3cqw;
   }
   .lightflow .lm-copy h1 {
-    font-size: 10.88cqw;
-    letter-spacing: -0.064em;
-    line-height: 1.05;
+    font-size: 10.1cqw;
+  }
+  .lightflow .lm-copy em {
+    display: inline;
   }
   .lightflow .lm-copy p {
-    font-size: clamp(14px, 3.96cqw, 20px);
-    max-width: 22em;
-    margin: 4cqw auto 0;
-    line-height: 1.45;
-    text-wrap: balance;
+    font-size: clamp(14px, 3.95cqw, 20px);
+    margin-top: 4.5cqw;
   }
   .lightflow .lm-actions {
-    justify-content: center;
-    font-size: clamp(13px, 3.65cqw, 18px);
-    margin-top: 6.25cqw;
-    gap: 5cqw;
-  }
-  .lightflow .lm-open {
-    padding-inline: 1.23em;
-    min-height: clamp(45px, 11.75cqw, 56px);
-  }
-  .lightflow .lm-demo {
-    gap: 0.45em;
+    font-size: clamp(14px, 3.8cqw, 19px);
+    gap: 6cqw;
+    margin-top: 5.6cqw;
   }
   .lightflow .lm-art {
     position: relative;
-    left: auto;
-    top: auto;
-    width: min(106cqw, 524px);
-    height: auto;
-    aspect-ratio: 6 / 5;
-    margin: 5cqw 0 0;
-    align-self: center;
+    inset: auto;
+    translate: none;
+    width: 100%;
   }
-  .lightflow .lm-shadow {
-    filter: blur(1.2cqw);
+  .lightflow .lm-down {
+    position: relative;
+    left: 0;
+    margin: 0 var(--pad) 4cqw;
+    width: fit-content;
   }
-  @media (orientation: landscape) and (max-height: 460px) {
-    .lightflow .lm-nav {
-      min-height: 54px;
-    }
-    .lightflow .lm-copy {
-      padding-top: 10px;
-    }
-    .lightflow .lm-copy h1 {
-      font-size: 8.2cqw;
-    }
-    .lightflow .lm-copy p {
-      margin-top: 12px;
-      font-size: 15px;
-    }
-    .lightflow .lm-actions {
-      margin-top: 16px;
-    }
+  .lightflow .lm-thread {
+    right: 50%;
+    width: 9%;
+    height: 18%;
   }
   .lightflow .lm-menu:not([hidden]) {
     translate: none;
-  }
-  .lightflow .ls-bridge {
-    opacity: 0.54;
   }
   .lightflow .ls-faq {
     display: block;
@@ -843,25 +742,15 @@
   .lightflow .ls-faq h2 {
     margin-bottom: 6cqw;
   }
-  .lightflow .ls-faq details[open] p {
-    animation: open-panel 0.22s var(--ease);
-  }
+
   .lightflow .ls-finish {
-    padding: 9cqw 0 25cqw;
-  }
-  .lightflow .ls-finish h2 {
-    font-size: 9.5cqw;
-  }
-  .lightflow .ls-finish .lm-open {
-    margin-top: 5cqw;
+    padding: 10cqw 0;
+    display: grid;
+    gap: 1.35em;
+    justify-items: start;
   }
   .lightflow .ls-last {
-    padding: 3cqw var(--pad);
-    justify-content: space-between;
-    gap: 0.4em;
-  }
-  .lightflow .ls-last > span {
-    display: none;
+    padding-bottom: 10cqw;
   }
 }
 @container opening (max-width: 360px) {
