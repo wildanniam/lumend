@@ -1,5 +1,5 @@
 .lightflow .ls-drop {
-  padding: 7cqw 9cqw 5cqw;
+  padding: 5cqw 9cqw;
   text-align: center;
 }
 .lightflow .ls-drop p {
@@ -63,7 +63,8 @@
 }
 .lightflow .ls-ocean {
   position: relative;
-  height: clamp(180px, 19.5cqw, 360px);
+  isolation: isolate;
+  height: clamp(180px, min(21cqw, 32dvh), 360px);
   font-size: var(--caption);
 }
 .lightflow .ls-ocean > svg {
@@ -98,6 +99,7 @@
   left: 0;
   bottom: 280%;
   font-weight: 630;
+  font-size: 1.18em;
 }
 .lightflow .ls-end {
   left: 100%;
@@ -124,8 +126,8 @@
 }
 .lightflow .ls-ocean .ls-due {
   position: absolute;
-  right: -0.7em;
-  bottom: 96%;
+  right: 0;
+  bottom: 100%;
 }
 .lightflow .ls-ocean::before {
   content: "";

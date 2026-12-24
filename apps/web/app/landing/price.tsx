@@ -12,7 +12,7 @@ const movement = [
   29, 34, 50, 68, 71, 64, 58, 71, 89, 84, 79, 81, 74, 84, 90, 105, 99, 92, 86, 98, 100,
 ]
 
-function priceCurve(drop: number) {
+export function priceCurve(drop: number) {
   const step = 835 / movement.length
   let previous = "72"
   let path = "M80 72"
@@ -135,7 +135,7 @@ function Wave({ drop, price, summary }: { drop: number; price: string; summary: 
           vectorEffect="non-scaling-stroke"
         />
         <path d={`${curve}V310H80Z`} fill="url(#ls-deep)" />
-        <path d={curve} stroke="var(--brand)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d={curve} stroke="var(--brand)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="ls-dot ls-start">
         <b>$0.10</b>
@@ -159,9 +159,9 @@ export default function PriceDrop({ drop, setDrop }: PriceProps) {
   return (
     <div className="ls-drop" id="demo" tabIndex={-1}>
       <h2>
-        XLM falls {drop}%. <em>What changes?</em>
+        XLM falls {drop}%. <em>Same due date.</em>
       </h2>
-      <p>Your collateral is worth less. A price drop alone can’t trigger a sale.</p>
+      <p>Your XLM stays locked. A price drop alone can’t trigger a sale.</p>
       <div className="ls-options">
         <span>
           <Token asset="XLM" /> XLM price <small>Simulation</small>

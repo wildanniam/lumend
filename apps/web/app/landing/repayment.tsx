@@ -4,7 +4,7 @@ import { type CSSProperties, useState } from "react"
 import { Token } from "../(desk)/icons"
 import { Deadline, DueDate } from "./deadline"
 import { Outcome } from "./outcome"
-import PriceDrop from "./price"
+import PriceDrop, { priceCurve } from "./price"
 import "./repayment.css"
 
 const format = new Intl.NumberFormat("en-US")
@@ -19,9 +19,19 @@ export default function LoanDemo() {
   const released = 250 * step
 
   return (
-    <section className="ls-demo" aria-label="Example of a 30-day loan">
+    <section
+      className="ls-demo"
+      aria-label="Example of a 30-day loan"
+      onFocus={(event) => {
+        // Tab can reach a control behind the sticky deadline while it's in view.
+        const target = event.target
+        if (target.matches(":is(a, button, input):focus-visible")) {
+          target.closest("#demo, #how")?.scrollIntoView({ block: "nearest", behavior: "instant" })
+        }
+      }}
+    >
       <PriceDrop drop={drop} setDrop={setDrop} />
-      <Deadline />
+      <Deadline curve={priceCurve(drop)} />
       <div className="ls-repay" id="how" tabIndex={-1}>
         <div className="ls-words" key={role}>
           <h2>
@@ -32,7 +42,7 @@ export default function LoanDemo() {
           <p>
             {lending
               ? "Lend 80 USDC for 82 USDC at full repayment. After day 30, you can claim any XLM still locked. Its value may fall."
-              : "Borrow 80 USDC and repay 82 USDC including interest. Move the slider to see how much of your 1,000 XLM comes back."}
+              : "You borrowed 80 USDC. Repay 82 USDC including interest to get all 1,000 XLM back."}
           </p>
         </div>
         <div className="ls-sheet">
@@ -58,7 +68,7 @@ export default function LoanDemo() {
             </fieldset>
           </div>
           <label className="ls-label" htmlFor="ls-repaid">
-            {lending ? "Simulated repayment to you" : "Simulated repayment"}
+            {lending ? "Simulated payment to you" : "Slide to simulate repayment"}
             <span>
               <Token asset="USDC" size={32} />
               <b>{paid}</b> USDC

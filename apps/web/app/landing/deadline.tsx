@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import "./deadline.css"
 
 function Calendar() {
@@ -28,46 +29,66 @@ export function DueDate() {
   )
 }
 
-// The same lines pass behind the calendar and through its expanding blue surface.
-const strands = Array.from({ length: 36 }, (_, i) => i).map((i) => (
-  <path
-    key={i}
-    d={`M-40 ${418 + i * 4} C160 ${20 + i * 9} 212 ${157 + i * 5} 487 304 S816 ${580 - i * 12} 1040 ${50 + i * 3}`}
-  />
-))
+export function Deadline({ curve }: { curve: string }) {
+  const section = useRef<HTMLDivElement>(null)
 
-export function Deadline() {
+  useEffect(() => {
+    const root = section.current
+    const price = root?.previousElementSibling
+    const repayment = root?.nextElementSibling
+    const chart = price?.querySelector(".ls-ocean")
+    const slider = repayment?.querySelector("#ls-repaid")
+    if (!root || !price || !repayment || !chart || !slider) return
+
+    // Anchor both ends to the actual controls, including after font or viewport
+    // changes. The scroll timeline handles every frame between these positions.
+    const observer = new ResizeObserver(() => {
+      const stage = root.getBoundingClientRect()
+      const plot = chart.getBoundingClientRect()
+      const track = slider.getBoundingClientRect()
+      root.style.setProperty("--plot-top", `${plot.top - stage.top}px`)
+      root.style.setProperty("--plot-height", `${plot.height}px`)
+      root.style.setProperty("--plot-left", `${plot.left - stage.left}px`)
+      root.style.setProperty("--track-offset", `${stage.bottom - track.top - track.height / 2}px`)
+      root.style.setProperty("--track-left", `${track.left - stage.left}px`)
+      root.style.setProperty("--track-right", `${stage.right - track.right}px`)
+    })
+    observer.observe(root)
+    observer.observe(chart)
+    observer.observe(slider)
+    observer.observe(price)
+    observer.observe(repayment)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="ls-deadline">
+    <div className="ls-deadline" ref={section}>
       <div className="ls-stage">
-        <svg
-          className="ls-current"
-          viewBox="0 0 1000 600"
-          preserveAspectRatio="none"
-          fill="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <g id="ls-strands">{strands}</g>
-          </defs>
-          <use href="#ls-strands" />
-        </svg>
         <div className="ls-plate">
-          <svg
-            className="ls-current"
-            viewBox="0 0 1000 600"
-            preserveAspectRatio="none"
-            fill="none"
-            aria-hidden="true"
-          >
-            <use href="#ls-strands" />
-          </svg>
           <span className="ls-calendar">
             <Calendar />
           </span>
           <div className="ls-date">
             <h2>Day 30</h2>
             <p>Your repayment deadline stays the same.</p>
+          </div>
+        </div>
+        <div className="ls-term">
+          <svg viewBox="80 0 835 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path
+              d={curve}
+              stroke="currentColor"
+              strokeWidth="3"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <div className="ls-marks">
+            <span>
+              Borrowed <b>80 USDC</b>
+            </span>
+            <span>
+              Due <b>82 USDC</b>
+            </span>
           </div>
         </div>
       </div>
