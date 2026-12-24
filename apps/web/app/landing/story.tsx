@@ -146,9 +146,7 @@ export function ScrollScenes() {
       },
       { threshold: 0.18 },
     )
-    for (const scene of document.querySelectorAll(
-      ".lightflow :is(.ls-ocean,.ls-sheet,.ls-dial,.ls-paper,.ls-wordmark)",
-    ))
+    for (const scene of document.querySelectorAll(".lightflow :is(.ls-ocean,.ls-sheet)"))
       scenes.observe(scene)
     return () => scenes.disconnect()
   }, [])

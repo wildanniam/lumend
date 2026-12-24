@@ -38,6 +38,7 @@ export default function Receipts() {
   const seal = useRef<SVGSVGElement>(null)
 
   function showReceipt(receipt: Receipt) {
+    if (receipt === active) return
     setActive(receipt)
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     paper.current?.animate(
@@ -84,7 +85,12 @@ export default function Receipts() {
         </fieldset>
       </div>
       <div className="ls-paper" data-claimed={active === receipts[1]}>
-        <div className="ls-paper-back" aria-hidden="true" />
+        <div className="ls-paper-back" aria-hidden="true">
+          <Mark />
+          <svg viewBox="-105 -105 210 210" fill="none" aria-hidden="true">
+            <use href="#ls-seal-lines" />
+          </svg>
+        </div>
         <article
           ref={paper}
           className="ls-print"
@@ -100,27 +106,41 @@ export default function Receipts() {
             <span>STELLAR TESTNET</span>
           </div>
           <div className="ls-confirm">
-            <svg
-              ref={seal}
-              className="ls-stamp"
-              viewBox="-105 -105 210 210"
-              fill="none"
-              aria-hidden="true"
-            >
-              <g stroke="currentColor" strokeWidth="1.65">
-                {petals.map((angle) => (
-                  <ellipse key={angle} cy="-61" rx="24" ry="40" transform={`rotate(${angle})`} />
-                ))}
-              </g>
-              <circle r="56" fill="#f4f9ff" stroke="currentColor" strokeWidth="1.5" />
-              <circle r="50" stroke="currentColor" strokeWidth="3.6" strokeDasharray="1 3.4" />
-              <path
-                transform="translate(-36,-36) scale(2.25)"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                d="M7.4 18a8.8 8.8 0 0 1 14.3-8.6M24.6 14A8.8 8.8 0 0 1 10.3 22.6M4 19.7 27 8M5 24 28 12.3"
-              />
-            </svg>
+            <div className="ls-seal">
+              <svg
+                ref={seal}
+                className="ls-stamp"
+                viewBox="-105 -105 210 210"
+                fill="none"
+                aria-hidden="true"
+              >
+                <g id="ls-seal-art">
+                  <g
+                    id="ls-seal-lines"
+                    stroke="currentColor"
+                    strokeWidth="var(--engraving-weight, 1.65)"
+                  >
+                    {petals.map((angle) => (
+                      <ellipse
+                        key={angle}
+                        cy="-61"
+                        rx="24"
+                        ry="40"
+                        transform={`rotate(${angle})`}
+                      />
+                    ))}
+                  </g>
+                  <circle r="56" fill="#f4f9ff" stroke="currentColor" strokeWidth="1.5" />
+                  <circle r="50" stroke="currentColor" strokeWidth="3.6" strokeDasharray="1 3.4" />
+                  <path
+                    transform="translate(-36,-36) scale(2.25)"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    d="M7.4 18a8.8 8.8 0 0 1 14.3-8.6M24.6 14A8.8 8.8 0 0 1 10.3 22.6M4 19.7 27 8M5 24 28 12.3"
+                  />
+                </g>
+              </svg>
+            </div>
             <div>
               <span>{active.action}</span>
               <strong>{active.amount}</strong>

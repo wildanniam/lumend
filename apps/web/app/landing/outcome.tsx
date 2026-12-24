@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { type CSSProperties, useEffect, useRef } from "react"
 import { Token } from "../(desk)/icons"
 import "./outcome.css"
 
@@ -39,6 +39,9 @@ const ticks = [10, 15, 22].map((size, level) => {
   )
 })
 
+// The marks start at the repayment bars and end around the outside of the dial.
+const marks = Array.from({ length: 20 }, (_, i) => i - 9.5)
+
 export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomeProps) {
   // The example starts at $0.10/XLM. Its three drops and quarter payments are exact in cents.
   const cents = (100 - drop) / 10
@@ -47,6 +50,40 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
   const difference = value - 8000
   const share = (paid * 100) / value
   const selected = { "--step": step, "--cash": share } as CSSProperties
+  const dial = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const face = dial.current
+    const bars = document.querySelector(".ls-bars")
+    const seal = document.querySelector(".ls-seal")
+    if (!face || !bars || !seal) return
+
+    // Measure the stationary slots, never the artwork moving between them.
+    const observer = new ResizeObserver(() => {
+      const center = face.getBoundingClientRect()
+      const row = bars.getBoundingClientRect()
+      const stamp = seal.getBoundingClientRect()
+      const x = center.left + center.width / 2
+      const y = center.top + center.height / 2
+      const style = face.style
+      style.setProperty("--row-x", `${row.left + row.width / 2 - x}px`)
+      style.setProperty("--row-y", `${row.top + row.height / 2 - y}px`)
+      style.setProperty("--pitch", `${(row.width * 1.01) / 20}px`)
+      style.setProperty("--seal-x", `${stamp.left + stamp.width / 2 - x}px`)
+      style.setProperty("--seal-y", `${stamp.top + stamp.height / 2 - y}px`)
+      style.setProperty("--seal-size", String(stamp.width / center.width))
+    })
+    for (const slot of [
+      face,
+      bars,
+      seal,
+      ...document.querySelectorAll(".ls-repay, .ls-outcome, .ls-records"),
+    ]) {
+      observer.observe(slot)
+    }
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="ls-outcome" style={selected}>
       <div className="ls-terms">
@@ -84,59 +121,6 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
             </div>
           </div>
         </div>
-      </div>
-      <div className="ls-result">
-        <div className="ls-dial">
-          <svg viewBox="-200 -200 400 400" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="dial-usdc" x2=".8" y2=".9">
-                <stop stopColor="#68acff" />
-                <stop offset=".46" stopColor="#265dff" />
-                <stop offset="1" stopColor="#1539ed" />
-              </linearGradient>
-              <linearGradient id="dial-xlm" x2=".9" y2="1">
-                <stop stopColor="#a1c6ff" />
-                <stop offset="1" stopColor="#d7e7ff" />
-              </linearGradient>
-            </defs>
-            <circle r="188" fill="#fff" stroke="#d8e6ff" />
-            {ticks}
-            <g transform="rotate(-90)">
-              <circle r="139" stroke="url(#dial-xlm)" strokeWidth="19" />
-              <circle
-                className="ls-cash"
-                r="139"
-                pathLength="100"
-                stroke="url(#dial-usdc)"
-                strokeWidth="20"
-              />
-              <circle
-                r="139"
-                pathLength="180"
-                stroke="#fff"
-                strokeWidth="21"
-                strokeDasharray=".12 .88"
-              />
-            </g>
-            <circle r="123" stroke="#d8e6ff" />
-            <g className="ls-hand">
-              <circle cy="-139" r="10" stroke="white" strokeWidth="3" fill="#173eda" />
-              <circle cy="-139" r="3" fill="white" />
-              <path d="M-5 -196h10l-5 9z" fill="#204ffc" />
-            </g>
-          </svg>
-          <div aria-live="polite" aria-atomic="true">
-            <span>Value to lender</span>
-            <strong key={value}>{money.format(value / 100)}</strong>
-            <span>
-              {difference === 0
-                ? "Break-even"
-                : (difference > 0 ? "+" : "−") +
-                  money.format(Math.abs(difference) / 100) +
-                  " vs. $80 lent"}
-            </span>
-          </div>
-        </div>
         <div className="ls-spot">
           <button
             type="button"
@@ -157,6 +141,75 @@ export function Outcome({ paid, locked, drop, setDrop, step, onStep }: OutcomePr
           >
             <span aria-hidden="true">+</span>
           </button>
+        </div>
+      </div>
+      <div className="ls-result">
+        <div className="ls-dial" ref={dial}>
+          <div className="ls-housing" aria-hidden="true">
+            <svg viewBox="-150 -150 300 300" fill="none" aria-hidden="true">
+              <use href="#ls-seal-lines" transform="scale(1.9)" />
+            </svg>
+          </div>
+          <div className="ls-meter">
+            <svg viewBox="-200 -200 400 400" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="dial-usdc" x2=".8" y2=".9">
+                  <stop stopColor="#68acff" />
+                  <stop offset=".46" stopColor="#265dff" />
+                  <stop offset="1" stopColor="#1539ed" />
+                </linearGradient>
+                <linearGradient id="dial-xlm" x2=".9" y2="1">
+                  <stop stopColor="#a1c6ff" />
+                  <stop offset="1" stopColor="#d7e7ff" />
+                </linearGradient>
+              </defs>
+              <circle r="197" fill="#fff" stroke="#d5e4ff" />
+              <g className="ls-face">
+                <circle r="183" fill="#f8fbff" stroke="#d8e6ff" />
+                {ticks}
+                <g transform="rotate(-90)">
+                  <circle r="139" stroke="url(#dial-xlm)" strokeWidth="19" />
+                  <circle
+                    className="ls-cash"
+                    r="139"
+                    pathLength="100"
+                    stroke="url(#dial-usdc)"
+                    strokeWidth="20"
+                  />
+                  <circle
+                    r="139"
+                    pathLength="180"
+                    stroke="#fff"
+                    strokeWidth="21"
+                    strokeDasharray=".12 .88"
+                  />
+                </g>
+                <circle r="123" fill="#fff" stroke="#d8e6ff" />
+                <g className="ls-hand">
+                  <circle cy="-139" r="10" stroke="white" strokeWidth="3" fill="#173eda" />
+                  <circle cy="-139" r="3" fill="white" />
+                  <path d="M-5 -196h10l-5 9z" fill="#204ffc" />
+                </g>
+              </g>
+              <use className="ls-impression" href="#ls-seal-art" transform="scale(1.90476)" />
+            </svg>
+            <div className="ls-indices" aria-hidden="true">
+              {marks.map((index) => (
+                <i key={index} style={{ "--index": index } as CSSProperties} />
+              ))}
+            </div>
+            <div className="ls-reading" aria-live="polite" aria-atomic="true">
+              <span>Value to lender</span>
+              <strong key={value}>{money.format(value / 100)}</strong>
+              <span>
+                {difference === 0
+                  ? "Break-even"
+                  : (difference > 0 ? "+" : "−") +
+                    money.format(Math.abs(difference) / 100) +
+                    " vs. $80 lent"}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

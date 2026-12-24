@@ -152,8 +152,19 @@ export default function Home() {
           Back to top <span aria-hidden="true">↑</span>
         </SectionLink>
         <div className="ls-wordmark" aria-hidden="true">
-          <span>L</span>
-          <span>umend</span>
+          <svg
+            className="ls-engraving"
+            aria-hidden="true"
+            viewBox="0 0 1200 340"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <use href="#ls-seal-lines" transform="translate(0 305) scale(3.3)" />
+            <use href="#ls-seal-lines" transform="translate(1200 45) scale(3.3)" />
+          </svg>
+          {Array.from("Lumend", (letter) => (
+            <span key={letter}>{letter}</span>
+          ))}
         </div>
       </footer>
     </div>
