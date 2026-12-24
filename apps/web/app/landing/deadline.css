@@ -95,6 +95,7 @@
   border-top: 1px solid #ffffff80;
   padding-top: 1em;
 }
+.lightflow .ls-ink,
 .lightflow .ls-term svg {
   display: none;
 }
@@ -183,13 +184,22 @@
       margin: 0 0 0.12em;
       font-size: min(19cqw, 16dvh, 192px);
     }
+    .lightflow .ls-date p {
+      font-size: clamp(16px, min(2.05cqw, 4dvh), 32px);
+    }
     .lightflow .ls-term {
       bottom: auto;
       padding: 0;
       border: 0;
       animation-name: ls-handoff;
     }
-    .lightflow .ls-term svg {
+    .lightflow .ls-ink {
+      display: block;
+      position: absolute;
+      color: var(--brand);
+      animation-name: ls-handoff, ls-ink-fade;
+    }
+    .lightflow :is(.ls-ink, .ls-term) svg {
       display: block;
       width: 100%;
       height: 100%;
@@ -234,7 +244,7 @@
       letter-spacing: -0.04em;
     }
     .lightflow .ls-stage::before,
-    .lightflow :is(.ls-plate, .ls-date, .ls-calendar, .ls-term, .ls-marks) {
+    .lightflow :is(.ls-plate, .ls-date, .ls-calendar, .ls-ink, .ls-term, .ls-marks) {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --ls-deadline;
@@ -245,13 +255,13 @@
 @keyframes ls-paper-fade {
   0%,
   5%,
-  84%,
+  82%,
   100% {
     pointer-events: none;
     opacity: 0;
   }
-  9%,
-  75% {
+  8%,
+  74% {
     pointer-events: auto;
     opacity: 1;
   }
@@ -271,27 +281,32 @@
         calc(100% - var(--badge-y) - 2.2em) calc(var(--badge-x) - 5em) round 1.6em
     );
     opacity: 1;
-    animation-timing-function: cubic-bezier(0.43, 0, 0.32, 1);
+    animation-timing-function: cubic-bezier(0.38, 0, 0.42, 0.9);
   }
-  23% {
-    clip-path: inset(4% 2% 3% 6% round 5vmin);
+  26% {
+    clip-path: inset(2.5% 1.25% 2.5% 3% round 4vmin);
     animation-timing-function: ease-out;
   }
   32%,
-  66% {
+  61% {
     clip-path: inset(0 round 0);
     animation-timing-function: ease-in;
   }
-  73% {
-    clip-path: inset(6% 3% 4% 8% round 5vmin);
-    animation-timing-function: cubic-bezier(0.48, 0, 0.24, 1);
+  68% {
+    clip-path: inset(5% 2.5% 4% 6% round 5vmin);
+    animation-timing-function: cubic-bezier(0.44, 0.1, 0.38, 0.93);
   }
-  82% {
+  76% {
+    opacity: 1;
+  }
+  80% {
     clip-path: inset(
-      calc(var(--track-y) + 12% - 1em) var(--track-right) calc(88% - var(--track-y) - 1em)
+      calc(var(--track-y) + 15% - 0.6em) var(--track-right) calc(85% - var(--track-y) - 0.6em)
         var(--track-left) round 1em
     );
-    opacity: 1;
+  }
+  83% {
+    opacity: 0;
   }
   90%,
   100% {
@@ -309,20 +324,20 @@
     left: var(--badge-x);
     transform: scale(0.42);
   }
-  12% {
+  10% {
     top: var(--badge-y);
     left: var(--badge-x);
     transform: scale(0.65);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.22, 1);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.28, 1);
   }
-  29%,
-  66% {
+  30%,
+  61% {
     top: 22%;
     left: 50%;
     transform: none;
     opacity: 1;
   }
-  75%,
+  71%,
   100% {
     top: 25%;
     left: 50%;
@@ -332,22 +347,35 @@
 }
 @keyframes ls-show-date {
   0%,
-  19%,
-  77%,
+  28%,
+  71%,
   100% {
     opacity: 0;
-    transform: translateY(4dvh) scale(0.92);
+    transform: translateY(-1.5dvh) scale(0.96);
     animation-timing-function: var(--ease);
   }
-  33%,
-  66% {
+  38%,
+  61% {
     opacity: 1;
     transform: none;
   }
 }
 
-/* Match the moving price trace until the crossfade ends. Keep the stroke
-   legible as the curve levels into a fixed term and lands on the range. */
+@keyframes ls-ink-fade {
+  0%,
+  5%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  32% {
+    opacity: 1;
+  }
+}
+
+/* Match page speed through the crossfade. Over the next 6% of the 150dvh
+   scroll range, travel half the distance as the trace eases to a stop. */
 @keyframes ls-handoff {
   0%,
   5% {
@@ -355,37 +383,35 @@
     left: var(--plot-left);
     right: var(--plot-left);
     height: var(--plot-height);
-    color: var(--brand);
-    opacity: 0;
   }
-  9% {
-    top: calc(var(--plot-top) - 13.5%);
+  8% {
+    top: calc(var(--plot-top) - 12%);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  14% {
+    top: calc(var(--plot-top) - 16.5%);
     left: var(--plot-left);
     right: var(--plot-left);
     height: var(--plot-height);
-    color: var(--brand);
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.25, 0, 0.25, 1);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.31, 1);
   }
-  18% {
-    color: white;
-  }
-  39%,
-  66% {
+  40%,
+  61% {
     top: 67%;
     left: 16%;
     right: 16%;
     height: 0.1px;
-    color: white;
-    animation-timing-function: cubic-bezier(0.54, 0, 0.34, 1);
+    animation-timing-function: cubic-bezier(0.46, 0, 0.38, 1);
   }
-  82% {
-    top: calc(var(--track-y) + 12%);
+  74% {
+    top: calc(var(--track-y) + 19.5%);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  80% {
+    top: calc(var(--track-y) + 15%);
     left: var(--track-left);
     right: var(--track-right);
     height: 0.1px;
-    color: white;
-    opacity: 1;
   }
   90%,
   100% {
@@ -393,19 +419,17 @@
     left: var(--track-left);
     right: var(--track-right);
     height: 0.1px;
-    color: var(--brand);
-    opacity: 0;
   }
 }
 @keyframes ls-marks {
   0%,
   35%,
-  74%,
+  71%,
   100% {
     opacity: 0;
   }
   42%,
-  66% {
+  61% {
     opacity: 1;
   }
 }

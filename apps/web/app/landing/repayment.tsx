@@ -4,7 +4,7 @@ import { type CSSProperties, useState } from "react"
 import { Token } from "../(desk)/icons"
 import { Deadline, DueDate } from "./deadline"
 import { Outcome } from "./outcome"
-import PriceDrop, { priceCurve } from "./price"
+import PriceDrop from "./price"
 import "./repayment.css"
 
 const format = new Intl.NumberFormat("en-US")
@@ -31,7 +31,7 @@ export default function LoanDemo() {
       }}
     >
       <PriceDrop drop={drop} setDrop={setDrop} />
-      <Deadline curve={priceCurve(drop)} />
+      <Deadline />
       <div className="ls-repay" id="how" tabIndex={-1}>
         <div className="ls-words" key={role}>
           <h2>
@@ -125,7 +125,7 @@ export default function LoanDemo() {
           </div>
         </div>
         {step > 0 && (
-          <div className="ls-returned" key={step} aria-hidden="true">
+          <div className="ls-returned" aria-hidden="true">
             <Token asset="XLM" size={28} />
             {format.format(released)} XLM returned
             <svg

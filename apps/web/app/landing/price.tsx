@@ -12,7 +12,7 @@ const movement = [
   29, 34, 50, 68, 71, 64, 58, 71, 89, 84, 79, 81, 74, 84, 90, 105, 99, 92, 86, 98, 100,
 ]
 
-export function priceCurve(drop: number) {
+function priceCurve(drop: number) {
   const step = 835 / movement.length
   let previous = "72"
   let path = "M80 72"
@@ -119,6 +119,7 @@ function Wave({ drop, price, summary }: { drop: number; price: string; summary: 
         preserveAspectRatio="none"
         fill="none"
         role="img"
+        color="var(--brand)"
         aria-label={summary}
       >
         <title>{summary}</title>
@@ -135,7 +136,13 @@ function Wave({ drop, price, summary }: { drop: number; price: string; summary: 
           vectorEffect="non-scaling-stroke"
         />
         <path d={`${curve}V310H80Z`} fill="url(#ls-deep)" />
-        <path d={curve} stroke="var(--brand)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+        <path
+          id="ls-price-curve"
+          d={curve}
+          stroke="currentColor"
+          strokeWidth="3"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       <div className="ls-dot ls-start">
         <b>$0.10</b>

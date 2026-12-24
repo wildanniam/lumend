@@ -29,7 +29,15 @@ export function DueDate() {
   )
 }
 
-export function Deadline({ curve }: { curve: string }) {
+// Both strokes reference the live chart, including an in-progress price change.
+// The expanding plate clips the white stroke exactly at its moving edge.
+const trace = (
+  <svg viewBox="80 0 835 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <use href="#ls-price-curve" />
+  </svg>
+)
+
+export function Deadline() {
   const section = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -64,6 +72,7 @@ export function Deadline({ curve }: { curve: string }) {
   return (
     <div className="ls-deadline" ref={section}>
       <div className="ls-stage">
+        <div className="ls-ink">{trace}</div>
         <div className="ls-plate">
           <span className="ls-calendar">
             <Calendar />
@@ -72,23 +81,16 @@ export function Deadline({ curve }: { curve: string }) {
             <h2>Day 30</h2>
             <p>Your repayment deadline stays the same.</p>
           </div>
-        </div>
-        <div className="ls-term">
-          <svg viewBox="80 0 835 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
-            <path
-              d={curve}
-              stroke="currentColor"
-              strokeWidth="3"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <div className="ls-marks">
-            <span>
-              Borrowed <b>80 USDC</b>
-            </span>
-            <span>
-              Due <b>82 USDC</b>
-            </span>
+          <div className="ls-term">
+            {trace}
+            <div className="ls-marks">
+              <span>
+                Borrowed <b>80 USDC</b>
+              </span>
+              <span>
+                Due <b>82 USDC</b>
+              </span>
+            </div>
           </div>
         </div>
       </div>
