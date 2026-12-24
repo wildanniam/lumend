@@ -1,5 +1,4 @@
-.lightflow .ls-due,
-.lightflow .ls-flight {
+.lightflow .ls-due {
   display: inline-flex;
   background: linear-gradient(145deg, #487eff 0%, var(--brand) 62%, #103cde);
   color: white;
@@ -8,8 +7,6 @@
   box-shadow:
     0 0.4em 0.85em -0.26em #194ae450,
     inset 0 1px 1px #ffffff80;
-}
-.lightflow .ls-due {
   padding: 0.8em 1em;
   gap: 0.5em;
   font-size: var(--caption);
@@ -22,113 +19,202 @@
   width: 1.16em;
   height: 1.16em;
 }
+
 .lightflow .ls-deadline {
-  position: relative;
+  --tile: clamp(68px, 7cqw, 112px);
+  margin: 3cqw var(--pad);
   text-align: center;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  margin: 2cqw 4cqw;
-  min-height: clamp(340px, 38cqw, 720px);
 }
-.lightflow .ls-ribbon {
-  position: absolute;
-  inset: 0;
+.lightflow .ls-stage {
+  position: relative;
+}
+.lightflow .ls-plate {
+  position: relative;
   overflow: hidden;
-  border-radius: 4cqw;
-  background: radial-gradient(ellipse 62% 80% at 50% 40%, white 14%, #f6fbff 53%, #d7e9ff);
-  box-shadow: 0 1.4cqw 5cqw #427fe514;
+  padding: clamp(44px, 7cqw, 110px) 5cqw;
+  border-radius: 3.5cqw;
+  color: white;
+  background:
+    radial-gradient(ellipse 45% 60% at 95% 25%, #66c6ff99, transparent),
+    radial-gradient(ellipse 52% 62% at 7% 90%, #47cbff88, transparent),
+    linear-gradient(145deg, #448bff, #214eff 46%, #1740ea);
 }
-.lightflow .ls-ribbon::before {
+.lightflow .ls-plate::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(#397bec3d 0.7px, transparent 0.95px) 0 0 / 13px 13px;
-  mask-image: radial-gradient(ellipse 60% 95%, transparent 30%, black);
+  background: radial-gradient(#fff5 0.85px, transparent 1.2px) center / 17px 17px;
+  mask-image: radial-gradient(ellipse, transparent 24%, #0009 84%);
 }
-.lightflow .ls-ribbon svg {
+.lightflow .ls-current {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  stroke: #87f1ff;
+  stroke-width: 0.68;
+  mask-image: linear-gradient(90deg, #000a, transparent 37%, transparent 63%, #000b);
+}
+.lightflow :where(.ls-stage) > .ls-current {
+  display: none;
+  top: 35%;
+  height: 30%;
+  stroke: #3d83ff;
+  opacity: 0.42;
+  mask-image: radial-gradient(ellipse, #0009 28%, transparent 76%);
+}
+.lightflow .ls-calendar {
   position: relative;
-  opacity: 0.98;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: 29%;
+  background: linear-gradient(145deg, white, #d8f2ff);
+  color: var(--brand);
+  box-shadow:
+    0 12px 35px #031fba36,
+    inset 0 0 0 1.5px white;
 }
-.lightflow .ls-station {
-  width: clamp(62px, 7.5cqw, 130px);
-  aspect-ratio: 1;
-  pointer-events: none;
-  z-index: 3;
+.lightflow .ls-calendar svg {
+  width: 58%;
 }
-.lightflow .ls-flight {
-  width: 100%;
-  height: 100%;
-  border-radius: 30%;
-  font-size: clamp(18px, 2.4cqw, 40px);
-  background: linear-gradient(145deg, #73aaff, #2658ff 46%, #1137e4);
-}
-.lightflow .ls-flight svg {
-  width: 52%;
-  height: 52%;
-}
-.lightflow .ls-deadline h2 {
+.lightflow .ls-date {
   position: relative;
-  margin: 0.19em 0 0.17em;
-  font-size: 8.45cqw;
-  letter-spacing: -0.079em;
-  font-weight: 610;
 }
-.lightflow .ls-deadline p {
-  position: relative;
-  color: #253f71;
-  font-size: clamp(15px, 1.8cqw, 27px);
+.lightflow .ls-date h2 {
+  margin: 0.16em 0 0.12em;
+  font-size: clamp(65px, 11.3cqw, 192px);
+  letter-spacing: -0.077em;
+  font-weight: 590;
 }
-@supports (animation-timeline: view()) {
-  .lightflow .ls-deadline {
-    view-timeline-name: --deadline;
-  }
-  .lightflow .ls-ribbon {
-    animation: ls-expand linear both;
-    animation-timeline: --deadline;
-    animation-range: entry 5% cover 90%;
-  }
-  .lightflow .ls-ribbon svg {
-    animation: ls-unfurl linear both;
-    animation-timeline: --deadline;
-  }
-}
-@keyframes ls-expand {
-  0%,
-  100% {
-    scale: 0.91 0.78;
-  }
-  40%,
-  60% {
-    scale: 1;
-  }
-}
-@keyframes ls-unfurl {
-  from {
-    transform: scale(1.12) translateY(-9%);
-  }
-  to {
-    transform: scale(1.1) translateY(7%);
-  }
+.lightflow .ls-date p {
+  font-size: clamp(16px, 2.05cqw, 32px);
+  color: white;
+  margin: auto;
+  text-wrap: balance;
 }
 @container opening (max-width: 680px) {
-  .lightflow .ls-deadline {
-    min-height: clamp(344px, 94cqw, 460px);
+  .lightflow .ls-date p {
+    max-width: 16em;
   }
-  .lightflow .ls-deadline h2 {
-    font-size: 16.8cqw;
-    margin: 0.33em 0 0.23em;
-  }
-  .lightflow .ls-deadline p {
-    max-width: 15em;
-  }
-  .lightflow .ls-ribbon {
+  .lightflow .ls-plate {
     border-radius: 7cqw;
   }
-  .lightflow .ls-ribbon svg {
-    height: 62%;
-    top: 6%;
+}
+
+/* Only the center of this section is pinned. Each half of the scroll range plays
+   the same expansion in the opposite direction, including when scrolling back. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lightflow .ls-deadline {
+      --half: calc(var(--tile) / 2);
+      --closed: inset(calc(50% - var(--half)) round calc(var(--tile) * 0.29));
+      --rise: min(15dvh, 10cqw + 42px);
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      height: 200dvh;
+      margin: -29dvh 0;
+      view-timeline-name: --ls-deadline;
+    }
+    .lightflow .ls-stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+    }
+    .lightflow :where(.ls-stage) > .ls-current {
+      display: block;
+    }
+    .lightflow .ls-plate {
+      height: 100%;
+      padding: 0;
+      border-radius: 0;
+      animation-name: ls-open;
+    }
+    .lightflow .ls-calendar {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      animation-name: ls-lift;
+    }
+    .lightflow .ls-date {
+      position: absolute;
+      top: calc(50% - var(--rise) + var(--half));
+      inset-inline: 4%;
+      animation-name: ls-show-date;
+    }
+    .lightflow .ls-date h2 {
+      font-size: min(19cqw, 19dvh, 192px);
+    }
+    .lightflow :is(.ls-plate, .ls-date, .ls-calendar) {
+      animation-timing-function: linear;
+      animation-iteration-count: 2;
+      animation-direction: alternate;
+      animation-fill-mode: both;
+      animation-timeline: --ls-deadline;
+      animation-range: cover 26% cover 74%;
+    }
+    .lightflow .ls-stage .ls-current {
+      animation: ls-flow linear both;
+      animation-timeline: --ls-deadline;
+    }
+  }
+}
+@keyframes ls-open {
+  0% {
+    clip-path: var(--closed);
+    transform: scale(0.56);
+  }
+  12% {
+    clip-path: var(--closed);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.4, 1);
+  }
+  19% {
+    transform: scale(1);
+  }
+  55% {
+    clip-path: inset(16% 2.6% round 4.5vmin);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  75%,
+  100% {
+    clip-path: inset(0 round 0);
+  }
+}
+@keyframes ls-lift {
+  0%,
+  12% {
+    transform: translateY(0) scale(0.72);
+  }
+  27% {
+    transform: translateY(0) scale(1.04);
+    animation-timing-function: cubic-bezier(0.25, 0.62, 0.31, 1);
+  }
+  55%,
+  100% {
+    transform: translateY(calc(-1 * var(--rise))) scale(1);
+  }
+}
+@keyframes ls-show-date {
+  0%,
+  49% {
+    opacity: 0;
+    transform: translateY(4dvh) scale(0.86);
+    animation-timing-function: cubic-bezier(0.28, 0.48, 0.3, 1);
+  }
+  71%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ls-flow {
+  from {
+    transform: translateY(-18%) scale(1.24);
+  }
+  to {
+    transform: translateY(18%) scale(1.12);
   }
 }

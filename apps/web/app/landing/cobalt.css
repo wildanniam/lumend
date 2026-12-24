@@ -454,7 +454,7 @@
   background: linear-gradient(#f2f8ff, white 12%, #f2f7ff 32%, white 57%, #f1f7ff 78%);
 }
 @supports (animation-timeline: view()) {
-  .lightflow :is(.ls-drop, .ls-deadline, .ls-terms, .ls-proof, .ls-faq, .ls-finish) h2 {
+  .lightflow :is(.ls-drop, .ls-terms, .ls-proof, .ls-faq, .ls-finish) h2 {
     animation: ls-settle linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 24%;
