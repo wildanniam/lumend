@@ -1,0 +1,307 @@
+.lightflow .ls-outcome {
+  color: #fff;
+  --midnight: #092489;
+  background:
+    radial-gradient(ellipse 48% 85% at 73% 52%, #1277ff9c, transparent 78%),
+    linear-gradient(var(--dusk, #0b33c8), var(--midnight));
+  display: grid;
+  grid-template-columns: 46% 46%;
+  gap: 8%;
+  position: relative;
+  align-items: center;
+  padding: 6cqw var(--pad) 8cqw;
+  margin-top: -1px;
+  isolation: isolate;
+}
+.lightflow .ls-outcome::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: var(--pad);
+  height: 1px;
+  background: linear-gradient(90deg, #b9ddff77, #c4eeff1c, #b9ddff77);
+}
+.lightflow .ls-outcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle at 73.6% 47%,
+    #91cfff49 0 1px,
+    transparent 1.5px 1.35cqw
+  );
+  mask-image: radial-gradient(ellipse at 73.6% 47%, transparent 22%, #0005 48%, transparent 72%);
+}
+.lightflow .ls-terms p {
+  color: #e4eefe;
+  margin-top: 1.5cqw;
+  min-height: 4.6em;
+  max-width: 25em;
+}
+.lightflow .ls-paid {
+  margin-top: 2.4cqw;
+  max-width: 95%;
+}
+.lightflow .ls-paid legend {
+  margin-bottom: 0.7em;
+  font-size: var(--caption);
+  color: #d5e7ff;
+}
+.lightflow .ls-paid > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  position: relative;
+  isolation: isolate;
+  padding: 4px;
+  border-radius: 99px;
+  background: #08268973;
+  box-shadow:
+    inset 0 0 0 1px #a8ceff4f,
+    inset 0 3px 8px #0014694d;
+}
+.lightflow .ls-paid > div::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 5);
+  transform: translateX(calc(100% * var(--step)));
+  background: #fff;
+  border-radius: inherit;
+  box-shadow: 0 3px 10px #00197d77;
+  z-index: -1;
+  transition: transform 0.4s var(--ease);
+}
+.lightflow .ls-paid button {
+  min-height: clamp(40px, 3.6cqw, 60px);
+  font-size: var(--caption);
+  font-weight: 600;
+  border-radius: 99px;
+  transition:
+    background 0.2s,
+    color 0.15s;
+}
+.lightflow .ls-spot {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lightflow .ls-spot strong {
+  color: white;
+  font-weight: 600;
+}
+.lightflow .ls-spot button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  transition: scale 0.22s var(--ease);
+  border-radius: 50%;
+}
+.lightflow .ls-spot :where(button) span {
+  font-size: clamp(18px, 1.8cqw, 28px);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: 400;
+  background: #ffffff18;
+  border: 1px solid #ffffff45;
+  width: clamp(32px, 2.9cqw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition:
+    color 0.23s,
+    background 0.23s,
+    opacity 0.18s;
+}
+.lightflow .ls-paid button[aria-pressed="true"] {
+  color: #103cc6;
+}
+.lightflow .ls-paid button:focus-visible {
+  outline-color: #ffd374;
+}
+@media (hover: hover) {
+  .lightflow .ls-paid button[aria-pressed="false"]:hover {
+    background: #ffffff20;
+  }
+}
+.lightflow .ls-breakdown {
+  margin-top: 2.6cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.lightflow .ls-breakdown > div {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.lightflow .ls-breakdown span {
+  font-size: var(--caption);
+  color: #d6e7ff;
+}
+.lightflow .ls-breakdown strong {
+  display: block;
+  font-weight: 580;
+  font-size: clamp(17px, 1.86cqw, 29px);
+  letter-spacing: -0.04em;
+}
+.lightflow .ls-breakdown svg {
+  width: clamp(27px, 3.15cqw, 49px);
+  height: auto;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #a6eaff,
+    0 4px 15px #00209d88;
+}
+.lightflow .ls-breakdown > :where(div:last-child) svg {
+  box-shadow:
+    0 0 0 2px #ffdd97,
+    0 4px 15px #00209d88;
+}
+.lightflow .ls-result {
+  display: grid;
+  justify-items: center;
+  font-size: var(--caption);
+  color: #d8e9ff;
+  gap: 1em;
+}
+.lightflow .ls-dial {
+  display: grid;
+  width: 95%;
+  aspect-ratio: 1;
+  place-items: center;
+  background: radial-gradient(circle, #1437b5 10%, #062b95 43%, #3f96ff5c 47%, transparent 64%);
+}
+.lightflow .ls-dial > svg,
+.lightflow .ls-dial > div {
+  grid-area: 1 / 1;
+}
+.lightflow .ls-dial > svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 8px #001bbf69);
+}
+.lightflow .ls-cash {
+  stroke-dasharray: calc(100 * var(--cash)) 101;
+  transition: stroke-dasharray 0.78s var(--ease);
+}
+.lightflow .ls-hand {
+  transform: rotate(calc(360deg * var(--cash)));
+  transition: transform 0.78s var(--ease);
+}
+.lightflow .ls-dial > div {
+  text-align: center;
+  line-height: 1.5;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lightflow .ls-dial strong {
+  display: block;
+  font-size: 5.15cqw;
+  font-weight: 540;
+  line-height: 1.25;
+  letter-spacing: -0.065em;
+  color: white;
+  animation: ls-count 0.34s var(--ease);
+}
+.lightflow .ls-dial span:last-child {
+  color: #fff;
+}
+.lightflow .ls-spot button:disabled span {
+  opacity: 0.4;
+}
+.lightflow .ls-spot button:enabled:is(:focus-visible, :hover) span {
+  color: var(--brand);
+  background: white;
+}
+.lightflow .ls-spot button:enabled:active {
+  scale: 0.93;
+}
+@keyframes ls-count {
+  from {
+    opacity: 0.6;
+    transform: translateY(0.18em);
+    filter: blur(4px);
+  }
+}
+@container opening (max-width: 810px) {
+  .lightflow .ls-breakdown > div {
+    gap: 0.48em;
+  }
+  .lightflow .ls-breakdown strong {
+    font-size: 16px;
+  }
+  .lightflow .ls-paid {
+    max-width: 100%;
+  }
+}
+@container opening (max-width: 680px) {
+  .lightflow .ls-outcome {
+    --dusk: #143ddc;
+    padding: 12cqw var(--pad) 15cqw;
+    grid-template-columns: min(100%, 400px);
+    justify-content: center;
+    gap: 7cqw;
+    background:
+      radial-gradient(ellipse 69% 45% at 50% 70%, #1277ff9c, transparent),
+      linear-gradient(var(--dusk), var(--midnight));
+  }
+  .lightflow .ls-terms p {
+    margin-top: 3.2cqw;
+  }
+  .lightflow .ls-paid {
+    margin-top: 5cqw;
+  }
+  .lightflow .ls-paid button {
+    min-height: 44px;
+  }
+  .lightflow .ls-breakdown {
+    margin-top: 6cqw;
+  }
+  .lightflow .ls-breakdown > div {
+    gap: 2.5cqw;
+  }
+  .lightflow .ls-breakdown strong {
+    font-size: clamp(15px, 4.45cqw, 22px);
+  }
+  .lightflow .ls-dial {
+    width: min(100%, 370px);
+  }
+  .lightflow .ls-dial strong {
+    font-size: min(11.4cqw, 54px);
+  }
+  .lightflow .ls-result {
+    gap: 0.6em;
+  }
+  .lightflow .ls-outcome::after {
+    background: repeating-radial-gradient(
+      circle at 50% 68%,
+      #a7d4ff40 0 1px,
+      transparent 1.5px 3cqw
+    );
+    mask-image: radial-gradient(
+      ellipse 75% 35% at 50% 68%,
+      transparent 34%,
+      #0006 67%,
+      transparent
+    );
+  }
+}
+.lightflow .ls-dial[data-arrived] > svg {
+  animation: ls-wind 0.95s var(--ease);
+}
+@keyframes ls-wind {
+  from {
+    rotate: -72deg;
+    scale: 0.86;
+    opacity: 0.42;
+  }
+}
+@container opening (max-width: 790px) {
+  .lightflow .ls-spot {
+    gap: 0.4em;
+  }
+}

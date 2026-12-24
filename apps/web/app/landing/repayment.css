@@ -77,7 +77,9 @@
   min-height: max(44px, 3.4cqw);
   font-weight: 570;
   color: #d1e0ff;
-  transition: color 0.2s;
+  transition:
+    color 0.2s,
+    translate 0.23s var(--ease);
 }
 .lightflow .ls-side button[aria-pressed="true"],
 .lightflow .ls-side button:hover {
@@ -154,7 +156,9 @@
   height: 23px;
   border-radius: 50%;
   box-shadow: 0 2px 8px #09178e55;
-  transition: transform 0.22s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.23s;
 }
 .lightflow #ls-repaid:active::-webkit-slider-thumb {
   transform: scale(1.14);
@@ -209,5 +213,33 @@
   }
   .lightflow .ls-label {
     margin-top: 5cqw;
+  }
+}
+
+.lightflow .ls-stacks[data-arrived] #ls-discs {
+  animation: ls-stack 0.72s var(--ease);
+  transform-origin: 50% 81%;
+}
+.lightflow .ls-totals strong {
+  animation: ls-count 0.3s var(--ease);
+  font-variant-numeric: tabular-nums;
+}
+.lightflow .ls-side button:is(:hover, :focus-visible) {
+  translate: 0 -2px;
+}
+.lightflow .ls-side button[aria-pressed="false"]:is(:hover, :focus-visible)::after {
+  transform: scaleX(0.6);
+  opacity: 0.6;
+}
+.lightflow #ls-repaid:hover::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 8px #ffffff28,
+    0 3px 15px #0812516b;
+}
+@keyframes ls-stack {
+  from {
+    translate: 0 -15%;
+    scale: 1 0.62;
+    opacity: 0.55;
   }
 }

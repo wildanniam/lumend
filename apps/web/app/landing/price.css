@@ -40,15 +40,36 @@
   letter-spacing: -0.018em;
 }
 .lightflow .ls-picks {
-  display: inline-flex;
-  padding: 4px;
+  --inset: 4px;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: var(--inset);
   background: #e8f0ff;
   border: 1px solid #dde9ff;
   border-radius: 60px;
   align-items: center;
-  gap: 2px;
+}
+.lightflow .ls-picks::before {
+  content: "";
+  position: absolute;
+  inset: var(--inset) auto var(--inset) var(--inset);
+  width: calc((100% - var(--inset) * 2) / 3);
+  background: linear-gradient(#346bff, var(--brand));
+  box-shadow:
+    0 3px 8px #194bfc47,
+    inset 0 1px 2px #ddeaff99;
+  border-radius: inherit;
+  transition: transform 0.32s var(--ease);
+}
+.lightflow .ls-picks:has([aria-pressed="true"]:nth-child(2))::before {
+  transform: translateX(100%);
+}
+.lightflow .ls-picks:has([aria-pressed="true"]:nth-child(3))::before {
+  transform: translateX(200%);
 }
 .lightflow .ls-picks button {
+  position: relative;
   min-width: 4.3em;
   padding: 0 0.95em;
   min-height: max(33px, 3.45cqw);
@@ -57,24 +78,26 @@
   border-radius: 50px;
   transition:
     background-color 0.21s,
-    color 0.21s,
-    box-shadow 0.21s;
+    color 0.15s,
+    transform 0.23s var(--ease);
 }
-.lightflow .ls-picks button:hover {
-  color: #1243fd;
-  background: #ffffffaa;
+@media (hover: hover) {
+  .lightflow .ls-picks button[aria-pressed="false"]:hover {
+    color: #1243fd;
+    background: #ffffffaa;
+    transform: translateY(-1px);
+  }
+}
+.lightflow .ls-picks button:active {
+  transform: scale(0.94);
 }
 .lightflow .ls-picks button[aria-pressed="true"] {
-  background: var(--brand);
   color: #fff;
-  box-shadow:
-    0px 2px 6px #194bfc40,
-    inset 0 1px 2px #ddeaff8c;
 }
 .lightflow .ls-ocean {
   position: relative;
   height: max(228px, 29cqw);
-  margin-top: 0.65cqw;
+  margin-top: max(20px, 1.3cqw);
   isolation: isolate;
   background:
     radial-gradient(ellipse 84% 51% at 44% 81%, #82d1ff88, transparent),
@@ -106,6 +129,7 @@
   left: 0;
   font-weight: 600;
   letter-spacing: -0.038em;
+  transition: opacity 0.14s;
 }
 .lightflow .ls-dot::after {
   content: "";
@@ -127,6 +151,15 @@
 .lightflow .ls-end {
   left: 91.5%;
 }
+.lightflow .ls-end b {
+  animation: price-settle 0.44s var(--ease);
+}
+@keyframes price-settle {
+  from {
+    scale: 0.82;
+    translate: 0 4px;
+  }
+}
 .lightflow .ls-end::after {
   background: #fff;
   box-shadow:
@@ -134,7 +167,96 @@
     0 0 30px #ffffff;
   outline: 1.8px solid #074bfc;
 }
+.lightflow .ls-probe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.lightflow .ls-probe[data-active="true"] {
+  opacity: 1;
+}
+.lightflow .ls-probe input {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0 8.5% 0 8%;
+  width: 83.5%;
+  height: 100%;
+  appearance: none;
+  touch-action: pan-y;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.lightflow .ls-probe input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+.lightflow .ls-probe input::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+.lightflow .ls-probe::before {
+  content: "";
+  position: absolute;
+  left: var(--at);
+  top: var(--level);
+  bottom: 16%;
+  width: 1px;
+  background: linear-gradient(#fff, #fff4);
+}
+.lightflow .ls-probe::after {
+  content: "";
+  position: absolute;
+  left: var(--at);
+  top: var(--level);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid white;
+  width: 15px;
+  height: 15px;
+  box-shadow:
+    0 0 0 6px #3d8dff44,
+    0 4px 14px #193ac677;
+}
+.lightflow .ls-price-tip {
+  position: absolute;
+  top: var(--level);
+  left: clamp(6em, var(--at), 100% - 6em);
+  translate: -50% calc(-100% - 16px);
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.6em 0.9em;
+  background: var(--ink);
+  box-shadow:
+    inset 0 1px 0 #ffffff3d,
+    0 4px 14px #0c2b7b2b;
+  color: #bad7ff;
+  border-radius: 99px;
+  font-size: clamp(12px, 1.18cqw, 18px);
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lightflow .ls-price-tip b {
+  border-left: 1px solid #ffffff45;
+  padding-left: 0.65em;
+  color: #fff;
+  font-weight: 650;
+}
+.lightflow .ls-probe:has(:focus-visible) .ls-price-tip {
+  outline: 2px solid #1156e2;
+  outline-offset: 2px;
+}
+.lightflow .ls-ocean:has([data-edge="start"]) .ls-start b,
+.lightflow .ls-ocean:has([data-edge="end"]) .ls-end b {
+  opacity: 0;
+}
 .lightflow .ls-scale {
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 1.3em;
@@ -164,6 +286,19 @@
   width: 1.15em;
   height: 1.15em;
 }
+.lightflow .ls-explore {
+  color: #d9f1ff;
+}
+.lightflow .ls-explore svg {
+  width: 1.6em;
+}
+.lightflow .ls-ocean:has(.ls-probe[data-active="true"]) .ls-explore {
+  color: #fff;
+}
+.lightflow .ls-ocean:has(.ls-probe[data-active="false"] :focus-visible) .ls-explore {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
 @media (pointer: coarse) {
   .lightflow .ls-picks button {
     min-height: 44px;
@@ -180,18 +315,22 @@
     font-size: 13px;
   }
   .lightflow .ls-picks {
-    padding: 3px;
+    --inset: 3px;
   }
   .lightflow .ls-picks button {
-    min-height: 39px;
+    min-height: 44px;
     min-width: 5em;
   }
   .lightflow .ls-ocean {
     height: clamp(191px, 53cqw, 258px);
-    margin-top: 6cqw;
+    margin-top: max(32px, 6cqw);
+  }
+  .lightflow .ls-scale {
+    gap: 0.72em;
   }
   .lightflow .ls-start b {
     left: 6px;
+    translate: 0 -5px;
   }
   .lightflow .ls-end b {
     left: -5px;

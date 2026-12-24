@@ -7,7 +7,7 @@ import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from
 export function SectionLink({
   href,
   ...props
-}: ComponentProps<"a"> & { href: "#intro" | "#demo" | "#faq" | "#how" }) {
+}: ComponentProps<"a"> & { href: "#intro" | "#demo" | "#faq" | "#how" | "#receipt" }) {
   return (
     <Link
       {...props}
@@ -91,7 +91,7 @@ export function Header({ children }: { children: ReactNode }) {
         </button>
         <SectionLink href="#faq">FAQ</SectionLink>
       </nav>
-      <div className="lm-network">
+      <SectionLink className="lm-network" href="#receipt" aria-label="View Stellar Testnet loans">
         <svg viewBox="0 0 32 32" aria-hidden="true" fill="none">
           <path
             stroke="currentColor"
@@ -102,7 +102,7 @@ export function Header({ children }: { children: ReactNode }) {
         <div>
           <span>Stellar </span>Testnet
         </div>
-      </div>
+      </SectionLink>
       <button type="button" className="lm-burger" aria-label="Menu" {...toggle}>
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
           <path
@@ -139,11 +139,10 @@ export function LightBridge() {
   useEffect(() => {
     const svg = bridge.current
     const hero = document.querySelector<HTMLElement>(".lm-page")
-    const art = hero?.querySelector<HTMLElement>(".lm-art")
     const cut = hero?.querySelector<SVGPathElement>(".ls-light-tip")
     const ocean = svg?.parentElement?.querySelector<HTMLElement>(".ls-ocean")
     const spark = svg?.querySelector<SVGPathElement>(".ls-guidelight")
-    if (!svg || !art || !cut || !hero || !ocean || !spark) return
+    if (!svg || !cut || !hero || !ocean || !spark) return
 
     const paths = svg.querySelectorAll("g path")
     const connect = () => {
@@ -171,19 +170,22 @@ export function LightBridge() {
     size.observe(ocean)
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const cursor = (event: PointerEvent) => {
-      if (reduced.matches || event.pointerType !== "mouse") return
-      const rect = art.getBoundingClientRect()
-      art.style.setProperty(
-        "--x",
-        `${Math.round((100 * (event.clientX - rect.left)) / rect.width)}%`,
-      )
-      art.style.setProperty(
-        "--y",
-        `${Math.round((100 * (event.clientY - rect.top)) / rect.height)}%`,
-      )
+    // Keep offscreen content readable and let each illustration run its entrance only once.
+    const scenes = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue
+          target.setAttribute("data-arrived", "")
+          scenes.unobserve(target)
+        }
+      },
+      { threshold: 0.18 },
+    )
+    for (const scene of document.querySelectorAll(
+      ".lightflow :is(.ls-stacks,.ls-dial,.ls-paper,.ls-finish)",
+    )) {
+      scenes.observe(scene)
     }
-    art.addEventListener("pointermove", cursor)
     const visible = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting || reduced.matches) return
@@ -202,8 +204,8 @@ export function LightBridge() {
     )
     visible.observe(ocean)
     return () => {
-      art.removeEventListener("pointermove", cursor)
       size.disconnect()
+      scenes.disconnect()
       visible.disconnect()
     }
   }, [])

@@ -152,6 +152,7 @@
     sans-serif;
   letter-spacing: -0.02em;
   color: #1e4aea;
+  transition: translate 0.25s var(--ease);
 }
 .lightflow .ls-tx:where(:hover, :focus-visible) span {
   text-decoration: underline;
@@ -169,10 +170,13 @@
   color: #4c5c76;
   font-weight: 550;
   text-align: left;
-  padding: 1.05em 0;
-  transition: color 0.18s;
+  padding: 1.05em 3%;
+  margin-inline: -3%;
   border-top: 1px solid #dfe7f5;
   letter-spacing: -0.024em;
+  position: relative;
+  isolation: isolate;
+  transition: color 0.25s;
 }
 .lightflow .ls-records-list button span {
   margin-left: auto;
@@ -186,10 +190,13 @@
   stroke-width: 1.9;
   width: 1.33em;
   height: 1.33em;
-  transition: background-color 0.3s;
   border-radius: 50%;
   padding: 0.1em;
   background: #eef3ff;
+  transition:
+    rotate 0.42s var(--ease),
+    background-color 0.22s,
+    scale 0.3s var(--ease);
 }
 .lightflow .ls-records-list button[aria-pressed="true"] svg {
   color: #fff;
@@ -253,5 +260,55 @@
   }
   .lightflow .ls-confirm strong {
     font-size: min(6.4cqw, 28px);
+  }
+}
+
+.lightflow .ls-paper[data-arrived] {
+  animation: ls-slip 0.8s var(--ease);
+}
+.lightflow .ls-paper[data-arrived] .ls-stamp {
+  animation: ls-ink 0.46s 0.38s var(--ease) backwards;
+}
+.lightflow .ls-records-list button::before {
+  content: "";
+  position: absolute;
+  inset: 5% 0;
+  border-radius: 0.75em;
+  background: linear-gradient(100deg, #e7f2ff, #ecf4ff5e);
+  z-index: -1;
+  transform: scaleX(0.7);
+  transform-origin: left;
+  opacity: 0;
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.22s;
+}
+.lightflow .ls-records-list button:is(:focus-visible, :hover)::before {
+  transform: scaleX(1);
+  opacity: 1;
+}
+.lightflow .ls-records-list button:is(:hover, :focus-visible) svg {
+  rotate: -12deg;
+  scale: 1.13;
+}
+.lightflow .ls-tx:is(:hover, :focus-visible) span {
+  translate: 2px -2px;
+}
+@keyframes ls-slip {
+  from {
+    rotate: -12deg;
+    translate: 0 9%;
+    opacity: 0.38;
+  }
+}
+@keyframes ls-ink {
+  from {
+    scale: 1.8;
+    rotate: 17deg;
+    opacity: 0;
+  }
+  80% {
+    scale: 0.92;
+    opacity: 1;
   }
 }

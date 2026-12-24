@@ -1,11 +1,9 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Mark } from "./(desk)/icons"
-import PriceDrop from "./landing/price"
 import Receipts from "./landing/receipts"
-import Repayment from "./landing/repayment"
-import sphere from "./landing/stellar-cut.webp"
+import LoanDemo from "./landing/repayment"
 import { Header, LightBridge, SectionLink } from "./landing/story"
+import Vault from "./landing/vault"
 import "./landing/cobalt.css"
 
 const questions = [
@@ -43,7 +41,10 @@ function Brand() {
 function Launch() {
   return (
     <Link href="/app" prefetch={false} className="lm-open">
-      Launch app
+      <span className="lm-rolling">
+        <span>Launch app</span>
+        <span aria-hidden="true">Launch app</span>
+      </span>
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path
           d="m4.5 15.5 11-11m-10 0h10v10"
@@ -62,7 +63,7 @@ const cut = "M200 1140 Q466 738 944 512 T1692 -160"
 // The hero and footer curves are static. Only the connecting strand needs viewport measurements.
 function StellarCut() {
   return (
-    <div className="lm-art" aria-hidden="true">
+    <div className="lm-art">
       <div className="lm-floor" />
       <svg
         aria-hidden="true"
@@ -108,9 +109,7 @@ function StellarCut() {
         <path d={cut} className="ls-light-tip" pathLength="1" />
       </svg>
       <div className="lm-shadow" />
-      <div className="lm-orb">
-        <Image src={sphere} alt="" unoptimized preload draggable={false} />
-      </div>
+      <Vault />
     </div>
   )
 }
@@ -155,9 +154,13 @@ export default function Home() {
         <div className="lm-body">
           <div className="lm-copy">
             <h1>
-              <span>Liquidation-free</span>{" "}
               <span>
-                lending on <em>Stellar.</em>
+                <b>Liquidation-free</b>
+              </span>{" "}
+              <span>
+                <b>
+                  lending on <em>Stellar.</em>
+                </b>
               </span>
             </h1>
             <p>
@@ -183,19 +186,19 @@ export default function Home() {
         </div>
       </div>
       <main>
-        <section className="ls-demo" aria-label="Example of a 30-day loan">
-          <PriceDrop>
-            <LightBridge />
-          </PriceDrop>
-          <Repayment />
-        </section>
+        <LoanDemo>
+          <LightBridge />
+        </LoanDemo>
         <Receipts />
         <section className="ls-faq" id="faq" tabIndex={-1}>
           <h2>FAQ</h2>
           <div>
             {questions.map(([q, a]) => (
               <details name="loan-terms" key={q}>
-                <summary>{q}</summary>
+                <summary>
+                  {q}
+                  <i aria-hidden="true" />
+                </summary>
                 <p>{a}</p>
               </details>
             ))}

@@ -54,7 +54,12 @@ export default function Receipts() {
   }
 
   return (
-    <section className="ls-records" id="receipt" aria-label="Two past loans on Stellar Testnet">
+    <section
+      className="ls-records"
+      id="receipt"
+      tabIndex={-1}
+      aria-label="Two past loans on Stellar Testnet"
+    >
       <div className="ls-proof">
         <h2>
           Two loans.

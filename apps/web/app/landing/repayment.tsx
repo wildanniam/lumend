@@ -1,6 +1,8 @@
 "use client"
 
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react"
+import { Outcome } from "./outcome"
+import PriceDrop from "./price"
 import "./repayment.css"
 
 const coins = [0, 1, 2, 3, 4, 5, 6, 7]
@@ -177,80 +179,100 @@ function Mint({ from, returned }: { from: number; returned: number }) {
   )
 }
 
-export default function Repayment() {
+export default function LoanDemo({ children }: { children: ReactNode }) {
+  const [drop, setDrop] = useState(30)
   const [role, setRole] = useState<"borrow" | "lend">("borrow")
   const [{ previous, step }, setPayment] = useState({ previous: 2, step: 2 })
   const lending = role === "lend"
   const paid = 20.5 * step
   const released = 250 * step
+  const changePayment = (next: number) =>
+    setPayment((current) =>
+      current.step === next ? current : { previous: current.step, step: next },
+    )
 
   return (
-    <div className="ls-repay" id="how" tabIndex={-1}>
-      <div className="ls-text">
-        <fieldset className="ls-side" aria-label="Loan perspective">
-          <button
-            type="button"
-            data-role="borrow"
-            aria-pressed={!lending}
-            onClick={() => setRole("borrow")}
-          >
-            Borrow
-          </button>
-          <button
-            type="button"
-            data-role="lend"
-            aria-pressed={lending}
-            onClick={() => setRole("lend")}
-          >
-            Lend
-          </button>
-        </fieldset>
-        <div className="ls-words" key={role}>
-          <h2>
-            {lending ? "Lend USDC." : "Unlock XLM"}
-            <br />
-            {lending ? "Set your terms." : "as you repay."}
-          </h2>
-          <p>
-            {lending
-              ? "Lend 80\u00a0USDC for 82\u00a0USDC at full repayment. Claim any remaining XLM after 30\u00a0days. Its value may fall."
-              : "Lock 1,000\u00a0XLM to borrow 80\u00a0USDC. Repay 82\u00a0USDC including interest within 30\u00a0days."}
-          </p>
-        </div>
-        <label className="ls-label" htmlFor="ls-repaid">
-          <span>{lending ? "Repaid to you" : "Repaid"}</span>
-          <b>
-            {paid} <span>/ 82 USDC</span>
-          </b>
-        </label>
-        <input
-          id="ls-repaid"
-          type="range"
-          aria-label="Example repayment"
-          aria-valuetext={`${paid} of 82 USDC repaid, ${format.format(released)} XLM returned`}
-          min={0}
-          max={4}
-          step={1}
-          value={step}
-          onChange={(event) =>
-            setPayment({ previous: step, step: event.currentTarget.valueAsNumber })
-          }
-          style={{ "--pct": `${step * 25}%` } as CSSProperties}
-        />
-      </div>
-      <div className="ls-stacks">
-        <Mint from={previous * 2} returned={step * 2} />
-        <div className="ls-totals" aria-live="polite" aria-atomic="true">
-          <div>
-            <span>Still locked</span>
-            <strong id="ls-lock">{format.format(1000 - released)} XLM</strong>
+    <section className="ls-demo" aria-label="Example of a 30-day loan">
+      <PriceDrop drop={drop} setDrop={setDrop}>
+        {children}
+      </PriceDrop>
+      <div className="ls-repay" id="how" tabIndex={-1}>
+        <div className="ls-text">
+          <fieldset className="ls-side" aria-label="Loan perspective">
+            <button
+              type="button"
+              data-role="borrow"
+              aria-pressed={!lending}
+              onClick={() => setRole("borrow")}
+            >
+              Borrow
+            </button>
+            <button
+              type="button"
+              data-role="lend"
+              aria-pressed={lending}
+              onClick={() => setRole("lend")}
+            >
+              Lend
+            </button>
+          </fieldset>
+          <div className="ls-words" key={role}>
+            <h2>
+              {lending ? "Lend USDC." : "Unlock XLM"}
+              <br />
+              {lending ? "Set your terms." : "as you repay."}
+            </h2>
+            <p>
+              {lending
+                ? "Lend 80\u00a0USDC for 82\u00a0USDC at full repayment. Claim any remaining XLM after 30\u00a0days. Its value may fall."
+                : "Lock 1,000\u00a0XLM to borrow 80\u00a0USDC. Repay 82\u00a0USDC including interest within 30\u00a0days."}
+            </p>
           </div>
-          <div>
-            <span>{lending ? "Back to borrower" : "Returned to you"}</span>
-            <strong id="ls-free">{format.format(released)} XLM</strong>
+          <label className="ls-label" htmlFor="ls-repaid">
+            <span>{lending ? "Repaid to you" : "Repaid"}</span>
+            <b>
+              {paid} <span>/ 82 USDC</span>
+            </b>
+          </label>
+          <input
+            id="ls-repaid"
+            type="range"
+            aria-label="Example repayment"
+            aria-valuetext={`${paid} of 82 USDC repaid, ${format.format(released)} XLM returned`}
+            min={0}
+            max={4}
+            step={1}
+            value={step}
+            onChange={(event) => changePayment(event.currentTarget.valueAsNumber)}
+            style={{ "--pct": `${step * 25}%` } as CSSProperties}
+          />
+        </div>
+        <div className="ls-stacks">
+          <Mint from={previous * 2} returned={step * 2} />
+          <div className="ls-totals" aria-live="polite" aria-atomic="true">
+            <div>
+              <span>Still locked</span>
+              <strong key={released} id="ls-lock">
+                {format.format(1000 - released)} XLM
+              </strong>
+            </div>
+            <div>
+              <span>{lending ? "Back to borrower" : "Returned to you"}</span>
+              <strong key={released} id="ls-free">
+                {format.format(released)} XLM
+              </strong>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      <Outcome
+        setDrop={setDrop}
+        paid={paid}
+        locked={1000 - released}
+        step={step}
+        drop={drop}
+        onStep={changePayment}
+      />
+    </section>
   )
 }
