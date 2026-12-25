@@ -1,227 +1,390 @@
 "use client"
-
-import { type Term, type Terms, totalDue } from "@lumend/shared"
-import Link from "next/link"
+import { formatUnits, type Term, type Terms, totalDue } from "@lumend/shared"
 import { useSearchParams } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
+import type { PositionView } from "../data"
 import { useDesk } from "./context"
-import { Icon, Token } from "./icons"
-import { Positions } from "./lists"
-import { amount, duration, percentage, units } from "./numbers"
-import { Consequences, Downside, LoanTerms, WalletButton } from "./parts"
-import { accelerated, standard } from "./repayment"
+import { useLatest, usePage } from "./lists"
+import { amount, duration, near, percentage, typed, units } from "./numbers"
+import { Left, Panel } from "./panel"
+import { Act, AmountInput, BigInput, Delay, Foot, Freshness, Label, List } from "./parts"
+import { PositionPanel } from "./position"
 
-const terms = [7, 14, 30] as const
+const lengths = [7, 14, 30] as const
 type Side = "borrow" | "lend"
 
-function Field({
-  title,
-  unit,
-  value,
-  change,
-}: {
-  title: string
-  unit: "XLM" | "USDC" | "hours"
-  value: string
-  change: (s: string) => void
-}) {
-  return (
-    <label className="amount-field">
-      {title}
-      <span className="field-box">
-        <input
-          inputMode={unit === "hours" ? "numeric" : "decimal"}
-          placeholder={unit === "hours" ? "24" : "0.00"}
-          autoComplete="off"
-          value={value}
-          onChange={(e) => change(e.target.value)}
-          maxLength={22}
-        />
-        <strong>
-          {unit !== "hours" && <Token asset={unit} size={20} />}
-          {unit}
-        </strong>
-      </span>
-    </label>
-  )
-}
-
-function validate(
-  principal: string,
-  collateral: string,
-  interest: string,
-  hours: string,
-  term: Term,
-): Terms | null {
-  const p = amount(principal)
-  const c = amount(collateral)
-  const f = amount(interest)
-  if (!p || !c || f === null || !/^[1-9][0-9]{0,5}$/.test(hours)) return null
-  const result = {
-    principal: p,
-    collateral: c,
-    interest: f,
-    term,
-    listingSeconds: BigInt(hours) * 3600n,
-  }
+const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1] ?? 0
+const tidy = (value: number) => {
   try {
-    totalDue(result)
-    return result
+    return formatUnits(BigInt(Math.round(value * 100)) * 100000n)
   } catch {
-    return null
+    return ""
+  }
+}
+const ratio = (part: string, whole: string) => Number(part) / Number(whole)
+
+/** Terms in line with what is open now. They are a starting point, never a price. */
+function suggest(principal: string, open: PositionView[]) {
+  const value = Number(formatUnits(amount(principal) ?? 0n))
+  if (!value || !open.length) return { lock: "", interest: "" }
+  const lock = value * median(open.map((p) => ratio(p.terms.collateral, p.terms.principal)))
+  return {
+    lock: tidy(lock > 50 ? Math.round(lock / 5) * 5 : lock),
+    interest: tidy(value * median(open.map((p) => ratio(p.terms.interest, p.terms.principal)))),
   }
 }
 
-function CreateListing({ side }: { side: Side }) {
+/** Set your own terms when nothing on the list fits. */
+function Ask({
+  side,
+  text,
+  change,
+  open,
+  first,
+}: {
+  side: Side
+  text: string
+  change: (value: string) => void
+  open: PositionView[]
+  first: Term
+}) {
   const { profile, wallet, deployment, busy } = useDesk()
-  const params = useSearchParams()
   const borrow = side === "borrow"
-  const [principal, setPrincipal] = useState(params.get("principal") ?? "")
-  const [interest, setInterest] = useState("")
-  const [pledge, setPledge] = useState("")
+  const [own, setOwn] = useState<{ lock: string; interest: string } | null>(null)
+  const [term, setTerm] = useState(first)
   const [hours, setHours] = useState("24")
-  const [term, setTerm] = useState<Term>(profile === "Accelerated" ? 7 : 30)
-  const value = validate(principal, pledge, interest, hours, term)
-  const filled = principal && interest && pledge
+  const { status } = wallet
+  useEffect(() => {
+    if (status === "confirmed") setOwn(null)
+  }, [status])
+  const { lock, interest } = own ?? suggest(text, open)
+  const principal = amount(text)
+  const collateral = amount(lock)
+  const fee = amount(interest)
+  const have = borrow ? wallet.balances?.xlm : wallet.balances?.usdc
+  const need = borrow ? collateral : principal
+  function check(): { terms?: Terms; blocked?: string } {
+    if (!deployment) return { blocked: "The Testnet market is offline" }
+    if (!principal) return { blocked: "Enter an amount" }
+    if (!collateral) return { blocked: "Enter the XLM to lock" }
+    if (fee === null) return { blocked: "Enter the interest" }
+    if (!/^[1-9][0-9]{0,5}$/.test(hours)) return { blocked: "Enter how long it stays open" }
+    if (have !== undefined && need && have < need)
+      return { blocked: `You need ${near(need - have)} more ${borrow ? "XLM" : "USDC"}` }
+    const terms = {
+      principal,
+      collateral,
+      interest: fee,
+      term,
+      listingSeconds: BigInt(hours) * 3600n,
+    }
+    try {
+      totalDue(terms)
+      return { terms }
+    } catch {
+      return { blocked: "This amount is too large" }
+    }
+  }
+  const { terms, blocked } = check()
   return (
     <form
-      className="card pad create"
-      id="create"
+      className="item"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!value || !deployment || !wallet.address || busy) return
-        void wallet.review({ action: borrow ? "post_request" : "fund_offer", terms: value })
+        if (!terms || !wallet.address || busy) return
+        void wallet.review({ action: borrow ? "post_request" : "fund_offer", terms })
       }}
     >
-      <h2>{borrow ? "New request" : "New offer"}</h2>
-      <fieldset disabled={busy}>
-        <Field
-          title={borrow ? "You request" : "You offer"}
-          unit="USDC"
-          value={principal}
-          change={setPrincipal}
-        />
-        <Field
-          title={borrow ? "You lock" : "Collateral required"}
-          unit="XLM"
-          value={pledge}
-          change={setPledge}
-        />
-        <fieldset className="amount-field">
-          <legend>Loan duration</legend>
-          <div className="quick">
-            {terms.map((t) => (
-              <button key={t} type="button" aria-pressed={term === t} onClick={() => setTerm(t)}>
+      <div>
+        <Label>{borrow ? "You get" : "You lend"}</Label>
+        <BigInput id="amount" value={text} change={change} label="Amount in USDC" disabled={busy} />
+      </div>
+      <div className="set">
+        <label htmlFor="lock">
+          <span>{borrow ? "You lock" : "They lock"}</span>
+          <span>
+            <AmountInput
+              id="lock"
+              label="XLM to lock"
+              value={lock}
+              disabled={busy}
+              change={(lock) => setOwn({ lock, interest })}
+            />
+            XLM
+          </span>
+        </label>
+        <label htmlFor="interest">
+          <span>Interest</span>
+          <span>
+            <AmountInput
+              id="interest"
+              label="Interest in USDC"
+              value={interest}
+              disabled={busy}
+              change={(interest) => setOwn({ lock, interest })}
+            />
+            USDC
+          </span>
+        </label>
+        <fieldset>
+          <legend>{borrow ? "Repay in" : "They repay in"}</legend>
+          <div className="chips">
+            {lengths.map((t) => (
+              <button
+                key={t}
+                type="button"
+                disabled={busy}
+                aria-pressed={term === t}
+                onClick={() => setTerm(t)}
+              >
                 {duration(profile, t)}
               </button>
             ))}
           </div>
         </fieldset>
-        <div className="listing-cost">
-          <Field title="Fixed interest" unit="USDC" value={interest} change={setInterest} />
-          <Field title="Listing lifetime" unit="hours" value={hours} change={setHours} />
-        </div>
-      </fieldset>
-      {!value && <p>Matching starts the term, even offline. A match is not guaranteed.</p>}
-      {filled && !value && (
-        <p role="alert">
-          Enter positive asset amounts and whole hours. Interest can be zero. Check the total and
-          use at most seven decimals.
-        </p>
-      )}
-      {value && (
-        <>
-          <dl className="figures listing-quote">
-            <div>
-              <dt>Interest for {duration(profile, term)}</dt>
-              <dd>{percentage(value.interest, value.principal)}</dd>
-            </div>
-            <div>
-              <dt>Repayment</dt>
-              <dd>{units(totalDue(value))} USDC</dd>
-            </div>
-            <div>
-              <dt>Deposit into escrow</dt>
-              <dd>
-                {borrow ? `${units(value.collateral)} XLM` : `${units(value.principal)} USDC`}
-              </dd>
-            </div>
-          </dl>
-          <Consequences profile={profile} posting terms={value} />
-          {!borrow && <Downside terms={value} />}
-        </>
-      )}
-      {!deployment ? (
-        <p className="warning">Preview only. Posting requires an active Testnet deployment.</p>
-      ) : wallet.address ? (
-        <button disabled={!value || busy} className="btn solid wide" type="submit">
-          {wallet.status === "reviewing" ? "Checking…" : borrow ? "Review request" : "Review offer"}
-          <Icon name="arrow" size={16} />
-        </button>
-      ) : (
-        <WalletButton />
-      )}
+      </div>
+      <div>
+        <Act blocked={blocked}>Post {borrow ? "request" : "offer"}</Act>
+        <Foot>
+          {open.length
+            ? `We suggest terms from current ${borrow ? "offers" : "requests"}. Change any of them. `
+            : "Set the terms you want. "}
+          Open for{" "}
+          <input
+            className="hours"
+            aria-label="Hours it stays open"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={6}
+            size={Math.max(hours.length, 2)}
+            value={hours}
+            disabled={busy}
+            onChange={(e) => setHours(e.target.value.replace(/\D/g, ""))}
+          />{" "}
+          hours, and you can cancel.
+        </Foot>
+      </div>
     </form>
   )
 }
 
 export function Market({ side }: { side: Side }) {
-  const [term, set] = useState("")
-  const { profile } = useDesk()
-  const sample = profile === "Standard" ? standard : accelerated
+  const { profile, deployment, wallet, open, leave } = useDesk()
+  const params = useSearchParams()
   const borrow = side === "borrow"
-  const kind = borrow ? "offers" : "requests"
+  const [text, setText] = useState(() => typed(params.get("principal") ?? "", ""))
+  const [want, setWant] = useState(() => amount(text) ?? 0n)
+  const [term, setTerm] = useState(0)
+  const [sort, setSort] = useState(0)
+  const [picked, pick] = useState<string | null>(null)
+  // Listings found taken here. The index may still show them for a few seconds.
+  const [taken, setTaken] = useState<string[]>([])
+  const { data, error, retry, paging } = usePage<PositionView>(
+    `market?kind=${borrow ? "offers" : "requests"}&limit=100`,
+    () => choose(null),
+  )
+  const listed = useLatest(data).filter(
+    (p) => p.rights.accept && p.maker !== wallet.address && !taken.includes(p.id),
+  )
+  const keys: ((p: PositionView) => number)[] = [
+    (p) => Math.abs(Number(BigInt(p.terms.principal) - want)),
+    ...(borrow
+      ? [
+          (p: PositionView) => Number(p.terms.collateral),
+          (p: PositionView) => ratio(p.terms.interest, p.terms.principal),
+        ]
+      : [
+          (p: PositionView) => -ratio(p.terms.interest, p.terms.principal),
+          (p: PositionView) => -ratio(p.terms.collateral, p.terms.principal),
+        ]),
+    (p) => p.terms.term,
+  ]
+  const by = keys[sort] ?? keys[0]
+  const rows = listed
+    .filter((p) => !term || p.terms.term === term)
+    .sort((a, b) => (by ? by(a) - by(b) : 0))
+  const loaded = !!data || !!error || !deployment
+  const first = rows[0]?.id ?? "ask"
+  // Hold the choice while the list refreshes. A new or closer offer must never replace the one
+  // that someone is about to approve.
+  useEffect(() => {
+    if (!picked && loaded) pick(first)
+  }, [picked, loaded, first])
+  const settle = useEffectEvent(() => {
+    const value = amount(text) ?? 0n
+    if (value === want) return
+    setWant(value)
+    setSort(0)
+    if (picked !== "ask") pick(null)
+  })
+  // Let someone finish typing before the list moves.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Every keystroke restarts the wait.
+  useEffect(() => {
+    const timer = window.setTimeout(() => settle(), 450)
+    return () => window.clearTimeout(timer)
+  }, [text])
+  const { status } = wallet
+  const posted = status === "confirmed" && picked === "ask"
+  useEffect(() => {
+    if (posted) setText("")
+  }, [posted])
+  const type = (value: string) => {
+    setText(value)
+    leave()
+  }
+  const current = picked ?? (loaded ? first : null)
+  const choose = (id: string | null) => {
+    leave()
+    pick(id)
+  }
+  const seed = data && rows.find((p) => p.id === current)
+  const heads = borrow
+    ? ["You get", "You lock", "Interest", "Time"]
+    : ["You lend", "You earn", "They lock", "Time"]
   return (
     <>
-      <div className="page-intro market-heading">
-        <h1>{borrow ? "Borrow" : "Lend"} USDC</h1>
-        <Link href="#create" prefetch={false} className="link jump">
-          <Icon name="plus" size={16} />
-          New {borrow ? "request" : "offer"}
-        </Link>
-      </div>
-      {profile === "Accelerated" && (
-        <p className="message warning">
-          Accelerated Testnet demo. Borrowers have minutes to repay, even offline.
-        </p>
-      )}
-      <div className="two-pane market">
-        <div>
-          <section className="card pad">
-            <div className="section-heading">
-              <h2>{borrow ? "Funded offers" : "Open requests"}</h2>
-              <div className="term-filter">
-                <select
-                  aria-label="Filter by term"
-                  value={term}
-                  onChange={(e) => set(e.target.value)}
+      <Left>
+        <h1>
+          {borrow ? "I need" : "I can lend"}{" "}
+          <label className="fill" htmlFor="want">
+            <AmountInput id="want" value={text} change={type} label="Amount in USDC" />
+          </label>{" "}
+          USDC
+        </h1>
+        {profile === "Accelerated" && (
+          <p className="sub">Demo loans. They run in minutes, so you can see one end.</p>
+        )}
+        <fieldset className="pick">
+          <legend className="unseen">Loan length</legend>
+          {[0, ...lengths].map((t) => (
+            <button
+              type="button"
+              key={t}
+              aria-pressed={t === term}
+              onClick={() => {
+                setTerm(t)
+                choose(null)
+              }}
+            >
+              {t ? duration(profile, t) : "Any length"}
+            </button>
+          ))}
+        </fieldset>
+        <Delay meta={data?.meta} error={error} retry={retry} />
+        <List>
+          {rows.length > 0 && (
+            <div className="cols">
+              {heads.map((head, i) => (
+                <button
+                  type="button"
+                  key={head}
+                  aria-pressed={i === sort}
+                  onClick={() => {
+                    setSort(i)
+                    choose(null)
+                  }}
                 >
-                  <option value="">All terms</option>
-                  {terms.map((t) => (
-                    <option value={t} key={t}>
-                      {duration(profile, t)}
-                    </option>
-                  ))}
-                </select>
-                <Icon name="down" size={15} />
-              </div>
+                  {head}
+                </button>
+              ))}
             </div>
-            <Positions kind={kind} term={term} key={term} />
-          </section>
-          <details className="card sample">
-            <summary>
-              <Token asset={borrow ? "USDC" : "XLM"} size={22} />
-              Example {borrow ? "offer" : "request"}
-              <span>Preview only</span>
-              <Icon name="down" size={16} />
-            </summary>
-            <LoanTerms terms={sample} profile={profile} />
-            <Consequences terms={sample} profile={profile} />
-            {!borrow && <Downside terms={sample} />}
-          </details>
-        </div>
-        <CreateListing side={side} />
-      </div>
+          )}
+          {!loaded && <Loading />}
+          {loaded && rows.length === 0 && (
+            <p className="none">
+              {!deployment
+                ? "The Testnet market is offline."
+                : !data
+                  ? `Can’t load ${borrow ? "offers" : "requests"} right now.`
+                  : `No one is ${borrow ? "offering" : "asking for"} USDC ${term ? `for ${duration(profile, term)} ` : ""}${paging ? "on this page" : "right now"}.`}
+            </p>
+          )}
+          {rows.map(({ id, terms }) => {
+            const interest = (
+              <span>
+                <span className="m">{borrow ? "Interest" : "Earn"} </span>
+                {units(terms.interest)} USDC
+                <small>{percentage(BigInt(terms.interest), BigInt(terms.principal))}</small>
+              </span>
+            )
+            const lock = (
+              <span>
+                <span className="m">{borrow ? "Lock" : "They lock"} </span>
+                {units(terms.collateral)} XLM
+              </span>
+            )
+            return (
+              <button
+                type="button"
+                className="row"
+                key={id}
+                aria-pressed={id === current}
+                onClick={() => {
+                  choose(id)
+                  open()
+                }}
+              >
+                <b>{units(terms.principal)} USDC</b>
+                {borrow ? lock : interest}
+                {borrow ? interest : lock}
+                <span>{duration(profile, terms.term)}</span>
+              </button>
+            )
+          })}
+          {loaded && (
+            <button
+              type="button"
+              className="row ask"
+              aria-pressed={current === "ask"}
+              onClick={() => {
+                choose("ask")
+                open()
+              }}
+            >
+              <b>
+                {rows.length > 0 && "Nothing fits? "}Make your own {borrow ? "request" : "offer"}
+              </b>
+            </button>
+          )}
+        </List>
+        {paging}
+        <Freshness meta={data?.meta} error={error} />
+      </Left>
+      <Panel name={current ?? ""}>
+        {current === "ask" ? (
+          <Ask
+            key="ask"
+            side={side}
+            text={text}
+            change={type}
+            open={listed}
+            first={lengths.find((t) => t === term) ?? (profile === "Accelerated" ? 7 : 30)}
+          />
+        ) : current ? (
+          <PositionPanel
+            key={current}
+            id={current}
+            seed={seed && data ? { meta: data.meta, position: seed } : undefined}
+            next={() => {
+              setTaken([...taken, current])
+              choose(null)
+            }}
+          />
+        ) : (
+          <Label>Looking for {borrow ? "offers" : "requests"}</Label>
+        )}
+      </Panel>
     </>
+  )
+}
+
+export function Loading() {
+  return (
+    <div className="loading" role="status" aria-label="Loading">
+      <i />
+      <i />
+      <i />
+      <i />
+    </div>
   )
 }

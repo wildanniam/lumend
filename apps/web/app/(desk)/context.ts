@@ -1,8 +1,8 @@
 "use client"
 import type { Deployment, Profile } from "@lumend/shared"
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, type RefObject, useCallback, useContext, useEffect, useState } from "react"
 import type { Meta } from "../data"
-import type { Update, Wallet } from "../wallet"
+import type { Preview, Update, Wallet } from "../wallet"
 
 export const Desk = createContext<{
   profile: Profile
@@ -11,6 +11,18 @@ export const Desk = createContext<{
   wallet: Wallet
   confirmed: Map<string, Update>
   busy: boolean
+  // The last reviewed action. A receipt restored after a reload has none.
+  reviewed: Preview | null
+  // On small screens the panel is a sheet over the list.
+  sheet: boolean
+  open: () => void
+  close: () => void
+  // Whether the panel shows the running transaction. Browsing sets it aside.
+  watching: boolean
+  watch: () => void
+  leave: () => void
+  // The last large amount on screen, so the next one can count from it.
+  rolled: RefObject<number>
 } | null>(null)
 
 export function useDesk() {

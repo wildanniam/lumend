@@ -1,24 +1,6 @@
 const paths = {
-  overview:
-    "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z",
-  panel: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 0v16",
-  layers: "m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
-  lab: "M9 3h6M10 3v6L4 19a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2L14 9V3M7 14h10",
-  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.3",
-  unlock: "M7 10V7a5 5 0 0 1 9.9-1M5 10h14v11H5zM12 14v3",
-  borrow: "M19 5 5 19M5 8v11h11",
-  lend: "M5 19 19 5M19 16V5H8",
-  activity: "M3 10a9 9 0 1 1 1 6M3 4v6h6m3-3v6l3 2",
-  wallet: "M20 7H6a2 2 0 0 1 0-4h12v4M4 5v13a2 2 0 0 0 2 2h15V7m0 4h-5v5h5",
-  arrow: "M4 12h16m-6-6 6 6-6 6",
   check: "M4 12l5 5L20 6",
-  plus: "M12 4v16M4 12h16",
-  refresh: "M4 11a8 8 0 1 1 2 7M4 4v7h7",
-  back: "M20 12H4m6-6-6 6 6 6",
-  lock: "M7 10V7a5 5 0 0 1 10 0v3m-13 0h16v11H4zM12 14v3",
-  close: "M5 5l14 14M5 19 19 5",
-  down: "M6 9l6 6 6-6",
 }
 
 export function Icon({ name, size = 19 }: { name: keyof typeof paths; size?: number }) {

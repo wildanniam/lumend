@@ -4,16 +4,19 @@ import { type Position, type Terms, parseUnits as u } from "@lumend/shared"
 import {
   amount,
   duration,
-  nextAction,
+  near,
   percentage,
   preview,
   side,
   state,
+  story,
+  task,
   timeLeft,
+  typed,
   units,
   valueAt,
 } from "../app/(desk)/numbers"
-import { positionView } from "../app/data"
+import { type PositionView, positionView } from "../app/data"
 
 const terms: Terms = {
   principal: u("80"),
@@ -93,19 +96,22 @@ test("Only the ledger decides when a borrower stops repaying, while lender claim
   const at = positionView(id, loan, 102, 2592002)
   assert.equal(before.id, id)
   assert.equal(state(before), "Active")
-  assert.equal(nextAction(before, "A"), "Repay 41 USDC")
-  assert.equal(nextAction(before, "B"), "Withdraw 41 USDC")
+  const title = (p: PositionView, account: string, now: number) =>
+    task(p, account, now, "Standard").title
+  assert.equal(title(before, "A", 2592001), "Repay 41 USDC")
+  assert.equal(title(before, "B", 2592001), "Withdraw 41 USDC")
   assert.equal(timeLeft(at.dueAt ?? "", 2592002), "Ended")
-  assert.equal(nextAction(at, "A"), "View details")
-  assert.equal(nextAction(at, "B"), "Claim 500 XLM")
+  assert.equal(title(at, "A", 2592002), "500 XLM not returned")
+  assert.equal(task(at, "A", 2592002, "Standard").turn, undefined)
+  assert.equal(title(at, "B", 2592002), "Claim 500 XLM")
   assert.equal(at.rights.withdraw, true)
   const after = positionView(id, { ...loan, claimedXlm: u("500") }, 103, 2592003)
-  assert.equal(nextAction(after, "B"), "Withdraw 41 USDC")
+  assert.equal(title(after, "B", 2592003), "Withdraw 41 USDC")
   assert.equal(after.rights.claim, false)
   assert.equal(state(after), "Collateral claimed")
   const unresolved = positionView(id, loan, 103, 2592003, true)
   assert.equal(state(unresolved), "Unavailable")
-  assert.equal(nextAction(unresolved, "B"), "Recheck")
+  assert.equal(task(unresolved, "B", 2592003, "Standard").turn, undefined)
 })
 
 test("Maker rights follow the listing, never the wallet's global role", () => {
@@ -123,9 +129,37 @@ test("Maker rights follow the listing, never the wallet's global role", () => {
   assert.equal(side(request, "A"), null)
   assert.equal(side(request, "B"), "Borrower")
   assert.equal(side(offer, "B"), "Lender")
-  assert.equal(nextAction(offer, "B"), "Manage listing")
+  assert.equal(task(offer, "B", 86400, "Standard").title, "Lend 80 USDC")
+  assert.equal(task(offer, "B", 86400, "Standard").when, "1 second left")
   const expired = positionView("1", listing, 101, 86401)
   assert.equal(state(expired), "Expired")
-  assert.equal(nextAction(expired, "B"), "Refund deposit")
-  assert.equal(nextAction(expired, "A"), "View details")
+  assert.equal(task(expired, "B", 86401, "Standard").title, "Take back 80 USDC")
+  assert.equal(task(expired, "B", 86401, "Standard").note, "No one took it")
+})
+
+test("Typing keeps a decimal comma, drops pasted separators and refuses anything else", () => {
+  assert.equal(typed("20,", "20"), "20.")
+  assert.equal(typed("20.5", "20."), "20.5")
+  assert.equal(typed("1,000.50", ""), "1000.50")
+  assert.equal(typed(".", ""), "0.")
+  for (const value of ["1.2.", "1e", "-1", "0.12345678"]) assert.equal(typed(value, "1"), "1")
+  assert.equal(amount("20."), u("20"))
+})
+
+test("Derived XLM never rounds up", () => {
+  assert.equal(near(u("253.0199999")), "253.01")
+  assert.equal(near(3n), "0.0000003")
+})
+
+test("A receipt shows recorded amounts and leaves them out across a history gap", () => {
+  const view = positionView("1", loan, 101, 2592001)
+  const event = {
+    ...{ id: "1", actor: "A", positionId: "1", revision: "3", timestamp: 3, txHash: "", ledger: 1 },
+    action: "repay",
+    position: view,
+    previous: { ...view, paid: String(u("20.5")), released: String(u("250")) },
+  }
+  assert.deepEqual(story(event, "A"), ["Repaid 20.50 USDC", "250 XLM came back"])
+  assert.deepEqual(story(event, "B"), ["Received 20.50 USDC", "250 XLM returned"])
+  assert.deepEqual(story({ ...event, previous: null }, "A"), ["Repaid USDC", "XLM came back"])
 })

@@ -1,246 +1,309 @@
-import type { Profile, Terms } from "@lumend/shared"
+"use client"
+import type { Terms } from "@lumend/shared"
 import { totalDue } from "@lumend/shared"
-import { useId } from "react"
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import type { Meta } from "../data"
 import { useDesk } from "./context"
-import { Icon, Token } from "./icons"
-import { date, duration, percentage, units, valueAt } from "./numbers"
+import { date, typed, units, valueAt } from "./numbers"
 
-export function ReceiptArt({ asset }: { asset: "USDC" | "XLM" }) {
-  const id = useId()
-  return (
-    <svg
-      className="receipt-art"
-      aria-hidden="true"
-      width="160"
-      height="110"
-      viewBox="0 0 160 110"
-      fill="none"
-    >
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#89b2ff" />
-          <stop offset=".58" stopColor="#3768ff" />
-          <stop offset="1" stopColor="#1d3ec3" />
-        </linearGradient>
-      </defs>
-      <ellipse
-        cx="80"
-        cy="60"
-        rx="77"
-        ry="27"
-        transform="rotate(-14 80 60)"
-        stroke="#d5e1ff"
-        strokeDasharray="3 4"
-      />
-      <g className="slip-back">
-        <rect
-          x="40"
-          y="20"
-          width="60"
-          height="76"
-          rx="9"
-          fill={`url(#${id})`}
-          transform="rotate(-17 70 58)"
-        />
-      </g>
-      <g transform="rotate(10 83 54)">
-        <path
-          d="M63 12h32l15 15v60q0 8-8 8H63q-8 0-8-8V20q0-8 8-8Z"
-          fill="#f7faff"
-          stroke="#bdcefa"
-        />
-        <path d="M95 12v10q0 6 6 6h9" fill="#d7e4ff" stroke="#bdcefa" />
-        <path d="M65 24h5v10l-5 5zm6 10h9v5H66Z" fill="#2555f5" />
-        <path
-          d="M66 50h33m-33 8h24m-24 23h15"
-          stroke="#bacffa"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <path d="M55 70h55" stroke="#aec6f8" strokeDasharray="4 3" />
-      </g>
-      <g transform="translate(93 61)">
-        <g className="slip-token">
-          <circle cx="20" cy="20" r="22" fill="white" />
-          <Token asset={asset} size={40} />
-        </g>
-      </g>
-    </svg>
-  )
-}
+const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties
 
 export function Address({ value }: { value: string }) {
   return (
-    <code title={value} className="identifier">
-      {value.slice(0, 6)}…{value.slice(-6)}
+    <code title={value}>
+      {value.slice(0, 4)}…{value.slice(-4)}
     </code>
   )
 }
 
-export function WalletButton() {
+export function explorer(hash: string) {
+  return `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`
+}
+
+export function Label({ children, side }: { children: ReactNode; side?: ReactNode }) {
+  return (
+    <p className="lab">
+      <span>{children}</span>
+      {side && <span>{side}</span>}
+    </p>
+  )
+}
+
+/** Count from the previous large amount to this one. The text always ends on the exact value. */
+function Roll({ text }: { text: string }) {
+  const node = useRef<HTMLSpanElement>(null)
+  const { rolled } = useDesk()
+  useLayoutEffect(() => {
+    const to = Number(text.replaceAll(",", ""))
+    const from = rolled.current
+    rolled.current = to
+    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const start = performance.now()
+    let frame = requestAnimationFrame(function step(now) {
+      const progress = Math.min((now - start) / 420, 1)
+      const value = Math.round(from + (to - from) * (1 - (1 - progress) ** 4))
+      if (node.current) node.current.textContent = progress < 1 ? value.toLocaleString() : text
+      if (progress < 1) frame = requestAnimationFrame(step)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [text, rolled])
+  return <span ref={node}>{text}</span>
+}
+
+export function Big({ value, unit }: { value: string; unit: string }) {
+  return (
+    <p className="big" style={vars({ "--n": value.length })}>
+      <Roll text={value} />
+      <small>{unit}</small>
+    </p>
+  )
+}
+
+export function Mid({ value, unit }: { value: string; unit: string }) {
+  return (
+    <p className="mid">
+      {value}
+      <small>{unit}</small>
+    </p>
+  )
+}
+
+type AmountProps = {
+  id: string
+  value: string
+  change: (value: string) => void
+  label: string
+  disabled?: boolean
+}
+
+/** An input exactly as wide as its digits. The hidden copy in the label sets the width. */
+export function AmountInput({ id, value, change, label, disabled }: AmountProps) {
+  return (
+    <span className="sized" data-value={value || "0"}>
+      <input
+        id={id}
+        aria-label={label}
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="0"
+        value={value}
+        disabled={disabled}
+        onChange={(e) => change(typed(e.target.value, value))}
+      />
+    </span>
+  )
+}
+
+export function BigInput(props: AmountProps) {
+  return (
+    <p className="big" style={vars({ "--n": props.value.length || 1 })}>
+      <label htmlFor={props.id}>
+        <AmountInput {...props} />
+      </label>
+      <small>USDC</small>
+    </p>
+  )
+}
+
+const cells = Array.from({ length: 20 }, (_, i) => i)
+// In your hand, about to return, locked, or gone to the other side.
+export type Block = "yours" | "back" | "locked" | "gone"
+
+/** Twenty blocks stand for all the XLM in a loan. */
+export function Blocks({
+  fill,
+  motion,
+}: {
+  fill: (position: number) => Block
+  motion?: "lock" | "land"
+}) {
+  return (
+    <div className="blocks" data-motion={motion} aria-hidden="true">
+      {cells.map((i) => (
+        <i key={i} data-is={fill((i + 0.5) / cells.length)} style={vars({ "--i": i })} />
+      ))}
+    </div>
+  )
+}
+
+export function Timeline({ from, to, past = 0 }: { from: string; to: string; past?: number }) {
+  return (
+    <div>
+      <div className="line" aria-hidden="true">
+        <i style={{ width: `${past * 100}%` }} />
+      </div>
+      <p className="ends">
+        <span>{from}</span>
+        <span>{to}</span>
+      </p>
+    </div>
+  )
+}
+
+export function Foot({ children }: { children?: ReactNode }) {
+  return <p className="foot">{children}</p>
+}
+
+export function WalletButton({ className = "go" }: { className?: string }) {
   const { wallet, busy } = useDesk()
   return (
     <button
       type="button"
-      className="btn solid"
+      className={className}
       disabled={busy}
       onClick={() => void wallet.connect()}
     >
-      <Icon name="wallet" />
       {wallet.status === "connecting" ? "Connecting…" : "Connect wallet"}
     </button>
   )
 }
 
-export function Evidence({
-  meta,
-  error,
-  retry,
+/** Opens a review. A missing wallet, a short balance or unverified data comes first. */
+export function Act({
+  children,
+  run,
+  blocked,
+  allowed = true,
+  quiet,
 }: {
-  meta?: Meta
-  error?: string
-  retry: () => void
+  children: ReactNode
+  run?: () => void
+  blocked?: string | false | null
+  allowed?: boolean
+  quiet?: boolean
 }) {
-  const { deployment } = useDesk()
-  if (!deployment) return null
-  const current = meta?.freshness === "current" && !error
+  const { wallet, busy } = useDesk()
+  const [asked, ask] = useState(false)
+  const checking = asked && wallet.status === "reviewing"
+  if (!wallet.address) return quiet ? null : <WalletButton />
   return (
-    <div className={`evidence ${current ? "indexed" : "warning"}`}>
-      <div>
-        {error && <p role="alert">{error}</p>}
-        {meta ? (
-          <>
-            <span>
-              {current ? "Indexed" : "Last known data"} ·{" "}
-              {meta.indexedThrough === null
-                ? "Awaiting first ledger"
-                : `ledger ${meta.indexedThrough}`}{" "}
-              {meta.indexedCloseTime !== null && `· ${date(meta.indexedCloseTime)}`}
-            </span>
-            {!current && <p>Sync delayed. Deadlines continue on Stellar.</p>}
-            {meta.historyCoverage === "partial" && (
-              <p>Partial history. Some earlier receipts are unavailable.</p>
-            )}
-          </>
-        ) : (
-          !error && "Checking the indexer…"
-        )}
-      </div>
-      <button type="button" className="link" onClick={retry}>
-        <Icon name="refresh" size={14} />
-        Recheck
+    <button
+      type={run ? "button" : "submit"}
+      className={quiet ? "go quiet" : "go"}
+      disabled={busy || !allowed || !!blocked}
+      onClick={() => {
+        ask(true)
+        run?.()
+      }}
+    >
+      {(checking || !allowed) && <span className="spin" />}
+      {checking || !allowed
+        ? "Checking on Stellar"
+        : wallet.status === "pending" && !quiet
+          ? "Waiting for your last transaction"
+          : blocked || children}
+    </button>
+  )
+}
+
+const current = (meta?: Meta, error?: string) => meta?.freshness === "current" && !error
+
+/** One line under a list: which ledger the figures come from. */
+export function Freshness({ meta, error }: { meta?: Meta; error?: string }) {
+  if (!meta) return null
+  return (
+    <p className="fresh">
+      {current(meta, error) && `Up to date · ledger ${meta.indexedThrough}`}
+      {meta.historyCoverage === "partial" && " Some earlier receipts are missing."}
+    </p>
+  )
+}
+
+/** A warning above a list while its figures lag behind Stellar. */
+export function Delay({ meta, error, retry }: { meta?: Meta; error?: string; retry: () => void }) {
+  if ((!meta && !error) || current(meta, error)) return null
+  return (
+    <div className="late" role="status">
+      <p>
+        {meta?.indexedCloseTime
+          ? `Live data is delayed. Last update ${date(meta.indexedCloseTime)}. Deadlines still run on Stellar.`
+          : (error ?? "Waiting for the first update from Stellar.")}
+      </p>
+      <button type="button" onClick={retry}>
+        Check again
       </button>
     </div>
   )
 }
 
-export function LoanTerms({ terms, profile }: { terms: Terms; profile: Profile }) {
+/** The picked row slides to meet the panel and becomes part of it. */
+export function List({ children }: { children: ReactNode }) {
+  const tab = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = tab.current
+    const list = node?.parentElement
+    if (!node || !list) return
+    function stick() {
+      const row = list?.querySelector<HTMLElement>('.row[aria-pressed="true"]')
+      if (!node) return
+      if (!row) {
+        node.hidden = true
+        return
+      }
+      // Appear in place the first time, then slide between rows.
+      if (node.hidden) node.style.transition = "none"
+      node.hidden = false
+      node.style.height = `${row.offsetHeight}px`
+      node.style.transform = `translateY(${row.offsetTop}px)`
+      void node.offsetWidth
+      node.style.transition = ""
+    }
+    stick()
+    const watch = new ResizeObserver(stick)
+    watch.observe(list)
+    return () => watch.disconnect()
+  })
   return (
-    <dl className="figures">
-      <div>
-        <dt>Principal</dt>
-        <dd>{units(terms.principal)} USDC</dd>
-      </div>
-      <div>
-        <dt>XLM collateral</dt>
-        <dd>{units(terms.collateral)} XLM</dd>
-      </div>
-      <div>
-        <dt>
-          Fixed interest · {percentage(terms.interest, terms.principal)} for{" "}
-          {duration(profile, terms.term)}
-        </dt>
-        <dd>{units(terms.interest)} USDC</dd>
-      </div>
-      <div className="total">
-        <dt>Total repayment</dt>
-        <dd>{units(totalDue(terms))} USDC</dd>
-      </div>
-    </dl>
-  )
-}
-
-export function Consequences({
-  terms,
-  profile,
-  posting = false,
-}: {
-  terms: Terms
-  profile: Profile
-  posting?: boolean
-}) {
-  return (
-    <div className="notes">
-      {profile === "Accelerated" && (
-        <p className="warning">
-          <strong>Accelerated Testnet demo.</strong> Borrowers have only {terms.term} minutes from
-          funding, even if offline.
-        </p>
-      )}
-      {posting && (
-        <p>
-          A match starts the loan immediately, even offline, without another signature. Matching
-          isn’t guaranteed. Funds stay in escrow until matched or refunded. Cancel while open or
-          wait for expiry, then request a refund.
-        </p>
-      )}
-      <p>
-        A price drop won’t trigger liquidation. At the deadline, the lender can claim the XLM still
-        locked.
-      </p>
+    <div className="list">
+      <div className="tab" ref={tab} hidden aria-hidden="true" />
+      {children}
     </div>
   )
 }
 
-export function Downside({ terms }: { terms: Terms }) {
+export function Outcomes({ terms }: { terms: Terms }) {
   const due = totalDue(terms)
   const half = due / 2n
   const rest = terms.collateral - (terms.collateral * half) / due
-  const scenario = (paid: bigint, locked: bigint) => {
-    const worth = valueAt(locked, 600000n)
-    if (worth === null) return "Unavailable"
-    const result = worth + paid
-    if (result > 9223372036854775807n) return "Outside display range"
-    const delta = result - terms.principal
-    return (
-      <>
-        {units(result)} USDC
-        {delta !== 0n && (
-          <span className={delta < 0n ? "potential-loss" : "positive"}>
-            {" "}
-            ({delta < 0n ? "−" : "+"}
-            {units(delta < 0n ? -delta : delta)})
-          </span>
-        )}
-      </>
-    )
+  // An illustration for the lender, never a price feed or a liquidation trigger.
+  const worth = (paid: bigint, xlm: bigint) => {
+    const value = valueAt(xlm, 600000n)
+    return value === null || value + paid > 9223372036854775807n
+      ? "Unavailable"
+      : `${units(value + paid)} USDC`
   }
   return (
-    <div className="scenario">
-      <h3>Lender outcomes</h3>
+    <details>
+      <summary>What if they don’t repay?</summary>
       <p>
-        At an example price of 0.06 USDC per XLM at maturity, changes are relative to principal
-        before fees. Repayment is not guaranteed.
+        An example with XLM at 0.06 USDC on the last day. The price can be higher or lower, and
+        repayment isn’t guaranteed.
       </p>
-      <dl className="figures">
+      <dl>
         <div>
-          <dt>Full repayment</dt>
-          <dd>{scenario(due, 0n)}</dd>
+          <dt>They repay everything</dt>
+          <dd>{units(due)} USDC</dd>
         </div>
         <div>
-          <dt>No payment · {units(terms.collateral)} XLM</dt>
-          <dd>{scenario(0n, terms.collateral)}</dd>
+          <dt>They repay nothing, you claim {units(terms.collateral)} XLM</dt>
+          <dd>{worth(0n, terms.collateral)}</dd>
         </div>
         {rest < terms.collateral && (
           <div>
             <dt>
-              Half paid · {units(half)} USDC + {units(rest)} XLM
+              They repay {units(half)} USDC, you claim {units(rest)} XLM
             </dt>
-            <dd>{scenario(half, rest)}</dd>
+            <dd>{worth(half, rest)}</dd>
           </div>
         )}
       </dl>
-    </div>
+    </details>
   )
 }

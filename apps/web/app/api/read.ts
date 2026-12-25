@@ -152,8 +152,11 @@ async function response(db: PoolClient, d: Deployment, q: Query) {
   if (q.view === "events") {
     const { rows } = await db.query(
       `SELECT e.event_id AS id,e.tx_hash AS "txHash",e.actor,e.action,e.position_id AS "positionId",
-     e.revision,e.ledger::int,e.close_time::float8 AS timestamp FROM lumend.events e
+     e.revision,e.ledger::int,e.close_time::float8 AS timestamp,e.data AS position,b.data AS previous
+     FROM lumend.events e
      JOIN lumend.positions p ON p.deployment=e.deployment AND p.id=e.position_id
+     LEFT JOIN lumend.events b
+     ON b.deployment=e.deployment AND b.position_id=e.position_id AND b.revision=e.revision-1
      WHERE e.deployment=$1 AND $2 IN (p.maker,p.borrower,p.lender)
      AND ($3::numeric IS NULL OR e.position_id=$3) AND ($4::text IS NULL OR e.event_id<$4)
      ORDER BY e.event_id DESC LIMIT $5`,
