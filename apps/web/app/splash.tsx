@@ -34,44 +34,58 @@ function onto(node: Element, target: DOMRect) {
   return `translate(${x}px, ${y}px) scale(${target.width / box.width})`
 }
 
-/** The blue page folds into the panel of the app, with its arc. On a phone it sinks. */
-async function fold(splash: HTMLElement) {
+/** The blue page clears into the sky of the app and its arc lands on the panel. On a phone it sinks. */
+async function open(splash: HTMLElement) {
   const find = (part: string, inside: ParentNode = splash) => inside.querySelector(part)
   const [page, arc, mark] = [".page", ".days", ".mark"].map((part) => find(part))
   const desk = document.querySelector(".desk")
   const logo = desk && find(".brand svg", desk)
   if (!page || !arc || !mark || !logo) return
-  const time = { duration: 860, easing: swing, fill: "forwards" } as const
-  const flight = { ...time, duration: 680 }
-  const panel = find(".panel", desk)
-  const spot = matchMedia("(min-width: 961px)").matches ? panel && find(".arc svg", panel) : null
-  const box = panel?.getBoundingClientRect() ?? new DOMRect(0, innerHeight, innerWidth, 0)
+  const wide = matchMedia("(min-width: 961px)").matches
+  const spot = wide ? find(".panel .arc svg", desk) : null
+  // Where they land, measured before anything moves.
+  const home = onto(mark, logo.getBoundingClientRect())
+  const seat = spot && onto(arc, spot.getBoundingClientRect())
   splash.dataset.away = "true"
 
-  const enter = (parts: string, from: Keyframe, delay: number, gap = 0) => {
+  const enter = (parts: string, from: Keyframe, delay: number, gap = 0, pseudoElement?: string) => {
     for (const [i, part] of desk.querySelectorAll(parts).entries()) {
-      const options = { duration: 700, delay: delay + i * gap, easing: ease } as const
+      const options = {
+        duration: 700,
+        delay: delay + i * gap,
+        easing: ease,
+        pseudoElement,
+      } as const
       part.animate([from, {}], { ...options, fill: "backwards" })
     }
   }
-  enter(".notch", { translate: "0 -100%" }, 300)
+  const low = { opacity: 0, translate: "0 48px" }
+  enter(".notch", { translate: `0 ${wide ? -100 : 100}%` }, 300)
   enter(".acct", { opacity: 0 }, 300)
-  enter("h1, .under, .cols, .row, .fresh", { opacity: 0, translate: "0 24px" }, 400, 36)
-  enter(".tab", { scale: "0 1" }, 780)
-  enter(".hover", { opacity: 0 }, 780)
-  enter(".panel :is(.head, .lab, .big, .ends, .note, .rows, .go, .foot)", { opacity: 0 }, 700, 50)
-  // The mark in the header takes over where this one lands.
-  logo.animate([{ visibility: "hidden" }, { visibility: "hidden" }], flight.duration)
-  arc.animate(
-    spot
-      ? { transform: onto(arc, spot.getBoundingClientRect()) }
-      : { opacity: 0, transform: "translateY(30vh)" },
-    time,
-  )
-  mark.animate({ transform: onto(mark, logo.getBoundingClientRect()) }, flight)
-  page.animate({ clipPath: [full, cut(box, "24px")] }, time)
-  await page.animate({ opacity: 0 }, { duration: 260, delay: time.duration - 40, fill: "forwards" })
-    .finished
+  // The sheet waits until the arc, as white as it is, has crossed its place.
+  enter("main", low, 380, 0, "::before")
+  enter(wide ? ".panel" : ".left", low, 380)
+  enter("h1, .under, .cols, .row, .fresh", { opacity: 0, translate: "0 24px" }, 440, 32)
+  enter(".tab", { scale: "0 1" }, 740)
+  enter(".hover", { opacity: 0 }, 740)
+  enter(".panel :is(.head, .lab, .big, .ends, .note, .rows, .go, .foot)", { opacity: 0 }, 620, 45)
+  const move = (
+    part: Element,
+    to: PropertyIndexedKeyframes,
+    duration: number,
+    over?: Element | null,
+  ) => {
+    // What it lands on takes over from there.
+    over?.animate([{ visibility: "hidden" }, { visibility: "hidden" }], duration)
+    return part.animate(to, { duration, easing: swing, fill: "forwards" }).finished
+  }
+  page.animate({ opacity: 0 }, { duration: 420, fill: "forwards", pseudoElement: "::before" })
+  await Promise.all([
+    move(mark, { transform: home }, 620, logo),
+    seat
+      ? move(arc, { transform: seat }, 720, spot)
+      : move(arc, { opacity: 0, transform: "translateY(20vh)" }, 460),
+  ])
 }
 
 /** A blue page that grows out of the button, while the app loads behind it. */
@@ -111,7 +125,7 @@ export function Splash() {
       go()
       await Promise.all([ready, pause(980)])
       if (left) return
-      await fold(splash)
+      await open(splash)
       if (!left) plan(null)
     }
     // An animation that is taken away with its page never finishes.

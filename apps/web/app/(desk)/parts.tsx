@@ -220,6 +220,14 @@ export function List({ children }: { children: ReactNode }) {
     }
     places.current = next
   })
+  // The picked row joins the panel, so it is never cut off by the end of the sheet.
+  const picked = useRef<Element | null>(null)
+  useEffect(() => {
+    const row = box.current?.querySelector('.row[aria-pressed="true"]') ?? null
+    if (row && row !== picked.current)
+      row.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" })
+    picked.current = row
+  })
   return (
     <div className="list" ref={box}>
       <Slide className="hover" over='.row:not([aria-pressed="true"])' />
