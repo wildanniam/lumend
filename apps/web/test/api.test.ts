@@ -56,7 +56,8 @@ test("invalid or repeated parameters never open a database connection", async ()
   let called = false
   for (const s of [
     "market?deployment=c&kind=offers",
-    "market?deployment=a&kind=offers&term=13",
+    "market?deployment=a&kind=offers&term=0",
+    "market?deployment=a&kind=offers&term=3651",
     "activity?deployment=a&address=G&view=events",
     "positions/00?deployment=a",
     "positions/18446744073709551616?deployment=b",

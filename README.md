@@ -27,7 +27,7 @@ If you use another Node manager, select the version in `.nvmrc` in place of `nvm
 
 `pnpm check:rust` exercises the contract with local Stellar Asset Contracts and simulated classic accounts. Then run `pnpm build:wasm && pnpm check:abi` to run the Wasm-only tests, generate temporary TypeScript bindings and compare the emitted events with position reads. The full `pnpm check` runs both stages.
 
-The same Wasm supports Standard (7, 14 or 30 days) and Accelerated (7, 14 or 30 minutes). Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
+The same Wasm supports Standard, which counts a loan in days, and Accelerated, which counts it in minutes. Both take any whole term from 1 to 3,650. Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
 
 ## Use the marketplace
 

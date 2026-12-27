@@ -1,5 +1,5 @@
 "use client"
-import { formatUnits, type Term, type Terms, totalDue } from "@lumend/shared"
+import { formatUnits, type Terms, totalDue } from "@lumend/shared"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useEffectEvent, useState } from "react"
 import type { PositionView } from "../data"
@@ -46,7 +46,7 @@ function Ask({
   text: string
   change: (value: string) => void
   open: PositionView[]
-  first: Term
+  first: number
 }) {
   const { profile, wallet, deployment, busy } = useDesk()
   const borrow = side === "borrow"

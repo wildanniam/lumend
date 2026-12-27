@@ -1,4 +1,4 @@
-use lumend::{ACTION_ROLES, Error, PositionChanged, Profile, Terms};
+use lumend::{ACTION_ROLES, Error, MAX_TERM, PositionChanged, Profile, Terms};
 use serde::Deserialize;
 use soroban_sdk::xdr::{Limits, ReadXdr, ScSpecEntry};
 use std::collections::BTreeMap;
@@ -108,6 +108,8 @@ fn chain_and_client_share_the_error_codes_and_authorized_roles() {
         errors: BTreeMap<String, u32>,
         actions: Vec<String>,
         roles: BTreeMap<String, String>,
+        #[serde(rename = "maxTerm")]
+        max_term: u32,
     }
     let fixture: Interface =
         serde_json::from_str(include_str!("../../../fixtures/interface.json")).unwrap();
@@ -122,6 +124,7 @@ fn chain_and_client_share_the_error_codes_and_authorized_roles() {
         .map(|case| (case.name.to_string(), case.value))
         .collect();
     assert_eq!(codes, fixture.errors);
+    assert_eq!(MAX_TERM, fixture.max_term);
     assert_eq!(
         ACTION_ROLES.map(|(action, _)| action),
         fixture.actions.as_slice()
@@ -157,15 +160,15 @@ fn event_topics_are_versioned_and_id_is_u64() {
 }
 
 #[test]
-fn only_supported_terms_scale_by_profile() {
+fn any_whole_term_up_to_the_cap_scales_by_profile() {
     for (profile, seconds) in [(Profile::Standard, 86_400), (Profile::Accelerated, 60)] {
-        for term in [7, 14, 30] {
+        for term in [1, 7, 20, 45, 90, MAX_TERM] {
             assert_eq!(
                 profile.duration_seconds(term),
                 Ok(u64::from(term) * seconds)
             );
         }
-        for term in [0, 10, u32::MAX] {
+        for term in [0, MAX_TERM + 1, u32::MAX] {
             assert_eq!(profile.duration_seconds(term), Err(Error::InvalidTerm));
         }
     }

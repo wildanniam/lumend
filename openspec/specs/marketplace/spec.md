@@ -10,7 +10,7 @@ Define how borrowers and lenders escrow assets, agree to fixed terms and open a 
 
 The contract SHALL bind the authenticated maker, side, fixed asset pair, USDC principal P, fixed USDC interest F for the entire term, XLM collateral C, term and listing expiry to an immutable listing. Each deployment SHALL start last_id at zero, allocate the next consecutive ID only on successful posting across both sides and never reuse an allocated ID. The maker SHALL choose P > 0, C > 0 and F ≥ 0 without a protocol collateral ratio. Amounts SHALL be integers in 10⁻⁷ units of their respective assets. The contract SHALL check addition and require C and D = P + F each to fit a positive signed 64-bit integer before taking a deposit.
 
-The term SHALL be the integer 7, 14 or 30 in the deployment's fixed unit (MKT-05). The contract SHALL bind a positive listingSeconds independent of the term and set expiresAt to the successful posting ledger timestamp postedAt plus listingSeconds using checked arithmetic. The UI SHALL default to 24 hours and allow the maker to change the window before posting.
+The term SHALL be any whole number from 1 to 3,650 in the deployment's fixed unit (MKT-05). The cap only guards against typing mistakes. The contract SHALL bind a positive listingSeconds independent of the term and set expiresAt to the successful posting ledger timestamp postedAt plus listingSeconds using checked arithmetic. The UI SHALL default to 24 hours and allow the maker to change the window before posting.
 
 #### Scenario: Separate listing expiry from loan duration
 
@@ -28,7 +28,7 @@ The term SHALL be the integer 7, 14 or 30 in the deployment's fixed unit (MKT-05
 
 - **GIVEN** a borrower or lender selects their principal, collateral and fixed term interest
 - **WHEN** they post an otherwise valid listing
-- **THEN** Standard accepts 7, 14 and 30 days and Accelerated accepts 7, 14 and 30 minutes. Other terms such as 10 fail before any deposit is retained. Both profiles use the same 24-hour default listing window.
+- **THEN** Standard accepts any term from 1 day and Accelerated any term from 1 minute, up to 3,650 units. A term of 0 or 3,651 fails before any deposit is retained. Both profiles use the same 24-hour default listing window.
 
 #### Scenario: Reject invalid terms
 

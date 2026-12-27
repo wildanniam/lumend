@@ -4,12 +4,12 @@ import {
   durationSeconds,
   errors,
   formatUnits,
+  MAX_TERM,
   type PositionChanged,
   type Profile,
   parseUnits,
   positionId,
   roles,
-  type Term,
   type Terms,
   toJson,
   totalDue,
@@ -23,7 +23,7 @@ test("Rust and TypeScript share term fixtures and exact transfer units", () => {
       principal: parseUnits(f.principal),
       interest: parseUnits(f.interest),
       collateral: parseUnits(f.collateral),
-      term: Number(f.term) as Term,
+      term: Number(f.term),
       listingSeconds: 86400n,
     }
     assert.equal(terms.principal.toString(), f.principalUnits)
@@ -79,11 +79,12 @@ test("wire readers reject numeric inputs before conversion can hide rounding", (
 })
 
 test("only the term scales, with no fallback to a different profile", () => {
-  for (const term of [7, 14, 30] as const) {
+  for (const term of [1, 7, 20, 45, 90, MAX_TERM]) {
     assert.equal(durationSeconds("Standard", term), term * 86400)
     assert.equal(durationSeconds("Accelerated", term), term * 60)
   }
-  assert.throws(() => durationSeconds("Standard", 10 as Term), RangeError)
+  for (const term of [0, -1, 1.5, MAX_TERM + 1, Number.NaN])
+    assert.throws(() => durationSeconds("Standard", term), RangeError)
   assert.throws(() => durationSeconds("Other" as Profile, 7), RangeError)
 })
 
@@ -97,6 +98,7 @@ test("business event topics and JSON preserve full-width position IDs and amount
 })
 
 test("all authorization roles and error codes match the Rust interface", () => {
+  assert.equal(MAX_TERM, mapping.maxTerm)
   assert.deepEqual(errors, mapping.errors)
   assert.deepEqual(Object.keys(roles), mapping.actions)
   assert.deepEqual(roles, mapping.roles)

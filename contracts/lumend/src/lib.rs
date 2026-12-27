@@ -101,6 +101,9 @@ fn transfer(
     }
 }
 
+/// Longest term in the profile's own unit. Ten years of days, only to stop typing mistakes.
+pub const MAX_TERM: u32 = 3_650;
+
 #[contracttype]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Profile {
@@ -117,7 +120,7 @@ impl Profile {
     }
 
     pub fn duration_seconds(self, term: u32) -> Result<u64, Error> {
-        if !matches!(term, 7 | 14 | 30) {
+        if !(1..=MAX_TERM).contains(&term) {
             return Err(Error::InvalidTerm);
         }
         Ok(u64::from(term) * u64::from(self.seconds_per_unit()))

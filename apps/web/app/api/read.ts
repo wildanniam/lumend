@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { type Deployment, type Position, positionId } from "@lumend/shared"
+import { type Deployment, isTerm, type Position, positionId } from "@lumend/shared"
 import { databaseConfig } from "@lumend/shared/database"
 import { deployments } from "@lumend/shared/manifest"
 import { StrKey } from "@stellar/stellar-sdk"
@@ -51,7 +51,7 @@ function parameters(segments: string[], params: URLSearchParams, d: Deployment) 
     view = params.get("view")
   if (market) {
     valid(kind === "requests" || kind === "offers")
-    valid(!params.has("term") || ["7", "14", "30"].includes(term ?? ""))
+    valid(!params.has("term") || (/^[1-9][0-9]*$/.test(term ?? "") && isTerm(Number(term))))
   }
   if (activity) {
     valid(address && StrKey.isValidEd25519PublicKey(address))

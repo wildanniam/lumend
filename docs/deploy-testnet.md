@@ -28,6 +28,13 @@ Only a successful exit and two verified instance reports qualify the candidate f
 
 If interrupted, inspect the public hashes in `.tools/testnet/<deployer-address>/<wasm-hash>/`. Repeating the same command on that machine polls each recorded hash and only submits missing steps. Preserve the journal. If a hash is unconfirmed, check it on Stellar Testnet before taking any action. Remove a failed step's hash only after confirming failure or expiry without inclusion. A missing response alone does not prove failure.
 
+Then keep the shared code on the ledger for as long as Testnet allows, about 180 days. Otherwise the first people to post or accept a loan pay that rent. On 27 December 2026 a simulation put the cost near 34 Testnet XLM.
+
+```sh
+stellar contract extend --network testnet --source-account lumend-testnet-deployer \
+  --wasm-hash REVIEWED_DIGEST --durability persistent --ledgers-to-extend 3110399
+```
+
 ## Verify and monitor
 
 ```sh

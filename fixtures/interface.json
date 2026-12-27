@@ -1,4 +1,5 @@
 {
+  "maxTerm": 3650,
   "errors": {
     "Unauthorized": 1,
     "Unavailable": 2,
