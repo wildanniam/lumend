@@ -110,9 +110,9 @@ export function Hero() {
         </span>
       </h1>
       <p className="sub">
-        Borrow USDC against your XLM.
+        Get USDC without selling your XLM.
         <br />
-        Price drops can’t force an early sale.
+        Then sleep through the dips.
       </p>
       <div className="act">
         <Launch />

@@ -130,9 +130,12 @@ try {
   await button(first, "−50%").click()
   assert.equal(await button(first, "−50%").getAttribute("aria-pressed"), "true")
   const day = first.getByRole("slider", { name: "Day of the loan" })
+  const on = (text: string) =>
+    first.locator(`[aria-valuetext="${text} per XLM, 1,000 XLM still locked"]`).waitFor()
+  await on("Day 12, $0.065")
   await day.press("End")
-  const half = "Day 30, $0.050 per XLM, 1,000 XLM still locked"
-  await first.locator(`[aria-valuetext="${half}"]`).waitFor()
+  await on("Day 30, $0.123")
+  await seen(first, "XLM drops? Nothing gets sold.")
   const repaid = first.getByRole("slider", { name: "Amount repaid" })
   await repaid.press("Home")
   await repaid.press("ArrowRight")

@@ -8,17 +8,19 @@ import {
   useState,
 } from "react"
 import { Pick } from "../controls"
-import { count, ease, roll, still } from "../motion"
-import { chase, clamp, mix, settle, smooth, span, useFrame } from "./motion"
+import { count, roll, still } from "../motion"
+import { chase, clamp, mix, pulse, settle, smooth, span, useFrame } from "./motion"
 import { Lock, pace } from "./parts"
 
-const DAYS = 30
+export const DAYS = 30
 const LOCKED = 1000
-const START = 0.1
-// Small moves around the trend, in percent. The first and the last day have none.
+const START = 0.13
+// The day with the lowest price. The flat panel draws the line exactly this far.
+export const LOW = 12
+// Small moves around the trend, in percent. The first, the lowest and the last day have none.
 const NOISE = [
-  0, 1.5, 3.2, 3.9, 2.6, 0.4, -1.8, -2.4, -0.8, 1.9, 4.1, 5, 4, 1.6, -1.2, -3, -3.3, -1.7, 0.9, 2.9,
-  3.4, 2.1, -0.2, -2.1, -2.7, -1.6, 0.3, 1.7, 1.9, 1, 0,
+  0, 1.5, 2.8, 2.2, 0.2, -1.6, -1.4, 0.9, 3, 3.1, 1.8, 0.8, 0, 0.9, 2.2, 2.4, 0.8, -1.4, -2.6, -1.9,
+  0.3, 2.6, 3.3, 2, -0.4, -2.2, -2.3, -0.9, 0.8, 1.1, 0,
 ]
 const drops = [
   [10, "−10%"],
@@ -27,15 +29,15 @@ const drops = [
 ] as const
 type Drop = (typeof drops)[number][0]
 
-/** An invented price that falls by a percentage over the loan, joined smoothly between days. */
-function priceAt(day: number, drop: number) {
+/** An invented price that falls by a percentage and comes back, joined smoothly between days. */
+export function priceAt(day: number, drop: number) {
   const i = Math.min(DAYS - 1, Math.floor(day))
   const f = day - i
   const [a = 0, b = 0, c = 0, d = 0] = [-1, 0, 1, 2].map((n) => NOISE[clamp(i + n, 0, DAYS)])
   const noise = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)))
-  const t = day / DAYS
-  const trend = (drop / 100) * (0.35 * t + 0.65 * smooth(t))
-  return START * (1 - trend + (noise / 100) * (0.55 + drop / 60))
+  const bend = (t: number) => 0.35 * t + 0.65 * smooth(t)
+  const deep = day < LOW ? bend(day / LOW) : mix(1, 0.1, bend(span(day, LOW, DAYS)))
+  return START * (1 - (drop / 100) * deep + (noise / 100) * (0.55 + drop / 60))
 }
 
 const dollars = (value: number, digits: number) => `$${value.toFixed(digits)}`
@@ -44,7 +46,7 @@ const SIDE = 58
 const BELOW = 24
 const glow = "rgb(255 255 255 / 0.24)"
 
-/** One loan of 80 USDC. The price of XLM moves, the terms and the locked XLM do not. */
+/** One loan of 80 USDC. The price of XLM falls and recovers, the locked XLM stays where it is. */
 export function Loan({
   tilt,
   shown,
@@ -78,12 +80,13 @@ export function Loan({
     start: 0,
     // The visitor moved the point, so the line stops drawing itself.
     held: false,
-    morph: null as { from: number; to: number; start: number } | null,
+    // A new drop bends the line while the point slides to the lowest day.
+    morph: null as { drop: number; day: number | null; to: number; start: number } | null,
     tip: { x: 0, y: Number.NaN, to: 0 },
   })
 
   const x = (day: number) => (day / DAYS) * (size.width - SIDE)
-  const y = (price: number) => 12 + ((0.11 - price) / 0.07) * (size.height - 48)
+  const y = (price: number) => 12 + ((0.145 - price) / 0.095) * (size.height - 48)
 
   function paintLine() {
     let path = ""
@@ -115,19 +118,19 @@ export function Loan({
       range.current.ariaValueText = `Day ${Math.round(day)}, ${dollars(price, 3)} per XLM, 1,000 XLM still locked`
     }
 
-    // Keep the label beside the point and off the line: below it if there is room, else above.
+    // Keep the label beside the point and off the line, on the nearer side that has room.
     const { offsetWidth: w, offsetHeight: h } = label
     const before = at.x > size.width * 0.46
     const side = clamp(before ? at.x - w - 14 : at.x + 16, 0, size.width - w)
-    const under = count(9)
+    const beside = count(9)
       .map((i) => ((side + (w * i) / 8) / (size.width - SIDE)) * DAYS)
       .map((d) => y(priceAt(clamp(d, 0, before ? day : DAYS), v.drop)))
-    const near = v.reveal === 1 || before ? [at.y, ...under] : [at.y]
+    const near = v.reveal === 1 || before ? [at.y, ...beside] : [at.y]
     const low = Math.max(...near) + 13
     const high = Math.min(...near) - h - 13
-    const fits = before ? low + h < size.height - 26 : high <= -10
+    const under = low + h < size.height - 26
     v.tip.x = side
-    v.tip.to = fits ? low : high
+    v.tip.to = under && (high < -10 || low - at.y <= at.y - high - h) ? low : high
     if (still() || Number.isNaN(v.tip.y)) v.tip.y = v.tip.to
     placeTip()
   }
@@ -140,7 +143,9 @@ export function Loan({
   }
 
   function move(day: number) {
-    Object.assign(view.current, { held: true, reveal: 1, day })
+    const v = view.current
+    if (v.morph) v.morph.day = null
+    Object.assign(v, { held: true, reveal: 1, day })
     paintPoint()
   }
 
@@ -157,15 +162,21 @@ export function Loan({
     const v = view.current
     setDrop(next)
     const day = v.day * v.reveal
-    v.morph = { from: v.drop, to: next, start: performance.now() }
-    move(day > 1 ? day : DAYS)
+    move(day)
+    v.morph = { drop: v.drop, day, to: next, start: performance.now() }
+    answer()
+  }
+
+  /** The price is at its lowest and the collateral is still there. */
+  function answer() {
     if (still()) return
-    // The price moves and every piece of the collateral answers that it is still there.
-    for (const [i, piece] of [...(pieces.current?.children ?? [])].entries())
-      piece.animate(
-        [{ transform: "none" }, { transform: "scaleY(2.2)", offset: 0.35 }, { transform: "none" }],
-        { duration: 620, delay: i * 16, easing: ease },
-      )
+    if (pieces.current) pulse(pieces.current)
+    for (const fact of facts.current?.children ?? [])
+      fact.animate([{ background: glow, boxShadow: `0 0 0 6px ${glow}` }, {}], {
+        duration: 1300,
+        delay: 700,
+        easing: "ease-out",
+      })
   }
 
   useLayoutEffect(() => {
@@ -193,24 +204,18 @@ export function Loan({
     if (!size.width || !shown) return
     if (v.morph) {
       const t = still() ? 1 : clamp((now - v.morph.start) / 750)
-      v.drop = mix(v.morph.from, v.morph.to, settle(t))
-      if (t === 1) {
-        v.morph = null
-        if (!still())
-          for (const fact of facts.current?.children ?? [])
-            fact.animate([{ background: glow, boxShadow: `0 0 0 6px ${glow}` }, {}], {
-              duration: 1300,
-              easing: "ease-out",
-            })
-      }
+      v.drop = mix(v.morph.drop, v.morph.to, settle(t))
+      if (v.morph.day !== null) v.day = mix(v.morph.day, LOW, settle(t))
+      if (t === 1) v.morph = null
       paintLine()
       paintPoint()
     }
     if (!v.held && v.reveal < 1) {
       v.start ||= now + 210
-      const drawing = smooth(clamp((now - v.start) / 1500))
+      const drawing = smooth(clamp((now - v.start) / 2000))
       const next = drawing * mix(0.4, 1, smooth(span(1 - tilt.current, 0.12, 0.96)))
       if (next > v.reveal) {
+        if (v.reveal * DAYS < LOW && next * DAYS >= LOW) answer()
         v.reveal = next > 0.998 ? 1 : next
         paintPoint()
       }
@@ -220,10 +225,12 @@ export function Loan({
       placeTip()
     }
     // "Try a price drop" waits until the panel stands in front of the visitor.
-    if (falling && tilt.current < 0.06 && v.reveal === 1) {
+    if (falling && tilt.current < 0.06) {
       fallen()
-      v.day = DAYS
-      choose(50)
+      if (still()) return choose(50)
+      setDrop(50)
+      Object.assign(v, { drop: 50, day: DAYS, held: false, reveal: 0, start: now, morph: null })
+      paintLine()
     }
   })
 
@@ -250,7 +257,7 @@ export function Loan({
                   <rect ref={drawn} y="-20" width="0" height="600" />
                 </clipPath>
               </defs>
-              {[0.1, 0.08, 0.06, 0.04].map((price) => (
+              {[0.14, 0.11, 0.08, 0.05].map((price) => (
                 <g key={price} transform={`translate(0 ${y(price)})`}>
                   <line className="level" x2={size.width - SIDE} />
                   <text x={size.width} y="4" textAnchor="end">
@@ -327,7 +334,7 @@ export function Loan({
         <dl>
           <div>
             <dt>Your XLM is worth</dt>
-            <dd ref={worth}>$100.00</dd>
+            <dd ref={worth}>$130.00</dd>
           </div>
           <div>
             <dt>You repay</dt>
