@@ -1,4 +1,11 @@
-import { formatUnits, type Profile, parseUnits, type Terms, totalDue } from "@lumend/shared"
+import {
+  formatUnits,
+  type Position,
+  type Profile,
+  parseUnits,
+  type Terms,
+  totalDue,
+} from "@lumend/shared"
 import type { ActivityEvent, PositionView } from "../data"
 
 const scale = 10_000_000n
@@ -13,7 +20,8 @@ export function units(value: string | bigint) {
 /** The same figure as a value to type over. */
 export const field = (value: bigint) => units(value).replaceAll(",", "")
 
-export function date(time: number | string) {
+/** An exact time. The seconds only matter for loans in minutes. */
+export function date(time: number | string, profile: Profile = "Accelerated") {
   const dt = new Date(Number(time) * 1000)
   if (!Number.isFinite(dt.valueOf())) return `Unix ${time} UTC`
   return dt.toLocaleString("en-US", {
@@ -22,13 +30,13 @@ export function date(time: number | string) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
+    second: profile === "Standard" ? undefined : "2-digit",
     timeZoneName: "short",
   })
 }
 
 export function duration(profile: Profile, term: number) {
-  return `${term} ${profile === "Standard" ? "days" : "minutes"}`
+  return `${term} ${profile === "Standard" ? "day" : "minute"}${term === 1 ? "" : "s"}`
 }
 
 const steps = [
@@ -55,11 +63,40 @@ export function timeLeft(end: string, now: number | null) {
   return left ? `${left} left` : "Ended"
 }
 
-/** A calendar day for loans in days, a clock time for loans in minutes. */
+/** How much of a loan is still to come, counted in its own days or minutes. */
+export type Clock = { term: number; left: number; label: string }
+
+/**
+ * The full length of a loan, or what is left of it once there is a deadline. A loan under a week,
+ * or under seven minutes, counts in parts of a day or a minute so that its time still shows.
+ */
+export function clock(
+  profile: Profile,
+  term: number,
+  end?: string | bigint | null,
+  now?: number | null,
+): Clock {
+  const parts = term < 7 ? Math.ceil(12 / term) : 1
+  const all = term * parts
+  if (!end) return { term: all, left: all, label: duration(profile, term) }
+  if (now === null || now === undefined) return { term: all, left: 0, label: "Time unknown" }
+  const time = remaining(end, now)
+  if (!time) return { term: all, left: 0, label: "Ended" }
+  const size = (profile === "Standard" ? 86400 : 60) / parts
+  const left = Math.min(Math.max(Math.floor((Number(end) - now) / size), 1), all)
+  return { term: all, left, label: `${time} left` }
+}
+
+/** A calendar day for loans in days, a clock time for loans in minutes. A far day shows its year. */
 export function day(time: string | number | bigint, profile: Profile, month: "long" | "short") {
   const at = new Date(Number(time) * 1000)
+  const far = Math.abs(at.valueOf() - Date.now()) > 300 * 86400000
   return profile === "Standard"
-    ? at.toLocaleDateString("en-US", { month, day: "numeric" })
+    ? at.toLocaleDateString("en-US", {
+        month: far ? "short" : month,
+        day: "numeric",
+        year: far ? "numeric" : undefined,
+      })
     : at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
 }
 
@@ -76,6 +113,10 @@ export function percentage(part: bigint, whole: bigint) {
       : ""
   }%`
 }
+
+/** A part of the collateral, from 0 to 1. */
+export const share = (part: string | bigint, terms: Terms) =>
+  Number((BigInt(part) * 10000n) / terms.collateral) / 10000
 
 export function valueAt(xlm: bigint, price: bigint) {
   const value = (xlm * price) / scale
@@ -121,13 +162,24 @@ export function preview(terms: Terms, input: string, paid = 0n, released = 0n) {
   }
 }
 
-export function side(p: PositionView, account: string | null) {
+type Sides = Pick<PositionView, "kind" | "maker" | "borrower" | "lender" | "acceptedAt">
+
+export function side(p: Sides, account: string | null) {
   if (!account) return null
   if (p.borrower === account || (!p.acceptedAt && p.kind === "Request" && p.maker === account))
     return "Borrower"
   if (p.lender === account || (!p.acceptedAt && p.kind === "Offer" && p.maker === account))
     return "Lender"
   return null
+}
+
+/** The side that takes an action, or null when that depends on a listing we don't know. */
+export function actor(action: string, kind?: Position["kind"]) {
+  if (action === "post_request" || action === "repay") return "Borrower"
+  if (["fund_offer", "withdraw_usdc", "claim_remaining"].includes(action)) return "Lender"
+  if (!kind) return null
+  // Whoever accepts takes the other side of the listing. Its maker cancels and refunds it.
+  return (action === "accept") === (kind === "Offer") ? "Borrower" : "Lender"
 }
 
 export function state(p: PositionView) {

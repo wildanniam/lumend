@@ -3,10 +3,12 @@ import { test } from "node:test"
 import { type Position, type Terms, parseUnits as u } from "@lumend/shared"
 import {
   amount,
+  clock,
   duration,
   near,
   percentage,
   preview,
+  share,
   side,
   state,
   story,
@@ -86,6 +88,8 @@ test("The illustration explicitly distinguishes one term and the value of the re
   assert.equal(percentage(0n, 10001n), "0%")
   assert.equal(duration("Standard", 30), "30 days")
   assert.equal(duration("Accelerated", 7), "7 minutes")
+  assert.equal(duration("Standard", 1), "1 day")
+  assert.equal(duration("Accelerated", 1), "1 minute")
   assert.equal(valueAt(terms.collateral, u("0.06")), u("60"))
   assert.equal((valueAt(terms.collateral - loan.released, u("0.06")) ?? 0n) + loan.paid, u("71"))
 })
@@ -162,4 +166,29 @@ test("A receipt shows recorded amounts and leaves them out across a history gap"
   assert.deepEqual(story(event, "A"), ["Repaid 20.50 USDC", "250 XLM came back"])
   assert.deepEqual(story(event, "B"), ["Received 20.50 USDC", "250 XLM returned"])
   assert.deepEqual(story({ ...event, previous: null }, "A"), ["Repaid USDC", "XLM came back"])
+})
+
+test("The ruler counts the whole term before a loan starts and only the time left after that", () => {
+  assert.deepEqual(clock("Standard", 14), { term: 14, left: 14, label: "14 days" })
+  const due = 30n * 86400n
+  const left = (seconds: number) => clock("Standard", 30, due, Number(due) - seconds)
+  assert.deepEqual(left(18 * 86400), { term: 30, left: 18, label: "18 days left" })
+  // The last hours keep one day on the ruler. Nothing is left once the deadline has passed.
+  assert.deepEqual(left(7200), { term: 30, left: 1, label: "2 hours left" })
+  assert.deepEqual(left(0), { term: 30, left: 0, label: "Ended" })
+  assert.equal(clock("Standard", 30, due, null).label, "Time unknown")
+  assert.deepEqual(clock("Accelerated", 7, 420n, 0), { term: 7, left: 7, label: "7 minutes left" })
+  // A short loan counts in smaller parts. One minute has twelve, a ledger each.
+  assert.deepEqual(clock("Accelerated", 1), { term: 12, left: 12, label: "1 minute" })
+  assert.deepEqual(clock("Accelerated", 1, 60n, 30), {
+    term: 12,
+    left: 6,
+    label: "30 seconds left",
+  })
+  assert.deepEqual(clock("Standard", 45, 45n * 86400n, 0), {
+    term: 45,
+    left: 45,
+    label: "45 days left",
+  })
+  assert.equal(share(u("250"), terms), 0.25)
 })

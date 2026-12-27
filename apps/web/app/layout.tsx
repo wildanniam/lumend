@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { Splash } from "./splash"
 import "./globals.css"
 
 const sans = localFont({
@@ -17,7 +18,10 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={sans.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Splash />
+      </body>
     </html>
   )
 }

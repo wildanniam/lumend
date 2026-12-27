@@ -1,30 +1,77 @@
 "use client"
 import { type Profile, type Terms, totalDue } from "@lumend/shared"
-import { type PointerEvent, type ReactNode, useState } from "react"
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react"
+import { Pick } from "../controls"
 import { useDesk } from "./context"
-import { amount, day, duration, field, near, preview, units } from "./numbers"
-import { BigInput, Blocks, Foot, Label, Mid, Timeline } from "./parts"
+import { Arc, Bars, Big } from "./figures"
+import { Icon } from "./icons"
+import { amount, type Clock, field, near, preview, units } from "./numbers"
+import { BigInput, Foot, Label, Note, Row, Sheet } from "./parts"
 
 const cent = 100000n
+const parts = [
+  [25, "25%"],
+  [50, "50%"],
+  [75, "75%"],
+  [100, "All"],
+] as const
 
-/** Choose a payment by typing, by share or by dragging across the blocks. */
-export function Repay({
-  terms,
-  paid = 0n,
-  released = 0n,
-  title = "You pay",
-  time,
-  action,
-  children,
-}: {
+type Loan = {
   terms: Terms
   paid?: bigint
   released?: bigint
-  title?: string
-  time: ReactNode
   action: (payment: bigint | undefined, blocked: string | null) => ReactNode
   children: ReactNode
-}) {
+}
+
+/** A running loan of a borrower: what is left and for how long. Then choose what to pay. */
+export function Owed({ time, ends, ...loan }: Loan & { time: Clock; ends: [string, string] }) {
+  const [paying, pay] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const returned = useRef(false)
+  // The keyboard goes back to where it left.
+  useEffect(() => {
+    if (!paying && returned.current) button.current?.focus({ preventScroll: true })
+    returned.current = paying
+  }, [paying])
+  if (paying) return <Repay {...loan} back={() => pay(false)} />
+  const { terms, paid = 0n, released = 0n } = loan
+  return (
+    <Sheet
+      end={
+        <>
+          <Note>
+            Pay all or part. Every payment frees the same share of your{" "}
+            <b>{near(terms.collateral - released)} XLM</b>.
+          </Note>
+          <button type="button" className="go" ref={button} onClick={() => pay(true)}>
+            Repay
+            <Icon name="arrow" size={17} />
+          </button>
+        </>
+      }
+    >
+      <Label>Left to repay</Label>
+      <Arc
+        {...time}
+        value={units(totalDue(terms) - paid)}
+        unit={`USDC, ${time.label.toLowerCase()}`}
+        ends={ends}
+      />
+    </Sheet>
+  )
+}
+
+/** Choose a payment by typing, by share or by dragging across the bars. */
+function Repay({
+  terms,
+  paid = 0n,
+  released = 0n,
+  title = "Pay any part of",
+  back,
+  action,
+  children,
+}: Loan & { title?: string; back?: () => void }) {
   const { busy } = useDesk()
   const total = totalDue(terms)
   const due = total - paid
@@ -34,8 +81,7 @@ export function Repay({
   const releasing = result?.releasing ?? 0n
   const locked = result?.locked ?? terms.collateral - released
   const share = (part: bigint) => Number((part * 10000n) / terms.collateral) / 10000
-  const back = share(released)
-  const next = share(released + releasing)
+  const part = (percent: number) => (due * BigInt(percent)) / 100n
   // Whole cents while dragging. The last cent settles the exact balance.
   const choose = (value: bigint) => {
     const next = value - (value % cent)
@@ -46,6 +92,13 @@ export function Repay({
     const at = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1)
     choose((total * BigInt(Math.round(at * 10000))) / 10000n - paid)
   }
+  const slider = useRef<HTMLDivElement>(null)
+  const inside = !!back
+  useEffect(() => {
+    if (inside) slider.current?.focus({ preventScroll: true })
+  }, [inside])
+  // A finger that only scrolls past the bars never changes the amount.
+  const held = useRef<{ x: number; text: string; live: boolean } | null>(null)
   const blocked = !payment
     ? "Enter an amount"
     : payment > due
@@ -54,34 +107,41 @@ export function Repay({
         ? "Enter a little more"
         : null
   return (
-    <>
-      <div>
-        <Label side={`${units(due)} USDC left`}>{title}</Label>
-        <BigInput id="payment" value={text} change={set} label="Payment in USDC" disabled={busy} />
-        <div className="chips">
-          {[25n, 50n, 75n, 100n].map((percent) => {
-            const part = (due * percent) / 100n
-            return (
-              <button
-                type="button"
-                key={String(percent)}
-                disabled={busy || part === 0n}
-                aria-pressed={payment === part}
-                onClick={() => set(field(part))}
-              >
-                {percent === 100n ? "All" : `${percent}%`}
+    <Sheet
+      end={
+        <>
+          <div className="pair">
+            {back && (
+              <button type="button" className="go quiet" disabled={busy} onClick={back}>
+                Back
               </button>
-            )
-          })}
-        </div>
+            )}
+            {action(result?.payment, blocked)}
+          </div>
+          <Foot>{children}</Foot>
+        </>
+      }
+    >
+      <div>
+        <Label>
+          {title} {units(due)} USDC
+        </Label>
+        <BigInput id="payment" value={text} change={set} label="Payment in USDC" disabled={busy} />
+        <Pick
+          label="Share of what is left"
+          options={parts}
+          value={parts.find(([percent]) => payment && payment === part(percent))?.[0]}
+          change={(percent) => set(field(part(percent)))}
+          disabled={busy}
+        />
       </div>
       <div>
-        <Label>You get back</Label>
-        <div role="status">
-          <Mid value={near(releasing)} unit="XLM" />
-        </div>
+        <Label side={locked > 0n ? `${near(locked)} XLM stays locked` : "Nothing left locked"}>
+          You get back <b role="status">{near(releasing)} XLM</b>
+        </Label>
         <div
           className="drag"
+          ref={slider}
           role="slider"
           tabIndex={busy ? -1 : 0}
           aria-label="Payment"
@@ -91,11 +151,24 @@ export function Repay({
           aria-valuetext={`${units(payment ?? 0n)} USDC, ${near(releasing)} XLM back`}
           onPointerDown={(e) => {
             if (busy) return
+            const live = e.pointerType === "mouse"
+            held.current = { x: e.clientX, text, live }
             e.currentTarget.setPointerCapture(e.pointerId)
-            drag(e)
+            if (live) drag(e)
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e)
+            const hold = held.current
+            if (!hold || (!hold.live && Math.abs(e.clientX - hold.x) < 7)) return
+            hold.live = true
+            drag(e)
+          }}
+          onPointerUp={(e) => {
+            if (held.current && !held.current.live) drag(e)
+            held.current = null
+          }}
+          onPointerCancel={() => {
+            if (held.current) set(held.current.text)
+            held.current = null
           }}
           onKeyDown={(e) => {
             const step = { ArrowRight: 1n, ArrowUp: 1n, ArrowLeft: -1n, ArrowDown: -1n }[e.key]
@@ -104,18 +177,14 @@ export function Repay({
             choose((payment ?? 0n) + (step * total) / 20n)
           }}
         >
-          <Blocks fill={(x) => (x < back ? "yours" : x < next ? "back" : "locked")} />
+          <Bars up={share(released + releasing)} faint={[0, share(released)]}>
+            <span className="grip">
+              <Icon name="slide" size={18} />
+            </span>
+          </Bars>
         </div>
-        <p className="key">
-          {locked > 0n ? `${near(locked)} XLM still locked after this` : "Nothing left locked"}
-        </p>
       </div>
-      {time}
-      <div>
-        {action(result?.payment, blocked)}
-        <Foot>{children}</Foot>
-      </div>
-    </>
+    </Sheet>
   )
 }
 
@@ -142,48 +211,36 @@ export function Example() {
   const terms = example[profile]
   const total = totalDue(terms)
   const [paid, pay] = useState(0n)
-  const released = (terms.collateral * paid) / total
-  const done = paid === total
-  const time = (
-    <div>
-      <Label>{duration(profile, terms.term)} left</Label>
-      <Timeline
-        from={profile === "Standard" ? "Today" : "Now"}
-        to={
-          profile === "Standard"
-            ? day(Date.now() / 1000 + terms.term * 86400, profile, "long")
-            : `In ${terms.term} minutes`
-        }
-      />
-    </div>
-  )
-  if (done)
+  if (paid === total)
     return (
-      <>
+      <Sheet
+        end={
+          <>
+            <button type="button" className="go" onClick={() => pay(0n)}>
+              Try again
+            </button>
+            <Foot>This was an example. Nothing was sent.</Foot>
+          </>
+        }
+      >
         <div>
-          <Label>Example paid off</Label>
-          <Mid value={units(terms.collateral)} unit="XLM back" />
+          <Label done>Example paid off</Label>
+          <Big value={units(terms.collateral)} unit="XLM back" />
         </div>
-        <div>
-          <Label>Nothing left locked</Label>
-          <Blocks fill={() => "yours"} motion="land" />
-        </div>
-        <div>
-          <button type="button" className="go" onClick={() => pay(0n)}>
-            Try again
-          </button>
-          <Foot>This was an example. Nothing was sent.</Foot>
-        </div>
-      </>
+        <Bars up={1} />
+        <dl className="rows">
+          <Row name="You repaid">{units(total)} USDC</Row>
+          <Row name="Still locked">Nothing</Row>
+        </dl>
+      </Sheet>
     )
   return (
     <Repay
       key={String(paid)}
       terms={terms}
       paid={paid}
-      released={released}
-      title="Try a payment"
-      time={time}
+      released={(terms.collateral * paid) / total}
+      title="Try paying any part of"
       action={(payment, blocked) => (
         <button
           type="button"
@@ -192,6 +249,7 @@ export function Example() {
           onClick={() => payment && pay(paid + payment)}
         >
           {blocked ?? `Try paying ${units(payment ?? 0n)} USDC`}
+          {!blocked && <Icon name="arrow" size={17} />}
         </button>
       )}
     >

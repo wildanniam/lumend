@@ -1,22 +1,43 @@
 "use client"
-import { formatUnits, type Terms, totalDue } from "@lumend/shared"
+import { isTerm, MAX_TERM, type Terms, totalDue } from "@lumend/shared"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useEffectEvent, useState } from "react"
+import { Pick } from "../controls"
 import type { PositionView } from "../data"
+import { arrive } from "../splash"
 import { useDesk } from "./context"
+import { Arc } from "./figures"
+import { Icon } from "./icons"
 import { useLatest, usePage } from "./lists"
-import { amount, duration, near, percentage, typed, units } from "./numbers"
-import { Left, Panel } from "./panel"
-import { Act, AmountInput, BigInput, Delay, Foot, Freshness, Label, List } from "./parts"
-import { PositionPanel } from "./position"
+import { amount, duration, field, near, percentage, typed, units } from "./numbers"
+import { Intro, Left, Panel } from "./panel"
+import {
+  Act,
+  AmountInput,
+  BigInput,
+  Delay,
+  Foot,
+  Freshness,
+  Label,
+  List,
+  Row,
+  Sheet,
+} from "./parts"
+import { Name, PositionPanel } from "./position"
 
-const lengths = [7, 14, 30] as const
 type Side = "borrow" | "lend"
+
+// Each option of the filter ends where the next one starts.
+const spans = [
+  [7, "1–7"],
+  [30, "8–30"],
+  [MAX_TERM, "31+"],
+] as const
 
 const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1] ?? 0
 const tidy = (value: number) => {
   try {
-    return formatUnits(BigInt(Math.round(value * 100)) * 100000n)
+    return field(BigInt(Math.round(value * 100)) * 100000n)
   } catch {
     return ""
   }
@@ -25,7 +46,7 @@ const ratio = (part: string, whole: string) => Number(part) / Number(whole)
 
 /** Terms in line with what is open now. They are a starting point, never a price. */
 function suggest(principal: string, open: PositionView[]) {
-  const value = Number(formatUnits(amount(principal) ?? 0n))
+  const value = Number(amount(principal) ?? 0n) / 1e7
   if (!value || !open.length) return { lock: "", interest: "" }
   const lock = value * median(open.map((p) => ratio(p.terms.collateral, p.terms.principal)))
   return {
@@ -51,7 +72,7 @@ function Ask({
   const { profile, wallet, deployment, busy } = useDesk()
   const borrow = side === "borrow"
   const [own, setOwn] = useState<{ lock: string; interest: string } | null>(null)
-  const [term, setTerm] = useState(first)
+  const [length, setLength] = useState(String(first))
   const [hours, setHours] = useState("24")
   const { status } = wallet
   useEffect(() => {
@@ -61,13 +82,17 @@ function Ask({
   const principal = amount(text)
   const collateral = amount(lock)
   const fee = amount(interest)
+  const term = Number(length)
   const have = borrow ? wallet.balances?.xlm : wallet.balances?.usdc
   const need = borrow ? collateral : principal
+  const unit = profile === "Standard" ? "days" : "minutes"
   function check(): { terms?: Terms; blocked?: string } {
     if (!deployment) return { blocked: "The Testnet market is offline" }
     if (!principal) return { blocked: "Enter an amount" }
     if (!collateral) return { blocked: "Enter the XLM to lock" }
     if (fee === null) return { blocked: "Enter the interest" }
+    if (!term) return { blocked: "Enter how long the loan runs" }
+    if (!isTerm(term)) return { blocked: `The longest is ${duration(profile, MAX_TERM)}` }
     if (!/^[1-9][0-9]{0,5}$/.test(hours)) return { blocked: "Enter how long it stays open" }
     if (have !== undefined && need && have < need)
       return { blocked: `You need ${near(need - have)} more ${borrow ? "XLM" : "USDC"}` }
@@ -86,6 +111,17 @@ function Ask({
     }
   }
   const { terms, blocked } = check()
+  const input = (
+    id: string,
+    label: string,
+    value: string,
+    change: (value: string) => void,
+    unit: string,
+  ) => (
+    <label htmlFor={id}>
+      <AmountInput id={id} label={label} value={value} disabled={busy} change={change} /> {unit}
+    </label>
+  )
   return (
     <form
       className="item"
@@ -95,75 +131,68 @@ function Ask({
         void wallet.review({ action: borrow ? "post_request" : "fund_offer", terms })
       }}
     >
-      <div>
-        <Label>{borrow ? "You get" : "You lend"}</Label>
-        <BigInput id="amount" value={text} change={change} label="Amount in USDC" disabled={busy} />
-      </div>
-      <div className="set">
-        <label htmlFor="lock">
-          <span>{borrow ? "You lock" : "They lock"}</span>
-          <span>
-            <AmountInput
-              id="lock"
-              label="XLM to lock"
-              value={lock}
-              disabled={busy}
-              change={(lock) => setOwn({ lock, interest })}
-            />
-            XLM
-          </span>
-        </label>
-        <label htmlFor="interest">
-          <span>Interest</span>
-          <span>
-            <AmountInput
-              id="interest"
-              label="Interest in USDC"
-              value={interest}
-              disabled={busy}
-              change={(interest) => setOwn({ lock, interest })}
-            />
-            USDC
-          </span>
-        </label>
-        <fieldset>
-          <legend>{borrow ? "Repay in" : "They repay in"}</legend>
-          <div className="chips">
-            {lengths.map((t) => (
-              <button
-                key={t}
-                type="button"
+      <Sheet
+        end={
+          <>
+            <Act blocked={blocked}>Post {borrow ? "request" : "offer"}</Act>
+            <Foot>
+              {open.length
+                ? `We suggest terms from current ${borrow ? "offers" : "requests"}. Change any of them. `
+                : "Set the terms you want. "}
+              Open for{" "}
+              <input
+                className="hours"
+                aria-label="Hours it stays open"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={6}
+                size={Math.max(hours.length, 2)}
+                value={hours}
                 disabled={busy}
-                aria-pressed={term === t}
-                onClick={() => setTerm(t)}
-              >
-                {duration(profile, t)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-      <div>
-        <Act blocked={blocked}>Post {borrow ? "request" : "offer"}</Act>
-        <Foot>
-          {open.length
-            ? `We suggest terms from current ${borrow ? "offers" : "requests"}. Change any of them. `
-            : "Set the terms you want. "}
-          Open for{" "}
-          <input
-            className="hours"
-            aria-label="Hours it stays open"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={6}
-            size={Math.max(hours.length, 2)}
-            value={hours}
+                onChange={(e) => setHours(e.target.value.replace(/\D/g, ""))}
+              />{" "}
+              hours, and you can cancel.
+            </Foot>
+          </>
+        }
+      >
+        <div>
+          <Label>{borrow ? "You get" : "You lend"}</Label>
+          <BigInput
+            id="amount"
+            value={text}
+            change={change}
+            label="Amount in USDC"
             disabled={busy}
-            onChange={(e) => setHours(e.target.value.replace(/\D/g, ""))}
-          />{" "}
-          hours, and you can cancel.
-        </Foot>
-      </div>
+          />
+        </div>
+        <dl className="rows set">
+          <Row name={borrow ? "Repay in" : "They repay in"}>
+            {input(
+              "length",
+              `Loan length in ${unit}`,
+              length,
+              (value) => setLength(value.replace(/\D/g, "").slice(0, 5)),
+              term === 1 ? unit.slice(0, -1) : unit,
+            )}
+          </Row>
+          <Row name={borrow ? "You lock" : "They lock"}>
+            {input("lock", "XLM to lock", lock, (lock) => setOwn({ lock, interest }), "XLM")}
+          </Row>
+          <Row name="Interest">
+            {input(
+              "interest",
+              "Interest in USDC",
+              interest,
+              (interest) => setOwn({ lock, interest }),
+              "USDC",
+            )}
+          </Row>
+          <Row name={borrow ? "You repay" : "They repay"}>
+            {terms ? `${units(totalDue(terms))} USDC` : "–"}
+          </Row>
+        </dl>
+      </Sheet>
     </form>
   )
 }
@@ -201,10 +230,15 @@ export function Market({ side }: { side: Side }) {
   ]
   const by = keys[sort] ?? keys[0]
   const rows = listed
-    .filter((p) => !term || p.terms.term === term)
+    .filter((p) => !term || spans.find(([most]) => p.terms.term <= most)?.[0] === term)
     .sort((a, b) => (by ? by(a) - by(b) : 0))
+  const span = spans.find(([most]) => most === term)
+  const short = profile === "Standard" ? "days" : "min"
   const loaded = !!data || !!error || !deployment
   const first = rows[0]?.id ?? "ask"
+  useEffect(() => {
+    if (loaded) arrive()
+  }, [loaded])
   // Hold the choice while the list refreshes. A new or closer offer must never replace the one
   // that someone is about to approve.
   useEffect(() => {
@@ -243,33 +277,34 @@ export function Market({ side }: { side: Side }) {
     : ["You lend", "You earn", "They lock", "Time"]
   return (
     <>
+      <Intro
+        title={
+          <>
+            {borrow ? "I need" : "I can lend"}{" "}
+            <label className="fill" htmlFor="want">
+              <AmountInput id="want" value={text} change={type} label="Amount in USDC" />
+            </label>{" "}
+            USDC
+          </>
+        }
+        note={
+          profile === "Accelerated" && "Demo loans. They run in minutes, so you can see one end."
+        }
+      >
+        <Pick
+          label="Loan length"
+          options={[
+            [0, "Any"] as const,
+            ...spans.map(([most, name]) => [most, `${name} ${short}`] as const),
+          ]}
+          value={term}
+          change={(t) => {
+            setTerm(t)
+            choose(null)
+          }}
+        />
+      </Intro>
       <Left>
-        <h1>
-          {borrow ? "I need" : "I can lend"}{" "}
-          <label className="fill" htmlFor="want">
-            <AmountInput id="want" value={text} change={type} label="Amount in USDC" />
-          </label>{" "}
-          USDC
-        </h1>
-        {profile === "Accelerated" && (
-          <p className="sub">Demo loans. They run in minutes, so you can see one end.</p>
-        )}
-        <fieldset className="pick">
-          <legend className="unseen">Loan length</legend>
-          {[0, ...lengths].map((t) => (
-            <button
-              type="button"
-              key={t}
-              aria-pressed={t === term}
-              onClick={() => {
-                setTerm(t)
-                choose(null)
-              }}
-            >
-              {t ? duration(profile, t) : "Any length"}
-            </button>
-          ))}
-        </fieldset>
         <Delay meta={data?.meta} error={error} retry={retry} />
         <List>
           {rows.length > 0 && (
@@ -285,6 +320,7 @@ export function Market({ side }: { side: Side }) {
                   }}
                 >
                   {head}
+                  <Icon name="down" size={13} />
                 </button>
               ))}
             </div>
@@ -296,7 +332,7 @@ export function Market({ side }: { side: Side }) {
                 ? "The Testnet market is offline."
                 : !data
                   ? `Can’t load ${borrow ? "offers" : "requests"} right now.`
-                  : `No one is ${borrow ? "offering" : "asking for"} USDC ${term ? `for ${duration(profile, term)} ` : ""}${paging ? "on this page" : "right now"}.`}
+                  : `No one is ${borrow ? "offering" : "asking for"} USDC ${span ? `for ${span[1]} ${short} ` : ""}${paging ? "on this page" : "right now"}.`}
             </p>
           )}
           {rows.map(({ id, terms }) => {
@@ -318,6 +354,7 @@ export function Market({ side }: { side: Side }) {
                 type="button"
                 className="row"
                 key={id}
+                data-key={id}
                 aria-pressed={id === current}
                 onClick={() => {
                   choose(id)
@@ -344,13 +381,19 @@ export function Market({ side }: { side: Side }) {
               <b>
                 {rows.length > 0 && "Nothing fits? "}Make your own {borrow ? "request" : "offer"}
               </b>
+              <Icon name="arrow" size={18} />
             </button>
           )}
         </List>
         {paging}
         <Freshness meta={data?.meta} error={error} />
       </Left>
-      <Panel name={current ?? ""}>
+      <Panel
+        name={current ?? ""}
+        title={
+          current && current !== "ask" && <Name id={current}>{borrow ? "Offer" : "Request"}</Name>
+        }
+      >
         {current === "ask" ? (
           <Ask
             key="ask"
@@ -358,7 +401,7 @@ export function Market({ side }: { side: Side }) {
             text={text}
             change={type}
             open={listed}
-            first={lengths.find((t) => t === term) ?? (profile === "Accelerated" ? 7 : 30)}
+            first={term === MAX_TERM ? 60 : term || (profile === "Accelerated" ? 5 : 30)}
           />
         ) : current ? (
           <PositionPanel
@@ -371,7 +414,10 @@ export function Market({ side }: { side: Side }) {
             }}
           />
         ) : (
-          <Label>Looking for {borrow ? "offers" : "requests"}</Label>
+          <Sheet>
+            <Label>Looking for {borrow ? "offers" : "requests"}</Label>
+            <Arc />
+          </Sheet>
         )}
       </Panel>
     </>

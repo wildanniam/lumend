@@ -21,8 +21,8 @@ export const Desk = createContext<{
   watching: boolean
   watch: () => void
   leave: () => void
-  // The last large amount on screen, so the next one can count from it.
-  rolled: RefObject<number>
+  // The number that the panel showed last, so the next one rolls on from it.
+  last: RefObject<{ big?: string }>
 } | null>(null)
 
 export function useDesk() {
@@ -32,6 +32,14 @@ export function useDesk() {
 }
 
 type Result<T> = { url: string; data?: T; error?: string }
+
+// Coming back to a page within a minute shows its last answer at once, while it refreshes.
+const answers = new Map<string | null, { data: unknown; at: number }>()
+
+function recent<T>(url: string | null) {
+  const answer = answers.get(url)
+  return answer && Date.now() - answer.at < 60000 ? (answer.data as T) : undefined
+}
 
 export function useRead<T>(url: string | null, poll = 0) {
   const [result, set] = useState<Result<T>>()
@@ -50,12 +58,13 @@ export function useRead<T>(url: string | null, poll = 0) {
         })
         if (!res.ok) throw new Error(res.status.toString())
         const data: T = await res.json()
+        answers.set(url, { data, at: Date.now() })
         if (!abort.signal.aborted) set({ url, data })
       } catch (err) {
         if (!abort.signal.aborted)
           set((previous) => ({
             url,
-            data: previous?.url === url ? previous.data : undefined,
+            data: previous?.url === url ? previous.data : recent<T>(url),
             error:
               err instanceof Error && err.message === "404"
                 ? "Record not found."
@@ -71,7 +80,8 @@ export function useRead<T>(url: string | null, poll = 0) {
     }
   }, [url, poll, request])
   // Never commit another deployment or account's cached response to this screen.
-  return { retry, ...(result?.url === url ? result : undefined) }
+  const shown = result?.url === url ? result : { data: recent<T>(url), error: undefined }
+  return { retry, data: shown.data, error: shown.error }
 }
 
 export function useIndexed<T extends { meta: Meta }>(resource: string | null) {

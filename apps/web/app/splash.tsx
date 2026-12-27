@@ -1,0 +1,172 @@
+"use client"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react"
+import { bright, segment } from "./(desk)/figures"
+import { count, ease, still, vars } from "./motion"
+import "./splash.css"
+
+type Trip = { from: string; go: () => void; ready: Promise<void> }
+
+const swing = "cubic-bezier(0.65, 0, 0.2, 1)"
+// Past the edges of the window, so the corners stay round on the way there.
+const full = "inset(-40px -40px -40px -40px round 40px)"
+const pause = (time: number) => new Promise((done) => setTimeout(done, time))
+const days = count(30)
+
+// The landing starts a trip and the app ends it. Both are pages under the same splash.
+let begin: ((button: HTMLElement, go: () => void) => void) | undefined
+let end: (() => void) | undefined
+
+/** The app has something to show, so the splash can make room for it. */
+export const arrive = () => end?.()
+
+/** The part of the window that a box takes, as a shape to cut the blue page to. */
+function cut({ top, right, bottom, left }: DOMRect, radius: string) {
+  const sides = [top, innerWidth - right, innerHeight - bottom, left].map((side) => `${side}px`)
+  return `inset(${sides.join(" ")} round ${radius})`
+}
+
+/** A move that ends exactly on another box. */
+function onto(node: Element, target: DOMRect) {
+  const box = node.getBoundingClientRect()
+  const [x, y] = [target.left - box.left, target.top - box.top]
+  return `translate(${x}px, ${y}px) scale(${target.width / box.width})`
+}
+
+/** The blue page folds into the panel of the app, with its arc. On a phone it sinks. */
+async function fold(splash: HTMLElement) {
+  const find = (part: string, inside: ParentNode = splash) => inside.querySelector(part)
+  const [page, arc, mark] = [".page", ".days", ".mark"].map((part) => find(part))
+  const desk = document.querySelector(".desk")
+  const logo = desk && find(".brand svg", desk)
+  if (!page || !arc || !mark || !logo) return
+  const time = { duration: 860, easing: swing, fill: "forwards" } as const
+  const flight = { ...time, duration: 680 }
+  const panel = find(".panel", desk)
+  const spot = matchMedia("(min-width: 961px)").matches ? panel && find(".arc svg", panel) : null
+  const box = panel?.getBoundingClientRect() ?? new DOMRect(0, innerHeight, innerWidth, 0)
+  splash.dataset.away = "true"
+
+  const enter = (parts: string, from: Keyframe, delay: number, gap = 0) => {
+    for (const [i, part] of desk.querySelectorAll(parts).entries()) {
+      const options = { duration: 700, delay: delay + i * gap, easing: ease } as const
+      part.animate([from, {}], { ...options, fill: "backwards" })
+    }
+  }
+  enter(".notch", { translate: "0 -100%" }, 300)
+  enter(".acct", { opacity: 0 }, 300)
+  enter("h1, .under, .cols, .row, .fresh", { opacity: 0, translate: "0 24px" }, 400, 36)
+  enter(".tab", { scale: "0 1" }, 780)
+  enter(".hover", { opacity: 0 }, 780)
+  enter(".panel :is(.head, .lab, .big, .ends, .note, .rows, .go, .foot)", { opacity: 0 }, 700, 50)
+  // The mark in the header takes over where this one lands.
+  logo.animate([{ visibility: "hidden" }, { visibility: "hidden" }], flight.duration)
+  arc.animate(
+    spot
+      ? { transform: onto(arc, spot.getBoundingClientRect()) }
+      : { opacity: 0, transform: "translateY(30vh)" },
+    time,
+  )
+  mark.animate({ transform: onto(mark, logo.getBoundingClientRect()) }, flight)
+  page.animate({ clipPath: [full, cut(box, "24px")] }, time)
+  await page.animate({ opacity: 0 }, { duration: 260, delay: time.duration - 40, fill: "forwards" })
+    .finished
+}
+
+/** A blue page that grows out of the button, while the app loads behind it. */
+export function Splash() {
+  const path = usePathname()
+  const box = useRef<HTMLDivElement>(null)
+  const [trip, plan] = useState<Trip | null>(null)
+  const start = useEffectEvent((button: HTMLElement, go: () => void) => {
+    if (trip) return
+    const from = cut(button.getBoundingClientRect(), getComputedStyle(button).borderRadius)
+    const ready = new Promise<void>((done) => {
+      end = done
+    })
+    plan({ from, go, ready })
+  })
+  useEffect(() => {
+    begin = (button, go) => start(button, go)
+    return () => {
+      begin = undefined
+    }
+  }, [])
+  // Going back before the app has opened.
+  useEffect(() => {
+    if (path === "/") plan(null)
+  }, [path])
+  useEffect(() => {
+    const splash = box.current
+    const page = splash?.querySelector(".page")
+    if (!trip || !splash || !page) return
+    const { from, go, ready } = trip
+    let left = false
+    async function play(splash: HTMLElement, page: Element) {
+      page.animate({ opacity: [0, 1] }, 90)
+      const time = { duration: 560, easing: swing, fill: "forwards" } as const
+      await page.animate({ clipPath: [from, full] }, time).finished
+      if (left) return
+      go()
+      await Promise.all([ready, pause(980)])
+      if (left) return
+      await fold(splash)
+      if (!left) plan(null)
+    }
+    // An animation that is taken away with its page never finishes.
+    play(splash, page).catch(() => {})
+    return () => {
+      left = true
+    }
+  }, [trip])
+  if (!trip) return null
+  return (
+    <div className="splash" ref={box}>
+      <div className="page" style={{ clipPath: trip.from }}>
+        <div className="days">
+          <svg viewBox="-164 -164 328 164" aria-hidden="true">
+            {days.map((i) => (
+              <path
+                key={i}
+                d={segment(i, days.length)}
+                style={vars({ "--i": i, "--light": bright(i, days.length) })}
+              />
+            ))}
+          </svg>
+        </div>
+        <p role="status">Getting live offers from Stellar</p>
+      </div>
+      <svg className="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" />
+        <path d="M10 9h8v14l-8 8z" />
+        <path d="M20 23h12v8H12z" />
+      </svg>
+    </div>
+  )
+}
+
+/** Opens the app through the splash. A new tab, no script or reduced motion opens it directly. */
+export function AppLink({ className, children }: { className: string; children: ReactNode }) {
+  const router = useRouter()
+  const link = useRef<HTMLAnchorElement>(null)
+  const warm = () => router.prefetch("/borrow")
+  return (
+    <Link
+      className={className}
+      href="/borrow"
+      prefetch={false}
+      ref={link}
+      onPointerEnter={warm}
+      onFocus={warm}
+      onNavigate={(e) => {
+        if (!link.current || !begin || still()) return
+        e.preventDefault()
+        warm()
+        begin(link.current, () => router.push("/borrow"))
+      }}
+    >
+      {children}
+    </Link>
+  )
+}

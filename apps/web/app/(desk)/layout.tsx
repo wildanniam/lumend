@@ -2,14 +2,25 @@
 import type { Deployment, Profile } from "@lumend/shared"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { type ReactNode, Suspense, useEffect, useEffectEvent, useRef, useState } from "react"
+import {
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
+import { Slide } from "../controls"
+import { arrive } from "../splash"
 import type { Preview } from "../wallet"
 import { type Update, useWallet } from "../wallet"
 import { Desk, useDesk, useRead } from "./context"
-import { Mark } from "./icons"
+import { Icon, Mark } from "./icons"
 import { MineProvider, useMine } from "./lists"
 import { task, units } from "./numbers"
-import { Address, WalletButton } from "./parts"
+import { Intro, Left } from "./panel"
+import { Address, Row, WalletButton } from "./parts"
 import "./desk.css"
 
 const pages = [
@@ -17,10 +28,24 @@ const pages = [
   ["Lend", "/lend"],
   ["My activity", "/activity"],
 ] as const
+// A loan opens from any of these pages, so it lies after them.
+function order(path: string) {
+  const at = pages.findIndex(([, route]) => route === path)
+  return at < 0 ? pages.length : at
+}
 const modes = [
   ["Standard", "Loans in days"],
   ["Accelerated", "Demo loans in minutes"],
 ] as const
+
+function Brand() {
+  return (
+    <>
+      <Mark size={28} />
+      Lumend
+    </>
+  )
+}
 
 function Opening() {
   return (
@@ -28,14 +53,15 @@ function Opening() {
       <div className="frame">
         <header className="top">
           <span className="brand">
-            <Mark />
-            Lumend
+            <Brand />
           </span>
         </header>
-        <p className="opening" role="status">
-          Opening Lumend…
-        </p>
-        <aside className="panel" />
+        <main>
+          <p className="intro opening" role="status">
+            Opening Lumend…
+          </p>
+          <div className="panel" />
+        </main>
       </div>
     </div>
   )
@@ -75,6 +101,7 @@ function Menu({
     <div className="holder" ref={box}>
       <button type="button" className={className} aria-expanded={open} onClick={() => show(!open)}>
         {label}
+        <Icon name="down" size={15} />
       </button>
       {open && <div className="menu">{children(() => show(false))}</div>}
     </div>
@@ -90,6 +117,7 @@ function Nav() {
   const turns = account ? items.filter((p) => task(p, account, now, profile).turn).length : 0
   return (
     <nav aria-label="Main">
+      <Slide className="here" rest='[aria-current="page"]' over="a" />
       {pages.map(([title, route]) => (
         <Link key={route} href={href(route)} aria-current={path === route ? "page" : undefined}>
           {title}
@@ -139,7 +167,7 @@ function Dashboard({ children }: { children: ReactNode }) {
   const [reviewed, setReviewed] = useState<Preview | null>(null)
   const [watching, setWatching] = useState(true)
   const [sheet, setSheet] = useState(false)
-  const rolled = useRef(0)
+  const last = useRef({})
   useEffect(() => {
     if (preview) setReviewed(preview)
   }, [preview])
@@ -157,10 +185,20 @@ function Dashboard({ children }: { children: ReactNode }) {
     leave()
     close()
   })
-  const last = useRef(path)
-  useEffect(() => {
-    if (last.current !== path) turn()
-    last.current = path
+  const place = useRef(path)
+  useLayoutEffect(() => {
+    const before = place.current
+    place.current = path
+    if (before === path) return
+    turn()
+    // The new page comes in from the side where it lies in the menu.
+    const { dataset } = document.documentElement
+    dataset.way = order(path) > order(before) ? "next" : "back"
+    const timer = window.setTimeout(() => delete dataset.way, 900)
+    return () => {
+      window.clearTimeout(timer)
+      delete dataset.way
+    }
   }, [path])
   useEffect(() => {
     const small = matchMedia("(max-width: 960px)")
@@ -181,11 +219,17 @@ function Dashboard({ children }: { children: ReactNode }) {
     )
   }
   const unknown = requested !== null && !d
+  // Opened from the landing: do not wait for a market that cannot load, or for one that is slow.
+  const stuck = !!error || unknown
+  useEffect(() => {
+    const timer = window.setTimeout(arrive, stuck ? 0 : 7000)
+    return () => window.clearTimeout(timer)
+  }, [stuck])
   if (!data && !error) return <Opening />
   return (
     <Desk
       value={{
-        ...{ profile, deployment: d, href, wallet, busy, confirmed, reviewed, rolled },
+        ...{ profile, deployment: d, href, wallet, busy, confirmed, reviewed, last },
         ...{ sheet, open, close, watching, leave },
         watch: () => {
           setWatching(true)
@@ -200,17 +244,16 @@ function Dashboard({ children }: { children: ReactNode }) {
           </a>
           <div className="frame">
             <header className="top" inert={sheet}>
-              <Link className="brand" href="/">
-                <Mark />
-                Lumend
+              <Link className="brand" href="/" transitionTypes={["home"]}>
+                <Brand />
               </Link>
               <div className="acct">
                 <Menu
                   className="net"
                   label={
-                    <>
-                      <span>Stellar </span>Testnet{profile === "Accelerated" && ", minutes"}
-                    </>
+                    <span>
+                      <span>Stellar </span>Testnet{profile === "Accelerated" && " demo"}
+                    </span>
                   }
                 >
                   {(dismiss) => (
@@ -245,15 +288,9 @@ function Dashboard({ children }: { children: ReactNode }) {
                     {(dismiss) => (
                       <>
                         {wallet.balances ? (
-                          <dl>
-                            <div>
-                              <dt>XLM</dt>
-                              <dd>{units(wallet.balances.xlm)}</dd>
-                            </div>
-                            <div>
-                              <dt>USDC</dt>
-                              <dd>{units(wallet.balances.usdc)}</dd>
-                            </div>
+                          <dl className="rows">
+                            <Row name="XLM">{units(wallet.balances.xlm)}</Row>
+                            <Row name="USDC">{units(wallet.balances.usdc)}</Row>
                           </dl>
                         ) : (
                           <p>
@@ -284,26 +321,28 @@ function Dashboard({ children }: { children: ReactNode }) {
               <Nav />
             </div>
             <main key={d?.deployment ?? profile}>
-              {error || unknown ? (
-                <section className="left" id="desk-content" tabIndex={-1}>
-                  <h1>
-                    {unknown && !error ? "This link has no market" : "Can’t reach the market"}
-                  </h1>
-                  <p className="sub">
-                    {unknown && !error
-                      ? "Loan numbers only work together with the market they belong to."
-                      : "Your loans are still on Stellar, and their deadlines still apply."}
-                  </p>
-                  {error ? (
-                    <button type="button" className="again" onClick={retry}>
-                      Try again
-                    </button>
-                  ) : (
-                    <Link className="again" href="/borrow">
-                      Go to Borrow
-                    </Link>
-                  )}
-                </section>
+              {stuck ? (
+                <>
+                  <Intro
+                    title={unknown && !error ? "This link has no market" : "Can’t reach the market"}
+                    note={
+                      unknown && !error
+                        ? "Loan numbers only work together with the market they belong to."
+                        : "Your loans are still on Stellar, and their deadlines still apply."
+                    }
+                  />
+                  <Left>
+                    {error ? (
+                      <button type="button" className="again" onClick={retry}>
+                        Try again
+                      </button>
+                    ) : (
+                      <Link className="again" href="/borrow">
+                        Go to Borrow
+                      </Link>
+                    )}
+                  </Left>
+                </>
               ) : (
                 children
               )}

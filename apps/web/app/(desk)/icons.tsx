@@ -1,6 +1,13 @@
 const paths = {
-  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
+  arrow: "M4 12h16M13 5l7 7-7 7",
+  back: "M15 5l-7 7 7 7",
   check: "M4 12l5 5L20 6",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
+  down: "M6 9.5l6 6 6-6",
+  next: "M9 5l7 7-7 7",
+  lock: "M8 11V8a4 4 0 0 1 8 0v3M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z",
+  out: "M7 17L17 7M8 7h9v9",
+  slide: "M9 7l-5 5 5 5M15 7l5 5-5 5",
 }
 
 export function Icon({ name, size = 19 }: { name: keyof typeof paths; size?: number }) {
@@ -21,9 +28,9 @@ export function Icon({ name, size = 19 }: { name: keyof typeof paths; size?: num
   )
 }
 
-export function Mark() {
+export function Mark({ size = 33 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 40 40" width="33" height="33" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 40 40" width={size} height={size} fill="none" aria-hidden="true">
       <rect width="40" height="40" fill="var(--blue)" rx="11" />
       <path d="M10 9h8v14l-8 8zM20 23h12v8H12z" fill="white" />
     </svg>

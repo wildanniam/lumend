@@ -1,19 +1,12 @@
 "use client"
-import type { Terms } from "@lumend/shared"
-import { totalDue } from "@lumend/shared"
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
+import { type Terms, totalDue } from "@lumend/shared"
+import { type ReactNode, type SyntheticEvent, useEffect, useRef, useState } from "react"
+import { Slide } from "../controls"
 import type { Meta } from "../data"
+import { ease, still, vars } from "../motion"
 import { useDesk } from "./context"
+import { Icon } from "./icons"
 import { date, typed, units, valueAt } from "./numbers"
-
-const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties
 
 export function Address({ value }: { value: string }) {
   return (
@@ -27,51 +20,53 @@ export function explorer(hash: string) {
   return `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`
 }
 
-export function Label({ children, side }: { children: ReactNode; side?: ReactNode }) {
+/** Everything in the panel has the same order: the amount, what it means, then the next step. */
+export function Sheet({ end, children }: { end?: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      <div className="body">{children}</div>
+      {end && <div className="end">{end}</div>}
+    </>
+  )
+}
+
+export function Label({
+  children,
+  side,
+  done,
+}: {
+  children: ReactNode
+  side?: ReactNode
+  done?: boolean
+}) {
   return (
     <p className="lab">
-      <span>{children}</span>
+      <span>
+        {done && <Icon name="check" size={16} />}
+        {children}
+      </span>
       {side && <span>{side}</span>}
     </p>
   )
 }
 
-/** Count from the previous large amount to this one. The text always ends on the exact value. */
-function Roll({ text }: { text: string }) {
-  const node = useRef<HTMLSpanElement>(null)
-  const { rolled } = useDesk()
-  useLayoutEffect(() => {
-    const to = Number(text.replaceAll(",", ""))
-    const from = rolled.current
-    rolled.current = to
-    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const start = performance.now()
-    let frame = requestAnimationFrame(function step(now) {
-      const progress = Math.min((now - start) / 420, 1)
-      const value = Math.round(from + (to - from) * (1 - (1 - progress) ** 4))
-      if (node.current) node.current.textContent = progress < 1 ? value.toLocaleString() : text
-      if (progress < 1) frame = requestAnimationFrame(step)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [text, rolled])
-  return <span ref={node}>{text}</span>
-}
-
-export function Big({ value, unit }: { value: string; unit: string }) {
+export function Row({
+  name,
+  note,
+  children,
+}: {
+  name: ReactNode
+  note?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <p className="big" style={vars({ "--n": value.length })}>
-      <Roll text={value} />
-      <small>{unit}</small>
-    </p>
-  )
-}
-
-export function Mid({ value, unit }: { value: string; unit: string }) {
-  return (
-    <p className="mid">
-      {value}
-      <small>{unit}</small>
-    </p>
+    <div>
+      <dt>
+        {name}
+        {note && <small>{note}</small>}
+      </dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 
@@ -112,43 +107,13 @@ export function BigInput(props: AmountProps) {
   )
 }
 
-const cells = Array.from({ length: 20 }, (_, i) => i)
-// In your hand, about to return, locked, or gone to the other side.
-export type Block = "yours" | "back" | "locked" | "gone"
-
-/** Twenty blocks stand for all the XLM in a loan. */
-export function Blocks({
-  fill,
-  motion,
-}: {
-  fill: (position: number) => Block
-  motion?: "lock" | "land"
-}) {
-  return (
-    <div className="blocks" data-motion={motion} aria-hidden="true">
-      {cells.map((i) => (
-        <i key={i} data-is={fill((i + 0.5) / cells.length)} style={vars({ "--i": i })} />
-      ))}
-    </div>
-  )
-}
-
-export function Timeline({ from, to, past = 0 }: { from: string; to: string; past?: number }) {
-  return (
-    <div>
-      <div className="line" aria-hidden="true">
-        <i style={{ width: `${past * 100}%` }} />
-      </div>
-      <p className="ends">
-        <span>{from}</span>
-        <span>{to}</span>
-      </p>
-    </div>
-  )
+/** What a choice means, in one or two sentences right above its button. */
+export function Note({ children }: { children: ReactNode }) {
+  return <p className="note">{children}</p>
 }
 
 export function Foot({ children }: { children?: ReactNode }) {
-  return <p className="foot">{children}</p>
+  return children ? <p className="foot">{children}</p> : null
 }
 
 export function WalletButton({ className = "go" }: { className?: string }) {
@@ -183,6 +148,12 @@ export function Act({
   const [asked, ask] = useState(false)
   const checking = asked && wallet.status === "reviewing"
   if (!wallet.address) return quiet ? null : <WalletButton />
+  const text =
+    checking || !allowed
+      ? "Checking on Stellar"
+      : wallet.status === "pending" && !quiet
+        ? "Waiting for your last transaction"
+        : blocked
   return (
     <button
       type={run ? "button" : "submit"}
@@ -194,11 +165,8 @@ export function Act({
       }}
     >
       {(checking || !allowed) && <span className="spin" />}
-      {checking || !allowed
-        ? "Checking on Stellar"
-        : wallet.status === "pending" && !quiet
-          ? "Waiting for your last transaction"
-          : blocked || children}
+      {text || children}
+      {!text && !quiet && <Icon name="arrow" size={17} />}
     </button>
   )
 }
@@ -233,38 +201,45 @@ export function Delay({ meta, error, retry }: { meta?: Meta; error?: string; ret
   )
 }
 
-/** The picked row slides to meet the panel and becomes part of it. */
+/** Rows glide to their new places. The picked one becomes part of the panel next to it. */
 export function List({ children }: { children: ReactNode }) {
-  const tab = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const places = useRef(new Map<string, number>())
   useEffect(() => {
-    const node = tab.current
-    const list = node?.parentElement
-    if (!node || !list) return
-    function stick() {
-      const row = list?.querySelector<HTMLElement>('.row[aria-pressed="true"]')
-      if (!node) return
-      if (!row) {
-        node.hidden = true
-        return
-      }
-      // Appear in place the first time, then slide between rows.
-      if (node.hidden) node.style.transition = "none"
-      node.hidden = false
-      node.style.height = `${row.offsetHeight}px`
-      node.style.transform = `translateY(${row.offsetTop}px)`
-      void node.offsetWidth
-      node.style.transition = ""
+    const next = new Map<string, number>()
+    for (const row of box.current?.querySelectorAll<HTMLElement>("[data-key]") ?? []) {
+      const key = row.dataset.key ?? ""
+      const top = row.offsetTop
+      const moved = (places.current.get(key) ?? top) - top
+      if (moved && !still())
+        row.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], {
+          duration: 520,
+          easing: ease,
+        })
+      next.set(key, top)
     }
-    stick()
-    const watch = new ResizeObserver(stick)
-    watch.observe(list)
-    return () => watch.disconnect()
+    places.current = next
   })
   return (
-    <div className="list">
-      <div className="tab" ref={tab} hidden aria-hidden="true" />
+    <div className="list" ref={box}>
+      <Slide className="hover" over='.row:not([aria-pressed="true"])' />
+      <Slide className="tab" rest='.row[aria-pressed="true"]' />
       {children}
     </div>
+  )
+}
+
+/** More detail on request. What opens is brought into view, since the panel has its own scroll. */
+export function More({ title, children }: { title: string; children: ReactNode }) {
+  function show({ currentTarget: node }: SyntheticEvent<HTMLElement>) {
+    if (node.matches("[open]"))
+      node.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" })
+  }
+  return (
+    <details onToggle={show} onTransitionEnd={show}>
+      <summary>{title}</summary>
+      {children}
+    </details>
   )
 }
 
@@ -280,30 +255,22 @@ export function Outcomes({ terms }: { terms: Terms }) {
       : `${units(value + paid)} USDC`
   }
   return (
-    <details>
-      <summary>What if they don’t repay?</summary>
+    <More title="What if they don’t repay?">
       <p>
         An example with XLM at 0.06 USDC on the last day. The price can be higher or lower, and
         repayment isn’t guaranteed.
       </p>
       <dl>
-        <div>
-          <dt>They repay everything</dt>
-          <dd>{units(due)} USDC</dd>
-        </div>
-        <div>
-          <dt>They repay nothing, you claim {units(terms.collateral)} XLM</dt>
-          <dd>{worth(0n, terms.collateral)}</dd>
-        </div>
+        <Row name="They repay everything">{units(due)} USDC</Row>
+        <Row name={`They repay nothing, you claim ${units(terms.collateral)} XLM`}>
+          {worth(0n, terms.collateral)}
+        </Row>
         {rest < terms.collateral && (
-          <div>
-            <dt>
-              They repay {units(half)} USDC, you claim {units(rest)} XLM
-            </dt>
-            <dd>{worth(half, rest)}</dd>
-          </div>
+          <Row name={`They repay ${units(half)} USDC, you claim ${units(rest)} XLM`}>
+            {worth(half, rest)}
+          </Row>
         )}
       </dl>
-    </details>
+    </More>
   )
 }
