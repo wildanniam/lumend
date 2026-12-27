@@ -237,7 +237,7 @@ function Dashboard({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <MineProvider key={`${d?.deployment}/${wallet.address}`}>
+      <MineProvider key={d?.deployment}>
         <div className="desk" data-sheet={sheet}>
           <a className="skip" href="#desk-content">
             Skip to content
