@@ -1,6 +1,7 @@
 import {
   type Deployment,
   formatUnits,
+  isTerm,
   positionId,
   TESTNET,
   TESTNET_FEES,
@@ -24,7 +25,7 @@ const address = (value: string) => new Address(value).toScVal()
 function contractTerms(t: Terms) {
   totalDue(t)
   if (
-    ![7, 14, 30].includes(t.term) ||
+    !isTerm(t.term) ||
     t.listingSeconds < 1n ||
     t.listingSeconds > BigInt(Number.MAX_SAFE_INTEGER)
   )

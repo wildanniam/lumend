@@ -1,0 +1,116 @@
+/* Between the landing and the app. Everything is scoped, because it lies over both of them. */
+.splash {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+
+  .page {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(95% 75% at 100% 100%, #1437c2, rgb(20 55 194 / 0) 78%) var(--blue);
+  }
+  /* As wide as the arc on the panel of the app, where it ends. */
+  .days {
+    width: min(328px, 74vw);
+    transform-origin: 0 0;
+  }
+  .days svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .days path {
+    fill: white;
+    stroke: white;
+    stroke-width: 5;
+    stroke-linejoin: round;
+    opacity: var(--light);
+    /* The days fill up once. While the app is still loading, a shadow keeps passing over them. */
+    animation:
+      splash-show 0.3s 0.4s backwards,
+      splash-day 0.4s calc(520ms + var(--i) * 25ms) backwards,
+      splash-wait 2s calc(1900ms + var(--i) * 40ms) infinite;
+  }
+  .page p {
+    position: absolute;
+    top: calc(50% + 124px);
+    font-size: 16px;
+    letter-spacing: -0.012em;
+    color: #dde6ff;
+    transition: opacity 0.2s;
+    /* Only a slow start needs an explanation. */
+    animation: splash-show 0.5s 2.6s backwards;
+  }
+  .mark {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin-top: 72px;
+    overflow: visible;
+    transform-origin: 0 0;
+  }
+  .mark rect {
+    fill: white;
+    transform-origin: 50% 50%;
+    transition: fill 0.3s;
+    animation: splash-mark 0.5s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .mark path {
+    --from: 0, -14px;
+    fill: var(--blue);
+    transition: fill 0.3s;
+    animation: splash-piece 0.4s 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .mark path + path {
+    --from: 16px, 0;
+    animation-delay: 0.48s;
+  }
+  &[data-away] {
+    pointer-events: none;
+  }
+  &[data-away] .mark rect {
+    fill: var(--blue);
+  }
+  &[data-away] .mark path {
+    fill: white;
+  }
+  &[data-away] p {
+    opacity: 0;
+  }
+}
+
+@keyframes splash-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes splash-day {
+  from {
+    opacity: 0.14;
+  }
+}
+@keyframes splash-wait {
+  14% {
+    opacity: 0.14;
+  }
+  40% {
+    opacity: var(--light);
+  }
+}
+@keyframes splash-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes splash-piece {
+  from {
+    opacity: 0;
+    transform: translate(var(--from));
+  }
+}

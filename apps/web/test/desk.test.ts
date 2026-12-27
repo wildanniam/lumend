@@ -3,17 +3,22 @@ import { test } from "node:test"
 import { type Position, type Terms, parseUnits as u } from "@lumend/shared"
 import {
   amount,
+  clock,
   duration,
-  nextAction,
+  near,
   percentage,
   preview,
+  share,
   side,
   state,
+  story,
+  task,
   timeLeft,
+  typed,
   units,
   valueAt,
 } from "../app/(desk)/numbers"
-import { positionView } from "../app/data"
+import { type PositionView, positionView } from "../app/data"
 
 const terms: Terms = {
   principal: u("80"),
@@ -83,6 +88,8 @@ test("The illustration explicitly distinguishes one term and the value of the re
   assert.equal(percentage(0n, 10001n), "0%")
   assert.equal(duration("Standard", 30), "30 days")
   assert.equal(duration("Accelerated", 7), "7 minutes")
+  assert.equal(duration("Standard", 1), "1 day")
+  assert.equal(duration("Accelerated", 1), "1 minute")
   assert.equal(valueAt(terms.collateral, u("0.06")), u("60"))
   assert.equal((valueAt(terms.collateral - loan.released, u("0.06")) ?? 0n) + loan.paid, u("71"))
 })
@@ -93,19 +100,22 @@ test("Only the ledger decides when a borrower stops repaying, while lender claim
   const at = positionView(id, loan, 102, 2592002)
   assert.equal(before.id, id)
   assert.equal(state(before), "Active")
-  assert.equal(nextAction(before, "A"), "Repay 41 USDC")
-  assert.equal(nextAction(before, "B"), "Withdraw 41 USDC")
+  const title = (p: PositionView, account: string, now: number) =>
+    task(p, account, now, "Standard").title
+  assert.equal(title(before, "A", 2592001), "Repay 41 USDC")
+  assert.equal(title(before, "B", 2592001), "Withdraw 41 USDC")
   assert.equal(timeLeft(at.dueAt ?? "", 2592002), "Ended")
-  assert.equal(nextAction(at, "A"), "View details")
-  assert.equal(nextAction(at, "B"), "Claim 500 XLM")
+  assert.equal(title(at, "A", 2592002), "500 XLM not returned")
+  assert.equal(task(at, "A", 2592002, "Standard").turn, undefined)
+  assert.equal(title(at, "B", 2592002), "Claim 500 XLM")
   assert.equal(at.rights.withdraw, true)
   const after = positionView(id, { ...loan, claimedXlm: u("500") }, 103, 2592003)
-  assert.equal(nextAction(after, "B"), "Withdraw 41 USDC")
+  assert.equal(title(after, "B", 2592003), "Withdraw 41 USDC")
   assert.equal(after.rights.claim, false)
   assert.equal(state(after), "Collateral claimed")
   const unresolved = positionView(id, loan, 103, 2592003, true)
   assert.equal(state(unresolved), "Unavailable")
-  assert.equal(nextAction(unresolved, "B"), "Recheck")
+  assert.equal(task(unresolved, "B", 2592003, "Standard").turn, undefined)
 })
 
 test("Maker rights follow the listing, never the wallet's global role", () => {
@@ -123,9 +133,62 @@ test("Maker rights follow the listing, never the wallet's global role", () => {
   assert.equal(side(request, "A"), null)
   assert.equal(side(request, "B"), "Borrower")
   assert.equal(side(offer, "B"), "Lender")
-  assert.equal(nextAction(offer, "B"), "Manage listing")
+  assert.equal(task(offer, "B", 86400, "Standard").title, "Lend 80 USDC")
+  assert.equal(task(offer, "B", 86400, "Standard").when, "1 second left")
   const expired = positionView("1", listing, 101, 86401)
   assert.equal(state(expired), "Expired")
-  assert.equal(nextAction(expired, "B"), "Refund deposit")
-  assert.equal(nextAction(expired, "A"), "View details")
+  assert.equal(task(expired, "B", 86401, "Standard").title, "Take back 80 USDC")
+  assert.equal(task(expired, "B", 86401, "Standard").note, "No one took it")
+})
+
+test("Typing keeps a decimal comma, drops pasted separators and refuses anything else", () => {
+  assert.equal(typed("20,", "20"), "20.")
+  assert.equal(typed("20.5", "20."), "20.5")
+  assert.equal(typed("1,000.50", ""), "1000.50")
+  assert.equal(typed(".", ""), "0.")
+  for (const value of ["1.2.", "1e", "-1", "0.12345678"]) assert.equal(typed(value, "1"), "1")
+  assert.equal(amount("20."), u("20"))
+})
+
+test("Derived XLM never rounds up", () => {
+  assert.equal(near(u("253.0199999")), "253.01")
+  assert.equal(near(3n), "0.0000003")
+})
+
+test("A receipt shows recorded amounts and leaves them out across a history gap", () => {
+  const view = positionView("1", loan, 101, 2592001)
+  const event = {
+    ...{ id: "1", actor: "A", positionId: "1", revision: "3", timestamp: 3, txHash: "", ledger: 1 },
+    action: "repay",
+    position: view,
+    previous: { ...view, paid: String(u("20.5")), released: String(u("250")) },
+  }
+  assert.deepEqual(story(event, "A"), ["Repaid 20.50 USDC", "250 XLM came back"])
+  assert.deepEqual(story(event, "B"), ["Received 20.50 USDC", "250 XLM returned"])
+  assert.deepEqual(story({ ...event, previous: null }, "A"), ["Repaid USDC", "XLM came back"])
+})
+
+test("The ruler counts the whole term before a loan starts and only the time left after that", () => {
+  assert.deepEqual(clock("Standard", 14), { term: 14, left: 14, label: "14 days" })
+  const due = 30n * 86400n
+  const left = (seconds: number) => clock("Standard", 30, due, Number(due) - seconds)
+  assert.deepEqual(left(18 * 86400), { term: 30, left: 18, label: "18 days left" })
+  // The last hours keep one day on the ruler. Nothing is left once the deadline has passed.
+  assert.deepEqual(left(7200), { term: 30, left: 1, label: "2 hours left" })
+  assert.deepEqual(left(0), { term: 30, left: 0, label: "Ended" })
+  assert.equal(clock("Standard", 30, due, null).label, "Time unknown")
+  assert.deepEqual(clock("Accelerated", 7, 420n, 0), { term: 7, left: 7, label: "7 minutes left" })
+  // A short loan counts in smaller parts. One minute has twelve, a ledger each.
+  assert.deepEqual(clock("Accelerated", 1), { term: 12, left: 12, label: "1 minute" })
+  assert.deepEqual(clock("Accelerated", 1, 60n, 30), {
+    term: 12,
+    left: 6,
+    label: "30 seconds left",
+  })
+  assert.deepEqual(clock("Standard", 45, 45n * 86400n, 0), {
+    term: 45,
+    left: 45,
+    label: "45 days left",
+  })
+  assert.equal(share(u("250"), terms), 0.25)
 })

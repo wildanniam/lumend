@@ -1,7 +1,7 @@
 mod common;
 
 use common::{Fixture, Line, UNIT, assert_auth, terms};
-use lumend::{Error, Kind, Lumend, LumendClient, Profile, Terms};
+use lumend::{Error, Kind, Lumend, LumendClient, MAX_TERM, Profile, Terms};
 use soroban_sdk::{ConstructorArgs, IntoVal, Symbol, Val, symbol_short, testutils::Ledger as _};
 
 fn balances(f: &Fixture) -> [[i128; 2]; 4] {
@@ -117,7 +117,7 @@ fn two_instances_use_local_ids_and_scale_only_the_deadline() {
         assert_eq!(config.xlm, f.xlm);
         assert_eq!(config.usdc, f.usdc);
         assert_eq!(client.last_id(), 0);
-        for term in [7, 14, 30] {
+        for term in [1, 20, 90, MAX_TERM] {
             let t = Terms { term, ..terms() };
             let request = client.post_request(&f.borrower, &t);
             let offer = client.fund_offer(&f.lender, &t);
@@ -134,7 +134,7 @@ fn two_instances_use_local_ids_and_scale_only_the_deadline() {
                 );
             }
         }
-        assert_eq!(client.last_id(), 6);
+        assert_eq!(client.last_id(), 8);
     }
     let accelerated = b.get_position(&1);
     assert_eq!(a.get_position(&1).accepted_at, accelerated.accepted_at);
@@ -204,7 +204,9 @@ fn both_sides_reject_invalid_economics_windows_and_terms_before_taking_funds() {
             };
             reject(bad, Error::InvalidAmount);
         }
-        reject(Terms { term: 10, ..t }, Error::InvalidTerm);
+        for term in [0, MAX_TERM + 1] {
+            reject(Terms { term, ..t }, Error::InvalidTerm);
+        }
         for listing_seconds in [0, u64::MAX] {
             reject(
                 Terms {

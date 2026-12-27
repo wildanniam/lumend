@@ -32,15 +32,17 @@ const indexed = {
   nextCursor: null,
 }
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).first()
-const seen = (page: Page, text: string) => page.getByText(text).first().waitFor()
+const seen = (page: Page, text: string) =>
+  page.getByText(text).filter({ visible: true }).first().waitFor()
 async function review(page: Page) {
-  await seen(page, "Contract read")
+  await seen(page, "Read directly from Stellar")
+  await button(page, "Repay").click()
   await button(page, "50%").click()
-  await button(page, "Review repayment").click()
+  await button(page, "Repay 4.10 USDC").click()
   await button(page, "Confirm in wallet").waitFor()
-  const dialog = await page.getByRole("dialog").innerText()
-  assert.match(dialog, /4\.10 USDC · Your wallet/)
-  assert.match(dialog, /50 XLM · Lumend escrow/)
+  const panel = await page.getByRole("complementary", { name: "Details" }).innerText()
+  assert.match(panel, /You send to the Lumend contract\s+4\.10 USDC/)
+  assert.match(panel, /You receive\s+50 XLM/)
 }
 
 const browser = await chromium.launch({
@@ -121,30 +123,85 @@ try {
 
   const first = await ctx.newPage()
   const second = await ctx.newPage()
+  // Browsing and experimenting must work without a wallet request or signature.
+  await first.goto(origin)
+  await first.getByRole("link", { name: "Try a price drop" }).click()
+  await first.waitForURL(`${origin}/#loan`)
+  await button(first, "−50%").click()
+  assert.equal(await button(first, "−50%").getAttribute("aria-pressed"), "true")
+  const day = first.getByRole("slider", { name: "Day of the loan" })
+  await day.press("End")
+  const half = "Day 30, $0.050 per XLM, 1,000 XLM still locked"
+  await first.locator(`[aria-valuetext="${half}"]`).waitFor()
+  const repaid = first.getByRole("slider", { name: "Amount repaid" })
+  await repaid.press("Home")
+  await repaid.press("ArrowRight")
+  assert.equal(await repaid.getAttribute("aria-valuetext"), "4.10 USDC repaid, 50 XLM back")
+  await repaid.press("End")
+  assert.equal(await repaid.getAttribute("aria-valuetext"), "82 USDC repaid, 1,000 XLM back")
+  await button(first, "Lend").click()
+  await seen(first, "Earn fixed interest.")
+  await seen(first, "Locked for you")
+  await button(first, "Step 4, Day 30").click()
+  await button(first, "Not paid").click()
+  await seen(first, "The lender can claim what’s left.")
+  assert.equal(
+    await first.locator('a[href^="https://stellar.expert/explorer/testnet/tx/"]').count(),
+    10,
+  )
+  await first.getByRole("link", { name: "Launch app" }).first().click()
+  await first.waitForURL(`${origin}/borrow`)
+  await first.goBack()
+  await first.waitForURL(`${origin}/#loan`)
+  await day.waitFor()
+  await first.emulateMedia({ reducedMotion: "reduce" })
+  const backToTop = first.getByRole("link", { name: "Back to top" })
+  for (let visit = 0; visit < 2; visit++) {
+    // The page covers the footer until the end. Focus brings it into view.
+    await backToTop.focus()
+    await backToTop.click()
+    await first.waitForFunction(() => window.scrollY === 0)
+  }
+  await first.emulateMedia({ reducedMotion: "no-preference" })
+  await first.getByRole("link", { name: "Launch app" }).first().click()
+  await first.getByRole("textbox", { name: "Amount in USDC" }).first().pressSequentially("20,5")
+  await seen(first, "No one is offering USDC right now.")
+  assert.equal(await first.locator("#amount").inputValue(), "20.5")
+  await first.getByRole("navigation").getByRole("link", { name: "My activity" }).click()
+  await seen(first, "This is an example. Nothing is sent.")
+  await button(first, "25%").click()
+  assert.equal(await first.getByRole("textbox", { name: "Payment in USDC" }).inputValue(), "20.50")
+  await seen(first, "750 XLM stays locked")
+  const payment = first.getByRole("slider", { name: "Payment" })
+  await payment.press("ArrowRight")
+  assert.match((await payment.getAttribute("aria-valuetext")) ?? "", /24\.60 USDC, 300 XLM back/)
+  assert.equal(signs, 0)
+  assert.equal(sends, 0)
+  console.log("PASS · landing, dashboard pages and example repayment without signing")
   await first.goto(url)
   await button(first, "Connect wallet").click()
   await review(first)
   await second.goto(url)
   await review(second)
   await button(first, "Confirm in wallet").click()
-  await seen(first, "Waiting for wallet")
+  await seen(first, "Waiting for your wallet")
   await button(second, "Confirm in wallet").click()
   await seen(second, "other tab")
   approval.resolve()
-  const pending = "Checking the saved transaction hash"
+  const pending = "Your payment is being confirmed"
   await Promise.all([seen(first, pending), seen(second, pending)])
   await first.reload()
   await seen(first, pending)
-  await seen(first, "Contract read")
   const stored = () => first.evaluate((k) => localStorage.getItem(k), key)
   assert.equal(JSON.parse((await stored()) ?? "null")?.hash, txHash)
-  assert.ok(await button(first, "Review repayment").isDisabled())
+  // Nothing can be signed again while the outcome is unknown.
+  assert.equal(await first.getByRole("button", { name: /Repay|Confirm in wallet/ }).count(), 0)
   confirmed = true
   for (const page of [first, second]) {
-    await seen(page, "Confirmed on Stellar Testnet")
-    await seen(page, "Already released")
-    await seen(page, "15.90 USDC")
-    assert.match(await page.locator("main").innerText(), /Already released\s+50 XLM/)
+    await seen(page, "Your payment is confirmed on Stellar.")
+    const panel = await page.getByRole("complementary", { name: "Details" }).innerText()
+    assert.match(panel, /Still locked\s+50\s*XLM/)
+    assert.match(panel, /Left to repay\s+4\.10\s*USDC/)
   }
   assert.equal(await stored(), null)
   assert.deepEqual({ signs, sends, errors }, { signs: 1, sends: 1, errors: [] })

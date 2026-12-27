@@ -52,7 +52,7 @@ Before signing, the app SHALL show the account, network, profile, outgoing and i
 
 #### Scenario: Explicit short-term warning
 
-- **GIVEN** Standard offers 7, 14 or 30 days and Accelerated offers 7, 14 or 30 minutes
+- **GIVEN** Standard counts a term in days and Accelerated counts it in minutes
 - **WHEN** a maker or taker reviews an Accelerated request for 8 USDC with 0.20 USDC interest and term 7
 - **THEN** the app identifies the Testnet demo and warns that the borrower has only 7 minutes from funding, even if offline. It shows 2.5% for that term and 8.20 USDC due, with no annualized return. The 24-hour default listing lifetime is unchanged.
 

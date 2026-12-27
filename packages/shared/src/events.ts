@@ -1,4 +1,4 @@
-import { type Position, type PositionChanged, roles, totalDue } from "@lumend/shared"
+import { isTerm, type Position, type PositionChanged, roles, totalDue } from "@lumend/shared"
 import { scValToNative, type xdr } from "@stellar/stellar-sdk"
 import type { Api } from "@stellar/stellar-sdk/rpc"
 
@@ -41,7 +41,7 @@ export function decodePosition(value: xdr.ScVal): Position {
   const kind = read(side.value[0], "scvSymbol")
   if (kind !== "Request" && kind !== "Offer") throw new TypeError("Invalid listing side")
   const term = read(t("term"), "scvU32")
-  if (term !== 7 && term !== 14 && term !== 30) throw new TypeError("Invalid loan term")
+  if (!isTerm(term)) throw new TypeError("Invalid loan term")
 
   const result: Position = {
     revision: read(p("revision"), "scvU64"),

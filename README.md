@@ -4,7 +4,7 @@ Liquidation-free lending on Stellar
 
 [Open Lumend on Stellar Testnet](https://lumend-tau.vercel.app) or [inspect two settled loans without a wallet](docs/testnet-rehearsal.md#verified-on-21-december-2026). A price drop cannot trigger liquidation. After the deadline the lender can claim the unreleased collateral.
 
-From **/**, try the illustrative 30-day loan. Choose **Launch App** to open **/app** and preview collateral release or browse both sides of the market. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
+From **/**, try the illustrative 30-day loan. Choose **Launch App** to browse offers on **Borrow** and requests on **Lend**. **My activity** lists what each loan needs from you, and has an example repayment to try first. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
 
 ## Run locally
 
@@ -27,11 +27,11 @@ If you use another Node manager, select the version in `.nvmrc` in place of `nvm
 
 `pnpm check:rust` exercises the contract with local Stellar Asset Contracts and simulated classic accounts. Then run `pnpm build:wasm && pnpm check:abi` to run the Wasm-only tests, generate temporary TypeScript bindings and compare the emitted events with position reads. The full `pnpm check` runs both stages.
 
-The same Wasm supports Standard (7, 14 or 30 days) and Accelerated (7, 14 or 30 minutes). Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
+The same Wasm supports Standard, which counts a loan in days, and Accelerated, which counts it in minutes. Both take any whole term from 1 to 3,650. Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
 
 ## Use the marketplace
 
-Select Standard (days) or Accelerated (minutes). The posting window defaults to 24 hours on both. Posting locks the maker's asset. A counterparty can start the loan while the maker is offline. Review the fixed interest, fee, release and deadline before signing. A price drop cannot trigger a sale. At maturity the lender can claim any remaining XLM and withdraw repayments separately. Loss is possible.
+Select loans in days (Standard) or demo loans in minutes (Accelerated) from the **Stellar Testnet** menu. The posting window defaults to 24 hours on both. Posting locks the maker's asset. A counterparty can start the loan while the maker is offline. Review the fixed interest, fee, release and deadline before signing. A price drop cannot trigger a sale. At maturity the lender can claim any remaining XLM and withdraw repayments separately. Loss is possible.
 
 To sign, use localhost or HTTPS and a browser with Web Locks. After an interrupted submission reconnect the same wallet and profile to check the saved hash. Check the receipt before starting a new review. Never clear pending transaction data to force a retry.
 

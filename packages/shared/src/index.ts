@@ -44,10 +44,12 @@ export function positionId(value: unknown): string {
 
 export const secondsPerUnit = { Standard: 86_400, Accelerated: 60 } as const
 export type Profile = keyof typeof secondsPerUnit
-export type Term = 7 | 14 | 30
+/** Whole days, or minutes for a demo loan. The cap matches the contract and stops typing mistakes. */
+export const MAX_TERM = 3650
+export const isTerm = (term: number) => Number.isInteger(term) && term >= 1 && term <= MAX_TERM
 
-export function durationSeconds(profile: Profile, term: Term): number {
-  if (!Object.hasOwn(secondsPerUnit, profile) || ![7, 14, 30].includes(term)) {
+export function durationSeconds(profile: Profile, term: number): number {
+  if (!Object.hasOwn(secondsPerUnit, profile) || !isTerm(term)) {
     throw new RangeError("Unsupported profile or term")
   }
   return term * secondsPerUnit[profile]
@@ -99,7 +101,7 @@ export type Terms = {
   principal: bigint
   interest: bigint
   collateral: bigint
-  term: Term
+  term: number
   listingSeconds: bigint
 }
 

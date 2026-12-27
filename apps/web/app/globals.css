@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --blue: #2748ed;
-  --ink: #101831;
-  --muted: #57627a;
+  --blue: #2453f4;
+  --ink: #101629;
+  --muted: #56637b;
 }
 
 body {
   color: var(--ink);
-  background: #f5f7fb;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #f5f7fc;
+  font-family: var(--font-sans-lumend), Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -20,4 +20,26 @@ select:enabled {
 :focus-visible {
   outline: 3px solid #7193ff;
   outline-offset: 3px;
+}
+
+@keyframes open-panel {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: Respect reduced motion across all interactive components. */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Override component-specific hover transitions. */
+    transition: none !important;
+  }
 }

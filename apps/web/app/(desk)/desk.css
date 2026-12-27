@@ -1,1075 +1,1749 @@
-.desk-loading {
-  margin: 10vh auto;
-  text-align: center;
-}
 .desk {
-  --line: #e0e5ef;
-  --soft: #f3f6fc;
-  --accent: #1d48dc;
-  --heading: #101b36;
-  --quiet: #596781;
-  --good: #087352;
-  --round: 19px;
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  min-height: 100svh;
-  letter-spacing: -0.018em;
-  font-size: 15px;
-  line-height: 1.48;
-  color: var(--heading);
-  font-variant-numeric: tabular-nums;
+  --ink: #0c1330;
+  --soft: #4a5775;
+  --page: #f3f6fe;
+  --pale: #e4ebfe;
+  --line: #dae3f8;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Everything on a page hangs on two lines: the left and the right edge of --wide. */
+  --wide: min(1180px, 100% - 104px);
+  --card: 384px;
+  --gap: 40px;
+  --edge: 28px;
+  /* The first line of a list is as high as the space above the row that joins the panel. */
+  --cap: 46px;
+  --title: clamp(36px, 3.3vw, 46px);
+  /* What is written on the blue panel. */
+  --on: white;
+  --dim: #dde6ff;
+  --rule: rgb(255 255 255 / 0.22);
+  --veil: rgb(255 255 255 / 0.13);
+  --go: white;
+  --go-on: #1c49e4;
+  --go-hover: #e6edff;
 
-  & :is(h1, h2, h3, strong, b) {
-    font-weight: 600;
+  min-height: 100svh;
+  background: white;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: -0.011em;
+  /* Keep the outer margin inside, so the page is never taller than its frame. */
+  display: flow-root;
+  /* A page that comes in from the side must not make a phone zoom out. */
+  overflow-x: clip;
+  interpolate-size: allow-keywords;
+
+  & :is(button, a, input, summary) {
+    letter-spacing: inherit;
   }
-  & :is(h1, h2, h3) {
-    line-height: 1.16;
-    letter-spacing: -0.04em;
+  & button {
+    text-align: inherit;
   }
-  & h1 {
-    font-size: clamp(30px, 3.1vw, 39px);
+  & :disabled {
+    cursor: default;
   }
-  & h2 {
-    font-size: 23px;
-  }
-  & h3 {
-    font-size: 18px;
-  }
-  & :is(p, small) {
-    color: var(--quiet);
-    font-size: 14px;
-    line-height: 1.55;
+  & code {
+    font: inherit;
   }
   & svg {
     flex: none;
   }
-  & :is(input, select) {
-    font: inherit;
-    letter-spacing: inherit;
+  & [tabindex="-1"]:focus {
+    outline: none;
   }
-  & :disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  & button,
-  & a {
-    transition:
-      background 0.14s,
-      color 0.14s,
-      border-color 0.14s;
-  }
-  .rail {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100svh;
-    display: flex;
-    flex-direction: column;
+  .skip {
+    position: fixed;
+    z-index: 40;
+    top: 8px;
+    left: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
     background: white;
-    border-right: 1px solid var(--line);
-    padding: 0 18px 28px;
+    transform: translateY(-160%);
   }
-  .rail .wordmark {
+  .skip:focus {
+    transform: none;
+  }
+
+  /* One frame on every page. The list scrolls inside it and the panel stays. */
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 100%;
+    height: calc(100svh - 24px);
+    min-height: 640px;
+    margin: 12px;
+    border-radius: 28px;
+    overflow: clip;
+    background: var(--page);
+  }
+  .top {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: var(--wide);
+    height: clamp(60px, 9.3svh, 76px);
+    margin: 0 auto;
+  }
+  .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-left: 14px;
-    min-height: 86px;
-    font-weight: 650;
-    font-size: 26px;
-    letter-spacing: -0.063em;
-  }
-  .rail nav,
-  .rail-bottom {
-    display: grid;
-    gap: 5px;
-  }
-  .rail nav {
-    margin-top: 33px;
-  }
-  .rail-bottom {
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .rail :where(nav) a,
-  .rail-bottom a {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    color: var(--quiet);
-    font-weight: 500;
-    padding: 13px 15px;
-    border-radius: 10px;
-  }
-  .rail-bottom a {
-    font-size: 14px;
-    padding-block: 9px;
-  }
-  .rail a:where(:not(.wordmark):hover) {
-    background: #f4f7fd;
-    color: var(--heading);
-  }
-  .rail :where(nav) a[aria-current] {
-    background: #e9efff;
-    color: var(--accent);
     font-weight: 600;
+    font-size: 19px;
+    letter-spacing: -0.03em;
   }
-  .deskbar,
-  .content {
-    width: min(91%, 1080px);
-    margin: auto;
-  }
-  .deskbar {
-    min-height: 86px;
+  .acct {
     display: flex;
-    align-items: center;
-    gap: 22px;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
   }
-  .network-name {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--quiet);
-    margin-right: auto;
-  }
-  .skip-actions {
-    position: fixed;
-    top: 8px;
-    left: 8px;
-    z-index: 10;
-    background: white;
-    border-radius: 8px;
-    padding: 10px 14px;
-    transform: translateY(-150%);
-  }
-  .skip-actions:focus {
-    transform: none;
-  }
-  .mobile-tools {
-    display: none;
-  }
-  .status-dot.offline {
-    background: var(--quiet);
-    box-shadow: 0 0 0 4px #59678114;
-  }
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #0e966c;
-    box-shadow: 0 0 0 4px #0e966c14;
-  }
-  .select-profile,
-  .account {
+  .holder {
     position: relative;
   }
-  .select-profile select {
-    appearance: none;
-    font-weight: 500;
-    padding: 9px 21px 9px 0;
-  }
-  .select-profile svg {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-  .account-menu {
-    position: absolute;
-    z-index: 1;
-    right: 0;
-    top: calc(100% + 8px);
-    width: min(303px, 88vw);
-    padding: 18px;
-    box-shadow: 0 10px 44px #0c19411c;
-  }
-  .account-menu .figures {
-    margin: 12px 0;
-  }
-  .mono {
-    font:
-      12px / 1.5 ui-monospace,
-      monospace;
-    overflow-wrap: anywhere;
-  }
-  .identifier {
-    font-size: 0.92em;
-  }
-  .content {
-    padding: 35px 0 60px;
-  }
-  .page-intro {
-    margin-bottom: 26px;
-  }
-  .page-intro p {
-    margin-top: 6px;
-    font-size: 16px;
-  }
-  .btn,
-  .link {
-    display: inline-flex;
+  .net,
+  .wallet {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 9px;
-    font-weight: 550;
-    line-height: 1.3;
-  }
-  .link {
-    color: var(--accent);
-    font-size: 14px;
     gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+    transition:
+      background 0.2s,
+      transform 0.2s;
   }
-  .link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .net:where(:hover, [aria-expanded="true"]) {
+    background: var(--pale);
   }
-  .btn {
-    background: white;
-    border: 1px solid #d8dfea;
-    border-radius: 10px;
-    padding: 10px 17px;
-    min-height: 43px;
-  }
-  .btn:where(:enabled:hover) {
-    background: #f2f5fd;
-  }
-  .solid {
-    background: var(--blue);
-    border-color: transparent;
+  .wallet {
+    padding: 0 16px;
+    background: var(--ink);
     color: white;
   }
-  .solid:where(:enabled:hover) {
-    background: #1539d5;
+  .wallet:where(:enabled:hover) {
+    background: #232c52;
   }
-  .wide {
-    width: 100%;
-    margin-top: 14px;
+  .wallet:where(:enabled:active) {
+    transform: scale(0.97);
   }
-  .card,
-  .paths a {
+  .holder .wallet {
+    padding: 0 12px 0 14px;
     background: white;
-    box-shadow: 0 2px 4px #0b245804;
-    border: 1px solid var(--line);
-    border-radius: var(--round);
+    color: var(--ink);
   }
-  .pad {
-    padding: clamp(20px, 2.2vw, 30px);
+  .holder .wallet:where(:enabled:hover, [aria-expanded="true"]) {
+    background: var(--pale);
   }
-  .example {
+
+  /* The menu hangs from the white page above the frame, exactly in the middle. */
+  .notch {
+    position: absolute;
+    z-index: 7;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 8px 8px;
+    border-radius: 0 0 20px 20px;
+    background: white;
+  }
+  .notch::before,
+  .notch::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 20px;
+    height: 20px;
+  }
+  .notch::before {
+    right: calc(100% - 0.5px);
+    background: radial-gradient(circle at 0 100%, transparent 19.5px, white 20px);
+  }
+  .notch::after {
+    left: calc(100% - 0.5px);
+    background: radial-gradient(circle at 100% 100%, transparent 19.5px, white 20px);
+  }
+  & nav {
+    position: relative;
+    display: flex;
+    gap: 2px;
+  }
+  .here {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 12px;
+    background: #e9effe;
+    transition:
+      translate 0.5s var(--out),
+      width 0.5s var(--out);
+  }
+  & nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: #33405f;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  & nav a:where(:hover, [aria-current="page"]) {
+    color: var(--ink);
+  }
+  & sup {
+    top: 0;
+    min-width: 19px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: white;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 19px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  /* Two rows: what this page is about, then the list next to the panel. */
+  & main {
     display: grid;
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-    align-items: stretch;
+    grid-template: auto minmax(0, 560px) / minmax(0, 1fr) var(--card);
+    align-content: center;
+    row-gap: clamp(4px, 1.3svh, 10px);
+    width: var(--wide);
+    margin: 0 auto;
+    padding: clamp(10px, 4.4svh, 48px) 0 clamp(18px, 5.4svh, 56px);
   }
-  .release-art {
+  /* The height of a one-line headline and its switch, also while the page opens. */
+  .intro {
+    grid-column: 1 / -1;
+    min-height: calc(var(--title) * 1.14 + clamp(6px, 1.8svh, 14px) + 38px);
+  }
+  /* The switch and a short note share one line, so the panel starts at the same height everywhere. */
+  .under {
+    display: flex;
+    align-items: center;
+    gap: 6px 22px;
+    min-height: 38px;
+    margin-top: clamp(6px, 1.8svh, 14px);
+  }
+  .outside {
+    display: none;
+  }
+  & h1 {
+    font-weight: 480;
+    min-height: 1.14em;
+    font-size: var(--title);
+    line-height: 1.12;
+    letter-spacing: -0.047em;
+    text-wrap: balance;
+  }
+  .sub {
+    max-width: 62ch;
+    font-size: 17px;
+    color: var(--soft);
+    text-wrap: balance;
+  }
+  .opening {
+    color: var(--soft);
+  }
+  .back {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-right: 14px;
+    border-radius: 12px;
+    background: white;
+    color: var(--blue);
+    vertical-align: 4px;
+    transition: background 0.2s;
+  }
+  .back:where(:hover) {
+    background: var(--pale);
+  }
+  .back svg {
+    transition: transform 0.45s var(--out);
+  }
+  .back:where(:hover) svg {
+    transform: translateX(-3px);
+  }
+  /* The hidden copy of the value gives the input exactly the width of its digits. */
+  .sized {
+    display: inline-grid;
+  }
+  .sized::after {
+    content: attr(data-value);
+    grid-area: 1 / 1;
+    visibility: hidden;
+    white-space: pre;
+  }
+  .sized input {
+    grid-area: 1 / 1;
+    width: 0;
+    min-width: calc(100% + 0.1em);
+    height: 1.12em;
+    outline: 0;
+    font-weight: inherit;
+  }
+  .fill {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    margin: 0 0.04em;
+    padding: 0 0.2em;
+    border-radius: 0.27em;
+    background: white;
+    color: var(--blue);
+    cursor: text;
+    box-shadow:
+      inset 0 0 0 1.5px #c4d2fb,
+      0 0 0 0 rgb(36 83 244 / 0);
+    transition: box-shadow 0.25s;
+  }
+  .fill:where(:hover) {
+    box-shadow:
+      inset 0 0 0 1.5px #7f9cf8,
+      0 0 0 0 rgb(36 83 244 / 0);
+  }
+  .fill:where(:focus-within) {
+    box-shadow:
+      inset 0 0 0 2px var(--blue),
+      0 0 0 5px rgb(36 83 244 / 0.14);
+  }
+  .fill input::placeholder {
+    color: #6a88f1;
+  }
+  /* A caret that waits where the real one appears, until someone clicks. It takes no room. */
+  .fill:has(input:placeholder-shown):not(:focus-within)::before {
+    content: "";
+    align-self: center;
+    width: 2px;
+    height: 0.72em;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--blue);
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  .pick {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--pale);
+    color: var(--soft);
+    font-size: 15px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .pick button,
+  .ink span {
+    flex: 1 1 auto;
+    height: 38px;
+    padding: 0 8px;
+    border-radius: 10px;
+    line-height: 38px;
+    text-align: center;
+  }
+  .pick button {
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .pick button:where(:enabled:hover) {
+    background: rgb(36 83 244 / 0.09);
+    color: var(--ink);
+  }
+  .pick .ink {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    padding: 4px;
+    border-radius: inherit;
+    background: var(--blue);
+    color: white;
+    pointer-events: none;
+    clip-path: inset(4px var(--right, 100%) 4px var(--left, 0px) round 10px);
+    transition:
+      clip-path 0.55s var(--out),
+      opacity 0.2s;
+  }
+  .pick .ink:where([data-off="true"]) {
+    opacity: 0;
+  }
+  .pick[data-still="true"] .ink {
+    transition: none;
+  }
+  .ink span::before {
+    content: attr(data-name);
+  }
+  /* Above a list the switch is plain. Its first word lines up with the headline. */
+  .under .pick {
+    gap: 2px;
+    margin-left: -16px;
+    padding: 0;
+    background: none;
+  }
+  .under .pick :is(button, .ink span) {
+    padding: 0 16px;
+    border-radius: 11px;
+  }
+  .under .pick .ink {
+    gap: 2px;
+    padding: 0;
+    background: white;
+    color: #1c49e4;
+    clip-path: inset(0 var(--right, 100%) 0 var(--left, 0px) round 11px);
+  }
+
+  /* Left: find it. The list starts and ends level with the panel, and fades outside of that. */
+  .left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: -18px 0 -22px -20px;
+    padding: 18px 0 22px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 22px), transparent);
+  }
+  .left > :not(.list) {
+    margin-inline: 20px var(--gap);
+  }
+  .list {
+    position: relative;
+    flex: none;
+  }
+  & :is(.cols, .row) {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr 1.2fr 0.8fr;
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+    padding: 0 var(--gap) 0 20px;
+  }
+  .row:where(:has(.q)) {
+    grid-template-columns: 1.35fr 1fr 1.1fr;
+  }
+  .row.two {
+    grid-template-columns: 1fr 1.6fr;
+  }
+  .cols {
+    height: var(--cap);
+    font-size: 14.5px;
+    color: var(--soft);
+  }
+  .cols button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.2s;
+  }
+  .cols svg {
+    opacity: 0;
+    transform: translateY(-3px);
+    transition:
+      opacity 0.2s,
+      transform 0.3s var(--out);
+  }
+  .cols button:where(:hover, [aria-pressed="true"]) {
+    color: var(--ink);
+  }
+  .cols :where([aria-pressed="true"]) svg {
+    opacity: 1;
+    transform: none;
+  }
+  .row {
+    position: relative;
+    z-index: 1;
+    min-height: round(clamp(46px, 7svh, 56px), 1px);
+    transition: color 0.12s;
+  }
+  .row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: var(--gap);
+    height: 1px;
+    background: var(--line);
+    transition: opacity 0.3s;
+  }
+  .row b {
+    font-weight: 560;
+    font-size: 19px;
+    letter-spacing: -0.032em;
+  }
+  .row small {
+    margin-left: 7px;
+    font-size: 14.5px;
+  }
+  .row :is(small, .q) {
+    color: var(--soft);
+    transition: inherit;
+  }
+  .row > svg {
+    position: absolute;
+    right: calc(var(--gap) + 2px);
+    color: var(--blue);
+    transition:
+      transform 0.45s var(--out),
+      color 0.3s;
+  }
+  .row:where(:hover) > svg {
+    transform: translateX(5px);
+  }
+  .row:where([target]:hover) > svg {
+    transform: translate(2px, -2px);
+  }
+  .row.ask {
+    grid-template-columns: 1fr;
+  }
+  .row:where(.ask) b {
+    font-size: 16px;
+    letter-spacing: -0.015em;
+  }
+  .grp > p:where(:first-child) {
+    height: var(--cap);
+    padding: 0 20px;
+    font-size: 14.5px;
+    line-height: var(--cap);
+    color: var(--soft);
+  }
+  .grp + .grp {
+    margin-top: 12px;
+  }
+  .m {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .none {
+    padding: 15px 20px;
+    color: var(--soft);
+  }
+  .left > .none {
+    padding-inline: 0;
+  }
+  .loading {
+    margin-top: var(--cap);
+    animation: show 0.2s 0.2s backwards;
+  }
+  .list > .loading {
+    margin-inline: 20px var(--gap);
+  }
+  .loading i {
+    display: block;
+    height: 56px;
+    border-top: 1px solid var(--line);
+    background:
+      linear-gradient(#e2eafd 0 0) 0 50% / 16% 13px,
+      linear-gradient(#e9effd 0 0) 38% 50% / 14% 13px,
+      linear-gradient(#e9effd 0 0) 78% 50% / 18% 13px;
+    background-repeat: no-repeat;
+    animation: wait 0.9s ease-in-out infinite alternate;
+  }
+  .loading i:where(:nth-child(2n)) {
+    animation-delay: 0.25s;
+  }
+  .paging {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--soft);
+  }
+  .paging button,
+  .late button,
+  .again {
+    font-weight: 550;
+    color: var(--blue);
+  }
+  .paging button:where(:disabled) {
+    color: var(--soft);
+    opacity: 0.5;
+  }
+  .fresh {
+    margin-top: auto;
+    padding-top: 22px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+  .late {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: white;
+    font-size: 15px;
+  }
+  .late button {
+    flex: none;
+  }
+  .again {
+    align-self: flex-start;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: white;
+  }
+  .only-small {
+    display: none;
+  }
+  /* The picked row is part of the panel, and grows out of it. */
+  .tab {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    border-radius: 16px 0 0 16px;
+    background: var(--blue);
+    transform-origin: 100% 50%;
+    transition:
+      translate 0.5s var(--out),
+      height 0.3s;
+    animation: reach 0.5s 0.08s var(--out) backwards;
+  }
+  .tab::before,
+  .tab::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+  }
+  .tab::before {
+    bottom: calc(100% - 0.5px);
+    background: radial-gradient(circle at 0 0, transparent 17.5px, var(--blue) 18px);
+  }
+  .tab::after {
+    top: calc(100% - 0.5px);
+    background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--blue) 18px);
+  }
+  .hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: translate 0.42s var(--out);
+  }
+  .hover::before {
+    content: "";
+    position: absolute;
+    inset: 1px calc(var(--gap) - 20px) 0 0;
+    border-radius: 14px;
+    background: #e8eefd;
+  }
+
+  /* A page comes in line by line, and its list again when it has loaded. The panel stays. */
+  & :is(.cols, .row, .grp > p, .none) {
+    animation: enter 0.55s 0.1s var(--out) backwards;
+    animation-delay: calc(60ms + sibling-index() * 26ms);
+  }
+  :root[data-way] & :is(h1, .under) {
+    animation: enter 0.6s 0.07s var(--out) backwards;
+  }
+  :root[data-way] & .under {
+    animation-delay: 0.11s;
+  }
+
+  /* Right: understand it, then do it. */
+  .panel {
+    grid-column: 2;
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: start;
-    justify-content: space-between;
-    padding: 32px;
-    overflow: hidden;
-    color: white;
-    margin: -1px;
-    border-radius: var(--round);
-    background:
-      radial-gradient(ellipse at 76% 55%, #598bff 0%, transparent 54%),
-      linear-gradient(140deg, #284cff, #1235cf 75%, #152da8);
-    isolation: isolate;
+    min-width: 0;
+    height: 100%;
+    border-radius: 24px;
+    overflow: clip;
+    color: var(--on);
+    background: radial-gradient(95% 75% at 100% 100%, #1437c2, rgb(20 55 194 / 0) 78%) var(--blue);
   }
-  .release-art:before {
-    content: "";
+  .panel :focus-visible {
+    outline-color: var(--go);
+  }
+  .head {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.4;
-    background: radial-gradient(#fff8 0.8px, transparent 0.8px) 0 0 / 15px 15px;
-    mask-image: linear-gradient(115deg, transparent 13%, black 90%);
-  }
-  .eyeline {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    z-index: 2;
+    top: 19px;
+    right: calc(var(--edge) - 8px);
     font-size: 15px;
-    letter-spacing: -0.02em;
     font-weight: 500;
   }
-  .plates {
-    position: absolute;
-    right: 1%;
-    top: 8%;
-    width: 69%;
-    height: 71%;
-    z-index: -1;
-    filter: drop-shadow(1px 26px 17px #0c1c7950);
-  }
-  .plate {
-    transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.3, 1);
-  }
-  .art-badge {
-    position: absolute;
-    top: 29px;
-    right: 28px;
-    padding: 4px 9px;
-    font-weight: 500;
-    border-radius: 7px;
-    background: #132ea3a6;
-    color: #f4f8ff;
-    font-size: 12px;
-  }
-  .release-result strong {
-    font-size: clamp(52px, 5.3vw, 80px);
-    line-height: 1.12;
-    letter-spacing: -0.075em;
-    overflow-wrap: anywhere;
-    font-weight: 500;
-  }
-  .release-result small {
-    font-size: 0.4em;
-    color: #dae3ff;
-    letter-spacing: -0.045em;
-    line-height: 1;
-  }
-  .release-result p {
-    color: #e0ebff;
-    font-size: 16px;
-    margin-top: 3px;
-  }
-  .calculator {
-    padding: 30px clamp(22px, 2.5vw, 35px);
-  }
-  .calculator > p {
-    margin-top: 7px;
-  }
-  .amount-field {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    margin-top: 19px;
-  }
-  .field-box {
+  .name {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: #f9fbfe;
-    border: 1px solid #d6deec;
-    border-radius: 11px;
-    padding: 12px 15px;
-    margin-top: 7px;
+    gap: 4px;
+    padding: 6px 4px 6px 10px;
+    border-radius: 10px;
+    transition: background 0.2s;
   }
-  .field-box input {
-    font-size: 20px;
-    width: 100%;
-    min-width: 0;
-    outline: none;
+  .name svg {
+    opacity: 0.7;
+    transition: transform 0.45s var(--out);
   }
-  .calculator .field-box input {
-    font-size: 25px;
-    letter-spacing: -0.03em;
+  .name:where(:hover) {
+    background: var(--veil);
   }
-  .field-box:focus-within {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px #204bfc17;
+  .name:where(:hover) svg {
+    transform: translateX(2px);
   }
-  .field-box strong {
-    font-size: 13px;
-    color: var(--quiet);
-  }
-  .quick {
-    display: flex;
-    gap: 7px;
-    margin: 9px 0 18px;
-  }
-  .quick button {
-    padding: 6px 4px;
+  .item {
     flex: 1;
-    color: var(--quiet);
-    background: var(--soft);
-    font-size: 13px;
-    font-weight: 500;
-    border-radius: 7px;
-  }
-  .quick button:where(:hover, [aria-pressed="true"]) {
-    color: var(--accent);
-    background: #e5edff;
-  }
-  .unlock-track {
-    height: 9px;
-    border-radius: 4px;
     display: flex;
-    overflow: hidden;
-    background: #e7ecf5;
-    margin-bottom: 9px;
+    flex-direction: column;
+    min-height: 0;
   }
-  .unlock-track > div {
-    background: var(--blue);
-    transition: width 0.2s;
-  }
-  .unlock-track > :where(div) + div {
-    background: repeating-linear-gradient(115deg, #219771 0 3px, #9be8bf 3px 5px);
-  }
-  .figures > div,
-  .section-heading,
-  .paging,
-  .receipt,
-  .evidence {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-  }
-  .figures > div {
-    padding: 6px 0;
-    font-size: 14px;
-  }
-  .figures dt {
-    color: var(--quiet);
-  }
-  .figures dd {
-    text-align: right;
-    font-weight: 550;
-    overflow-wrap: anywhere;
-  }
-  .positive {
-    color: var(--good);
-  }
-  .paths {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin: 21px 0;
-  }
-  .paths a {
-    display: flex;
-    align-items: center;
-    padding: 26px;
-    gap: 20px;
-  }
-  .paths a:hover {
-    border-color: #8fa4ff;
-  }
-  .paths :where(a) > svg:where(:first-child) {
-    color: var(--accent);
-    background: #eaf0ff;
-    padding: 10px;
-    border-radius: 12px;
-    width: 46px;
-    height: 46px;
-  }
-  .paths :where(a) > svg:where(:last-child) {
-    color: var(--accent);
-    margin-left: auto;
-  }
-  .paths h2 {
-    font-size: 21px;
-    margin-bottom: 4px;
-  }
-  .paths p {
-    max-width: 29ch;
-  }
-  .footnote {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--quiet);
-    padding: 4px;
-  }
-  .footnote p {
-    font-size: 13px;
-  }
-
-  @media (max-width: 1100px) {
-    & {
-      grid-template-columns: 195px minmax(0, 1fr);
-    }
-    .rail {
-      padding-inline: 10px;
-    }
-    .rail :where(nav) a {
-      gap: 10px;
-      padding-inline: 11px;
-    }
-    .release-art {
-      padding: 24px;
-    }
-    .art-badge {
-      top: 22px;
-      right: 15px;
-    }
-    .paths a {
-      padding: 20px;
-      gap: 13px;
-    }
-    .deskbar,
-    .content {
-      width: 93%;
-    }
-  }
-  @media (max-width: 940px) {
-    & {
-      display: block;
-    }
-    .rail {
-      position: static;
-      height: auto;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 3.5%;
-      border-bottom: 1px solid var(--line);
-    }
-    .rail .wordmark {
-      min-height: 48px;
-      padding-left: 0;
-    }
-    .rail nav {
-      display: flex;
-      margin: 0;
-    }
-    .rail-bottom {
-      display: none;
-    }
-    .mobile-tools {
-      display: flex;
-      gap: 18px;
-      width: 91%;
-      margin: 0 auto;
-      padding: 12px 0 max(20px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--line);
-      color: var(--quiet);
-      font-size: 14px;
-    }
-    .mobile-tools a {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 44px;
-    }
-    .deskbar {
-      min-height: 69px;
-    }
-    .content {
-      padding-top: 22px;
-    }
-    .plates {
-      width: 84%;
-      right: 1%;
-      top: 10%;
-    }
-    .paths :where(a) > svg:where(:first-child) {
-      display: none;
-    }
-  }
-  @media (max-width: 760px) {
-    .deskbar {
-      min-height: 0;
-      border: none;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-    .rail {
-      min-height: 68px;
-      flex-direction: column;
-      align-items: start;
-      padding-block: 10px 7px;
-      gap: 8px;
-    }
-    .rail .wordmark {
-      font-size: 22px;
-      gap: 8px;
-    }
-    :where(.rail) .wordmark svg {
-      height: 28px;
-      width: 28px;
-    }
-    .rail nav {
-      width: 100%;
-    }
-    .rail :where(nav) a {
-      flex-direction: column;
-      flex: 1;
-      justify-content: center;
-      font-size: 12px;
-      padding: 8px 0;
-      gap: 5px;
-      white-space: nowrap;
-    }
-    .deskbar > .btn,
-    .deskbar > .account {
-      position: absolute;
-      top: 14px;
-      right: 4%;
-    }
-    .deskbar .btn {
-      padding: 8px 12px;
-      min-height: 40px;
-    }
-    .deskbar,
-    .content {
-      width: 91%;
-    }
-    .content {
-      padding-top: 12px;
-    }
-    .network-name {
-      margin-left: 4px;
-    }
-    .example,
-    .paths {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .release-art {
-      min-height: 214px;
-      padding: 22px;
-    }
-    .release-result strong {
-      font-size: 46px;
-    }
-    .eyeline,
-    .release-result p,
-    .page-intro p {
-      font-size: 14px;
-    }
-    .art-badge {
-      top: 20px;
-      right: 20px;
-    }
-    .page-intro {
-      margin-bottom: 17px;
-    }
-    .plates {
-      width: 47%;
-      height: 75%;
-      right: 0;
-      top: 19%;
-    }
-    .calculator {
-      padding: 21px;
-    }
-    .paths {
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .paths p {
-      max-width: none;
-    }
-    & h2,
-    .paths h2 {
-      font-size: 20px;
-    }
-    .figures > div {
-      align-items: baseline;
-    }
-    .footnote {
-      align-items: flex-start;
-    }
-    .footnote svg {
-      margin-top: 2px;
-    }
-  }
-  @media (max-width: 365px) {
-    .rail :where(nav) a {
-      font-size: 10px;
-    }
-    .release-art {
-      padding: 17px;
-    }
-    .art-badge {
-      top: 16px;
-      right: 14px;
-    }
-    .release-result strong {
-      font-size: 39px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    & :is(button, a, .plate, .unlock-track > div) {
-      transition: none;
-    }
-  }
-  .two-pane {
-    display: grid;
-    align-items: start;
-    grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
-    gap: 20px;
-  }
-  .two-pane > * {
-    min-width: 0;
-  }
-  & .jump {
+  .item[hidden] {
     display: none;
   }
-  .section-heading select {
-    border: 1px solid var(--line);
-    padding: 7px;
-    font-size: 14px;
-    border-radius: 8px;
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.4svh, 22px);
+    min-height: 0;
+    padding: 24px var(--edge) 12px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    container-type: inline-size;
+    /* What does not fit fades out at the top and above the buttons. */
+    mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
   }
-  & summary {
-    cursor: pointer;
-    list-style: none;
-    font-weight: 550;
+  .body > .rows:where(:last-child:not(:only-child)),
+  .body > .more {
+    margin-top: auto;
   }
-  & summary::after {
-    content: "+";
-    float: right;
-  }
-  & details[open] > summary::after {
-    content: "−";
-  }
-  .sample {
-    padding: 24px 29px;
-    margin-top: 20px;
-  }
-  .sample summary {
-    font-size: 18px;
-  }
-  .sample :where(summary) span {
-    background: var(--soft);
-    padding: 5px 9px;
-    border-radius: 6px;
-    color: var(--quiet);
-    font-size: 13px;
-    font-weight: 450;
-    margin-left: 6px;
-  }
-  .create > p,
-  .actions > p,
-  :where(.actions) .notes p,
-  .scenario p {
-    margin-top: 8px;
-  }
-  .create .btn,
-  .actions .btn {
-    width: 100%;
-    margin-top: 18px;
-  }
-  .create .field-box {
-    padding: 10px 13px;
-  }
-  .create .quick {
-    margin-top: 8px;
-  }
-  :where(.create) .quick button {
-    padding-block: 10px;
-  }
-  :is(.create, .actions, .sample, .confirm, .detail, .scenario) .figures {
-    margin: 14px 0;
-  }
-  .figures .total,
-  .scenario,
-  .parties,
-  .detail .figures + .figures {
-    border-top: 1px solid var(--line);
-    margin-top: 10px;
-    padding-top: 14px;
-  }
-  .scenario {
-    margin-top: 18px;
-    padding-top: 20px;
-  }
-  .scenario dd,
-  .figures dd {
-    min-width: 30%;
-  }
-  :where(.scenario) .figures > div {
-    align-items: start;
-  }
-  .scenario dd {
-    max-width: 52%;
-  }
-  .notes p,
-  .scenario p,
-  :where(.scenario) .figures > div {
-    font-size: 13px;
-  }
-  & .warning {
-    background: #fff6e6;
-    color: #815005;
-    border-radius: 9px;
-    padding: 12px 15px;
-  }
-  .warning p {
-    color: inherit;
-  }
-  & [role="alert"] {
-    color: #982302;
-    overflow-wrap: anywhere;
-  }
-  .message {
-    background: #eaf0ff;
-    color: #263f79;
-    font-size: 14px;
-    border-radius: 12px;
-    padding: 15px 20px;
-    margin-bottom: 20px;
-    overflow-wrap: anywhere;
-  }
-  .success {
-    background: #e4f8f1;
-    color: #075537;
-  }
-  .empty {
-    padding: 44px 8px 28px;
-    display: grid;
-    justify-items: center;
-    gap: 9px;
-    text-align: center;
-  }
-  .empty svg {
-    color: var(--accent);
-  }
-  .empty .btn svg {
-    color: inherit;
-  }
-  .empty .btn {
-    margin-top: 14px;
-  }
-  .evidence {
-    margin: 14px 0 0;
-    padding-top: 15px;
-    border-top: 1px solid var(--line);
-    font-size: 12px;
-    color: var(--quiet);
-  }
-  .evidence p {
-    font-size: 13px;
-  }
-  .evidence .link {
-    font-size: 13px;
+  .end {
     flex: none;
+    padding: 4px var(--edge) clamp(18px, 3svh, 26px);
   }
-  .paging {
-    padding-top: 16px;
-    font-size: 14px;
-    color: var(--quiet);
-  }
-  .tabs {
-    display: flex;
-    align-items: center;
-    gap: 23px;
-    margin-bottom: 14px;
-  }
-  .tabs button {
-    padding-bottom: 9px;
-    border-bottom: 2px solid transparent;
-    color: var(--quiet);
-    font-weight: 500;
-  }
-  .tabs button[aria-pressed="true"] {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-  .records,
-  .receipt {
-    margin-top: 16px;
-  }
-  .record,
-  .receipt {
-    padding: 18px 0;
-    border-top: 1px solid var(--line);
-  }
-  .record {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr);
-    gap: 14px;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-  }
-  .record:hover {
-    background: #f9fbff;
-  }
-  .record b,
-  .record span,
-  .record small {
-    display: block;
-  }
-  .record b {
-    font-size: 16px;
-    font-weight: 550;
-    margin: 3px 0;
-  }
-  .record small,
-  .record span,
-  .receipt p {
-    font-size: 13px;
-    color: var(--quiet);
-  }
-  .record-action {
-    text-align: right;
-  }
-  .record-action strong {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--accent);
-    margin-top: 6px;
-  }
-  .receipt strong {
-    text-transform: capitalize;
-    margin-left: 6px;
-  }
-  .detail {
-    margin-top: 18px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .loan-history {
-    margin-top: 20px;
-  }
-  .deadline {
-    margin-bottom: 20px;
-    padding-bottom: 17px;
-    border-bottom: 1px solid var(--line);
-  }
-  .deadline strong {
-    font-size: 17px;
-  }
-  .deadline p {
-    margin-top: 5px;
-  }
-  .actions .calculator {
-    padding: 0;
-  }
-  .parties .mono,
-  .confirm .mono {
-    margin-top: 9px;
-    font:
-      12px / 1.5 ui-monospace,
-      monospace;
-    overflow-wrap: anywhere;
-    color: var(--quiet);
-  }
-  .back {
-    margin-bottom: 16px;
-  }
-  .transaction {
-    display: flex;
-    gap: 13px;
-    align-items: center;
-    position: sticky;
-    top: 10px;
-    z-index: 2;
-    border: 1px solid #15214f18;
-    box-shadow: 0 4px 12px #1129670d;
-  }
-  .transaction > div {
-    margin-right: auto;
-  }
-  :where(.transaction).success p {
-    color: var(--good);
-  }
-  .transaction .link {
-    flex-shrink: 0;
-  }
-  .confirm {
-    margin: auto;
-    width: min(94vw, 560px);
-    color: var(--ink);
-    max-height: 90svh;
-  }
-  .confirm::backdrop {
-    background: #101b3680;
-  }
-  .confirm > p {
-    margin-top: 9px;
-  }
-  .transfer {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
-  }
-  .transfer .mono {
-    margin-top: 3px;
-  }
-  .notes {
-    display: grid;
-    gap: 8px;
-    margin-top: 15px;
-  }
-  .release-result.long strong {
-    font-size: clamp(26px, 3.4vw, 48px);
-  }
-  .release-result.long {
-    max-width: 100%;
+  .item :is(.lab, .title, .rows, .more, .note, .foot, .go, .ends) {
+    animation: show 0.3s backwards;
   }
 
-  @media (max-width: 1150px) {
-    .two-pane:not(.detail) .record {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lab {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .lab svg {
+    display: inline;
+    margin-right: 6px;
+    vertical-align: -3px;
+  }
+  .lab span + span {
+    flex: none;
+  }
+  .lab b {
+    font-weight: 560;
+    color: var(--on);
+  }
+  .lab a,
+  .strip a,
+  .say button {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Fits any amount on one line: --n is its number of characters. */
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 0.17em;
+    margin-left: -0.035em;
+    font-size: min(64px, max(46px, 8.2svh), calc(100cqw / (var(--n) * 0.53 + 1.2)));
+    font-weight: 430;
+    line-height: 1.12;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+  }
+  .big small {
+    font-size: max(0.36em, 15px);
+    font-weight: 480;
+    letter-spacing: -0.03em;
+  }
+  .big label {
+    height: 1.06em;
+    box-shadow: 0 1.5px 0 var(--rule);
+    transition: box-shadow 0.2s;
+    cursor: text;
+  }
+  .big label:where(:hover, :focus-within) {
+    box-shadow: 0 2px 0 var(--go);
+  }
+  .big .sized input {
+    height: 1.06em;
+  }
+  .panel input::placeholder {
+    color: color-mix(in srgb, var(--on) 86%, transparent);
+  }
+  .panel .sub {
+    margin-top: 6px;
+    font-size: 16px;
+    color: var(--dim);
+  }
+  .title {
+    font-size: clamp(26px, 3.9svh, 32px);
+    font-weight: 480;
+    line-height: 1.16;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+
+  /* Digits that turn over the real number, which waits underneath. */
+  .reel {
+    position: relative;
+  }
+  .reel[data-rolling] {
+    color: transparent;
+  }
+  .roll {
+    position: absolute;
+    inset: 0;
+    color: var(--on);
+  }
+  .roll i {
+    position: absolute;
+    top: 0;
+    height: 1lh;
+    overflow: clip;
+    overflow-clip-margin: 0.04em;
+    font-style: normal;
+    mask: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  .roll b {
+    display: block;
+    font-weight: inherit;
+  }
+  .roll u {
+    display: block;
+    height: 1lh;
+    text-align: center;
+    text-decoration: none;
+  }
+  .roll u::before {
+    content: attr(data-digit);
+    margin-inline: -0.2em;
+  }
+
+  /* The arc keeps its shape. On a low screen it gets smaller with everything inside it. */
+  .arc {
+    position: relative;
+    flex: none;
+    width: min(100%, 44svh);
+    margin: clamp(0px, 0.6svh, 6px) auto 0;
+    container-type: inline-size;
+  }
+  .arc svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .arc path {
+    fill: var(--on);
+    stroke: var(--on);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    opacity: var(--light);
+    transition: opacity 0.4s;
+    animation: show 0.4s calc(var(--i) * 10ms) backwards;
+  }
+  .arc :where([data-fine="true"]) path {
+    stroke-width: 3;
+  }
+  .arc .big {
+    position: absolute;
+    inset: auto 0 calc(100% - 50cqw);
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+    font-size: min(20.7cqw, calc(52cqw / (var(--n) * 0.53)));
+    line-height: 1.08;
+  }
+  .arc small {
+    font-size: max(4.9cqw, 14.5px);
+    font-weight: 450;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--dim);
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .arc:where([data-wait="true"]) path {
+    opacity: 0.2;
+    animation: sweep 1.6s calc(var(--i) * 45ms) linear infinite;
+  }
+  .note {
+    margin-bottom: clamp(14px, 2.8svh, 22px);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--dim);
+    text-wrap: pretty;
+  }
+  .note b {
+    font-weight: 560;
+    color: var(--on);
+  }
+
+  .bars {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 4px;
+    height: clamp(38px, 6svh, 56px);
+  }
+  .bars i {
+    --free: clamp(0, var(--up) - var(--i), 1);
+    --past: clamp(
+      0,
+      min(var(--i) + 0.5 - var(--faint-from), var(--faint-to) - var(--i) - 0.5) *
+      99,
+      1
+    );
+
+    border-radius: 4px;
+    background: var(--go);
+    clip-path: inset(calc(46% * (1 - var(--free))) 0 0 round 4px);
+    opacity: calc((0.42 + 0.58 * var(--free)) * (1 - 0.6 * var(--past)));
+    transition:
+      clip-path 0.5s calc(var(--i) * 12ms) var(--out),
+      opacity 0.35s calc(var(--i) * 12ms);
+  }
+  .drag {
+    margin-top: 12px;
+    border-radius: 8px;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .drag .bars {
+    height: clamp(44px, 17svh - 62px, 92px);
+  }
+  .drag i {
+    transition:
+      clip-path 0.35s var(--out),
+      opacity 0.2s;
+  }
+  .grip {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--up) * 5%);
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: -19px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: white;
+    box-shadow:
+      0 0 0 4px white,
+      0 12px 24px -8px rgb(12 19 48 / 0.5);
+    transition: transform 0.3s var(--out);
+  }
+  .drag:where(:hover) .grip {
+    transform: scale(1.08);
+  }
+  .drag:where(:active) .grip {
+    transform: scale(1.16);
+  }
+
+  .go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: var(--go);
+    color: var(--go-on);
+    font-size: 16px;
+    font-weight: 560;
+    white-space: nowrap;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.25s var(--out);
+  }
+  .go:where(:not(:disabled):hover) {
+    background: var(--go-hover);
+  }
+  .go:where(:not(:disabled):active) {
+    transform: scale(0.98);
+  }
+  .go:where(:not(:disabled):hover) svg {
+    animation: pass 0.5s var(--out);
+  }
+  .go.quiet,
+  .go:disabled {
+    background: var(--veil);
+    color: var(--on);
+  }
+  .go.quiet:where(:not(:disabled):hover) {
+    background: color-mix(in srgb, var(--veil), var(--on) 12%);
+  }
+  .go + .go {
+    margin-top: 8px;
+  }
+  .pair {
+    display: flex;
+    gap: 8px;
+  }
+  .pair .go {
+    margin: 0;
+    padding: 0 10px;
+  }
+  .pair .quiet {
+    flex: 0 1 42%;
+  }
+  .foot {
+    min-height: 2.9em;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--dim);
+    text-wrap: pretty;
+  }
+  .hours {
+    border-bottom: 1.5px solid var(--rule);
+    border-radius: 0;
+    text-align: center;
+    font-weight: 600;
+    color: var(--on);
+    field-sizing: content;
+  }
+
+  .rows > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: clamp(6px, 2.3svh - 8px, 10px) 0;
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  :where(.panel) .rows > div:where(:last-child) {
+    padding-bottom: 4px;
+  }
+  /* A review stays in view without scrolling. */
+  :where(.panel) .rows:where(:has(+ .more)) > div {
+    padding-block: clamp(4px, 2.3svh - 12px, 10px);
+  }
+  .rows dt {
+    color: var(--dim);
+  }
+  .rows dt small {
+    margin-left: 8px;
+    font-size: 14px;
+  }
+  .rows dd {
+    flex: none;
+    max-width: 66%;
+    font-weight: 550;
+    text-align: right;
+  }
+  .set label {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    cursor: text;
+  }
+  .set .sized {
+    min-width: 1ch;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    box-shadow: 0 1.5px 0 var(--rule);
+  }
+  .set label:where(:hover, :focus-within) .sized {
+    box-shadow: 0 1.5px 0 var(--go);
+  }
+  .panel .pick {
+    background: var(--veil);
+    color: var(--on);
+  }
+  .big + .pick {
+    margin-top: 14px;
+  }
+  .panel .pick .ink {
+    background: var(--go);
+    color: var(--go-on);
+  }
+  .panel :where(.pick) button:where(:enabled:hover) {
+    background: var(--veil);
+    color: var(--on);
+  }
+
+  .more details {
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .more details::details-content {
+    height: 0;
+    overflow: clip;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        height 0.3s var(--out),
+        content-visibility 0.3s allow-discrete;
     }
-    .two-pane:not(.detail) .record-action {
-      grid-column: 1 / -1;
+  }
+  .more details[open]::details-content {
+    height: auto;
+  }
+  & summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(6px, 2.3svh - 8px, 12px) 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+  & summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+    border: solid currentColor;
+    border-width: 0 1.7px 1.7px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.4s var(--out);
+  }
+  & details[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  .more p {
+    padding-bottom: 10px;
+    font-size: 13.5px;
+  }
+  .more code {
+    display: block;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+    opacity: 0.8;
+  }
+  .more dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 8px;
+    font-size: 13.5px;
+  }
+  /* The same rows outside the panel. */
+  .left :is(.rows, .more) {
+    --rule: var(--line);
+    --dim: var(--soft);
+  }
+
+  .say {
+    order: 2;
+    margin: 0 var(--edge) 10px;
+    font-size: 14.5px;
+    color: var(--dim);
+  }
+  .item .body {
+    order: 1;
+  }
+  .item .end {
+    order: 3;
+  }
+  .strip {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: white;
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.4;
+    animation: rise 0.35s var(--out);
+  }
+  .strip p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .strip > button {
+    flex: none;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  .panel > .strip {
+    margin: 12px 12px 0;
+  }
+  /* A message takes the place of the picture, so the amount and the button stay in view. */
+  .panel:has(> .strip) :is(.head > .name, .arc svg, .ends) {
+    display: none;
+  }
+  .panel:has(> .strip) .arc .big {
+    position: static;
+  }
+  .panel:has(> .strip) .drag .bars {
+    height: 44px;
+  }
+  .panel .strip :focus-visible {
+    outline-color: #7193ff;
+  }
+  .spin {
+    width: 16px;
+    height: 16px;
+    border: 2.2px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .shut,
+  .veil {
+    display: none;
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 12;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 268px;
+    display: grid;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 16px;
+    background: white;
+    color: var(--ink);
+    font-size: 14.5px;
+    box-shadow: 0 30px 60px -20px rgb(10 30 110 / 0.5);
+    animation: open-panel 0.18s ease-out;
+
+    & :is(a, button) {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    & :is(a, button:where(:enabled)):where(:hover) {
+      background: #eaf0fe;
+    }
+    & button:where(:disabled) {
+      opacity: 0.5;
+    }
+    & button:where([aria-pressed]) {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      text-align: left;
     }
-    .two-pane:not(.detail) .record-action strong {
-      margin-top: 0;
+    & button:where([aria-pressed="true"])::after {
+      content: "";
+      width: 11px;
+      height: 6px;
+      margin-right: 3px;
+      border: solid var(--blue);
+      border-width: 0 0 2px 2px;
+      transform: translateY(-2px) rotate(-45deg);
+    }
+    & p {
+      padding: 6px 10px;
+    }
+    & p a {
+      padding: 0;
+      color: var(--blue);
+    }
+    & .rows {
+      --rule: var(--line);
+      --dim: var(--soft);
+
+      padding: 0 10px;
+    }
+    & .rows > div:first-child {
+      border: 0;
+    }
+    & code {
+      padding: 4px 10px 6px;
+      font-size: 12.5px;
+      color: var(--soft);
+      overflow-wrap: anywhere;
+    }
+    & hr {
+      border-color: var(--line);
+      margin: 6px 10px;
     }
   }
-  @media (max-width: 760px) {
-    .two-pane,
-    .detail {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+
+  @media (min-width: 961px) {
+    .arc {
+      width: min(100%, 75svh - 232px);
     }
-    & .jump {
-      display: inline-flex;
-      margin-bottom: 14px;
+    .row[aria-pressed="true"],
+    .row[aria-pressed="true"] :is(small, .q),
+    .row[aria-pressed="true"] > svg {
+      color: var(--on);
     }
-    .sample {
-      padding: 18px;
+    /* The text turns when the tab arrives, not before. */
+    .row[aria-pressed="true"] {
+      transition-delay: 0.08s;
+    }
+    .row[aria-pressed="true"]::before,
+    .row[aria-pressed="true"] + .row::before {
+      opacity: 0;
+    }
+  }
+
+  /* On a low screen, a message also takes the place of the shares. Typing and dragging remain. */
+  @media (min-width: 961px) and (max-height: 740px) {
+    .panel:has(> .strip) .body .pick {
+      display: none;
+    }
+  }
+
+  @media (min-width: 961px) and (max-width: 1180px) {
+    --wide: calc(100% - 56px);
+    --card: 356px;
+    --gap: 26px;
+    --edge: 24px;
+
+    & nav a {
+      padding: 0 14px;
+    }
+    .net > span > span {
+      display: none;
+    }
+    & :is(.cols, .row) {
+      gap: 10px;
+    }
+    .row:where(:not(.ask)) b {
+      font-size: 17px;
+    }
+    .row small {
+      display: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    --edge: 22px;
+
+    .frame {
+      display: block;
+      height: auto;
+      min-height: calc(100svh - 8px);
+      margin: 8px 8px 0;
+      padding: 0 20px 108px;
+      border-radius: 24px 24px 0 0;
+      overflow: visible;
+    }
+    .top {
+      width: auto;
+      height: 62px;
+    }
+    .net {
+      padding: 0 8px;
+    }
+    .holder {
+      position: static;
+    }
+    .menu {
+      top: 60px;
+      right: 0;
+    }
+    .net > span > span {
+      display: none;
+    }
+    .notch {
+      position: fixed;
+      z-index: 20;
+      top: auto;
+      bottom: 0;
+      left: 8px;
+      right: 8px;
+      transform: none;
+      border-radius: 20px 20px 0 0;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -14px 34px -14px rgb(16 40 140 / 0.28);
+    }
+    .notch::before,
+    .notch::after,
+    .tab,
+    .hover,
+    .cols {
+      display: none;
+    }
+    & nav a {
+      flex: 1;
+      justify-content: center;
+      height: 46px;
+      padding: 0;
+    }
+    & main {
+      display: block;
+      width: auto;
+      padding: 16px 0 0;
+    }
+    .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 0;
+    }
+    .outside {
+      display: block;
+      align-self: stretch;
+    }
+    .outside .strip {
+      margin-bottom: 18px;
+    }
+    & h1 {
+      font-size: min(9.2vw, 40px);
+    }
+    .under {
+      flex-direction: column;
+      align-items: flex-start;
       margin-top: 14px;
     }
-    .sample summary {
+    .sub {
       font-size: 16px;
     }
-    .record {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .under .pick {
+      max-width: calc(100% + 20px);
+      margin-left: -14px;
     }
-    .record-action {
-      grid-column: 1 / -1;
-      text-align: left;
+    .under .pick :is(button, .ink span) {
+      padding: 0 14px;
     }
-    .receipt,
-    .transaction,
-    .section-heading {
-      flex-wrap: wrap;
-      gap: 9px;
+    .left {
+      margin: 18px 0 0;
+      padding: 0;
+      overflow: visible;
+      mask: none;
     }
-    .transaction {
-      position: relative;
-      top: 0;
-      z-index: 0;
-      padding: 12px;
+    .loading {
+      margin-top: 0;
     }
-    .transaction > div {
-      flex: 1 0 84%;
+    .left > :not(.list),
+    .list > .loading {
+      margin-inline: 0;
     }
-    & .release-result.long strong {
-      font-size: 25px;
+    .row {
+      grid-template-columns: 1fr auto;
+      gap: 3px 12px;
+      padding: 14px 24px 14px 0;
     }
-    .release-result.long {
-      max-width: 57%;
+    .row::before {
+      left: 0;
+      right: 0;
     }
-    .evidence {
+    .row > :nth-child(2) {
+      justify-self: end;
+    }
+    .row > :nth-child(3),
+    .row > :nth-child(4) {
+      grid-row: 2;
+      font-size: 15px;
+      color: var(--soft);
+    }
+    .row > :nth-child(3) {
+      grid-column: 2;
+      justify-self: end;
+    }
+    .row > :nth-child(4) {
+      grid-column: 1;
+    }
+    .m {
+      position: static;
+      clip-path: none;
+    }
+    .row > .q:nth-child(3) {
+      grid-column: 1;
+      justify-self: start;
+    }
+    .row.two {
+      grid-template-columns: 1fr;
+      padding: 17px 24px 17px 0;
+    }
+    .row.two > :nth-child(2) {
+      justify-self: start;
+      color: var(--soft);
+    }
+    .row.ask {
+      padding: 20px 24px 20px 0;
+      color: var(--blue);
+    }
+    .row > svg:last-child {
+      top: calc(50% - 9px);
+      right: 0;
+      grid-area: auto;
+      color: var(--blue);
+    }
+    button.row:not(.ask)::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border: solid var(--blue);
+      border-width: 1.8px 1.8px 0 0;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .grp > p:where(:first-child),
+    .none {
+      padding-inline: 0;
+    }
+    .late {
       align-items: start;
     }
-    .section-heading h2 {
-      font-size: 19px;
+    .only-small {
+      display: inline-block;
+      order: 1;
+      margin-top: 8px;
     }
-    .section-heading select {
-      font-size: 13px;
+    .fresh {
+      padding-top: 26px;
     }
-    .create {
-      scroll-margin-top: 14px;
+
+    .panel {
+      position: fixed;
+      z-index: 31;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 560px;
+      height: auto;
+      max-height: 94svh;
+      min-height: min(540px, 84svh);
+      margin: 0 auto;
+      border-radius: 24px 24px 0 0;
+      overscroll-behavior: contain;
+      visibility: hidden;
+      transform: translateY(105%);
+      transition:
+        transform 0.5s var(--out),
+        visibility 0s 0.5s;
     }
+    .veil {
+      display: block;
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      background: rgb(12 19 48 / 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    &[data-sheet="true"] .panel {
+      visibility: visible;
+      transform: none;
+      transition: transform 0.5s var(--out);
+    }
+    &[data-sheet="true"] .veil {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .head {
+      position: static;
+      display: flex;
+      align-items: center;
+      padding: 10px 10px 0;
+    }
+    .shut {
+      display: block;
+      margin-left: auto;
+      padding: 8px 12px;
+      font-weight: 550;
+    }
+    .body {
+      padding-top: 14px;
+      overscroll-behavior: contain;
+    }
+    .end {
+      padding-block: 12px calc(18px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 420px) {
+    .brand {
+      gap: 8px;
+      font-size: 18px;
+    }
+    .acct {
+      gap: 2px;
+      font-size: 14.5px;
+    }
+    .net {
+      padding: 0 5px;
+    }
+    .holder .wallet {
+      padding: 0 9px 0 11px;
+    }
+    .under .pick {
+      margin-left: -12px;
+    }
+    .under .pick :is(button, .ink span) {
+      padding: 0 12px;
+    }
+  }
+  @media (max-width: 374px) {
+    .brand {
+      font-size: 0;
+    }
+    .under .pick {
+      margin-left: -8px;
+    }
+    .under .pick :is(button, .ink span) {
+      padding: 0 8px;
+      font-size: 14.5px;
+    }
+  }
+}
+
+/* The page behind an open sheet stays where it is. */
+html:has(.desk[data-sheet="true"]) {
+  overflow: hidden;
+}
+
+/* From one page to another. The old one fades out over the new one, which is live at once. */
+:root[data-way="next"] {
+  --from: 44px;
+}
+:root[data-way="back"] {
+  --from: -44px;
+}
+:root:has(.desk) {
+  &::view-transition {
+    pointer-events: none;
+  }
+  &::view-transition-old(root) {
+    display: none;
+  }
+  &::view-transition-new(root) {
+    animation: none;
+  }
+  &::view-transition-old(.leave) {
+    animation: leave 0.13s ease-out forwards;
+  }
+  /* The blue card stays where it is. Only what is written on it changes. */
+  &::view-transition-old(.fade-out) {
+    animation: leave 0.24s ease-out forwards;
+    --from: 0px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.desk)::view-transition-old(*) {
+    display: none;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 12px);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: calc(var(--from, 0px) * -0.5);
+  }
+}
+@keyframes reach {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: 0 100%;
+  }
+}
+@keyframes sweep {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes pass {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  38% {
+    transform: translateX(10px);
+    opacity: 0;
+  }
+  39% {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes wait {
+  from {
+    opacity: 0.45;
+  }
+}
+@keyframes blink {
+  55% {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
   }
 }

@@ -24,6 +24,9 @@ export type ActivityEvent = {
   timestamp: number
   txHash: string
   ledger: number
+  // The recorded state after this event, and before it unless history has a gap.
+  position: Wire<Position>
+  previous: Wire<Position> | null
 }
 export type Meta = {
   deployment: string

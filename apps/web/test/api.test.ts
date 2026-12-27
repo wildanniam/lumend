@@ -56,7 +56,8 @@ test("invalid or repeated parameters never open a database connection", async ()
   let called = false
   for (const s of [
     "market?deployment=c&kind=offers",
-    "market?deployment=a&kind=offers&term=13",
+    "market?deployment=a&kind=offers&term=0",
+    "market?deployment=a&kind=offers&term=3651",
     "activity?deployment=a&address=G&view=events",
     "positions/00?deployment=a",
     "positions/18446744073709551616?deployment=b",
@@ -169,10 +170,12 @@ test("read-only Postgres responses preserve ledger time, profile, pagination and
       revision,
       "d".repeat(64),
       maker,
-      data,
+      { ...data, revision: String(revision), paid: String(revision * 100) },
     ])
   const events = await get(`${activity}events&limit=1&positionId=1`)
   assert.equal(events.items[0].revision, "2")
+  assert.equal(events.items[0].position.paid, "200")
+  assert.equal(events.items[0].previous.paid, "100")
   assert.equal(
     (await get(`${activity}events&positionId=1&limit=1&cursor=${events.nextCursor}`)).items[0]
       .revision,
