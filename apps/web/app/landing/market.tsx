@@ -13,13 +13,13 @@ const offers = [
 ]
 const words: Record<Side, { text: string; amount: string; xlm: string; due: string }> = {
   borrow: {
-    text: "Get USDC without selling your XLM. Miss the date and the lender can claim what’s still locked.",
+    text: "Get USDC now. Pay it back by the date and all your XLM comes back.",
     amount: "You get",
     xlm: "You lock",
     due: "You repay",
   },
   lend: {
-    text: "Earn fixed interest. If a borrower doesn’t repay, the XLM you claim could be worth less than the loan.",
+    text: "Earn fixed interest. If they don’t pay you back, you get the XLM still locked.",
     amount: "You lend",
     xlm: "Locked for you",
     due: "You receive",

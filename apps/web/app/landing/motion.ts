@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useEffectEvent, useRef } from "react"
+import { ease, still } from "../motion"
 
 export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value))
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -12,6 +13,16 @@ export const settle = (t: number) => 1 - (1 - t) ** 4
 /** One step toward a goal. A higher rate gets there sooner, equally fast on every display. */
 export const chase = (value: number, goal: number, rate: number, dt: number) =>
   Math.abs(goal - value) < 0.0004 ? goal : mix(value, goal, 1 - Math.exp(-dt * rate))
+
+/** Every piece of the collateral answers that it is still there. */
+export function pulse(pieces: HTMLElement) {
+  if (still()) return
+  for (const [i, piece] of [...pieces.children].entries())
+    piece.animate(
+      [{ transform: "none" }, { transform: "scaleY(2.2)", offset: 0.35 }, { transform: "none" }],
+      { duration: 620, delay: i * 16, easing: ease },
+    )
+}
 
 type Step = (now: number, dt: number) => void
 const steps = new Set<Step>()

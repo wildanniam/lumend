@@ -92,9 +92,9 @@ export function Footer() {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="call">
           <h2>
-            Borrow or lend
+            Need USDC?
             <br />
-            on Stellar.
+            Keep your XLM.
           </h2>
           <Launch />
         </div>

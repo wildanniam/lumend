@@ -1,3 +1,4 @@
+import { Dip } from "./landing/dip"
 import { Footer } from "./landing/footer"
 import { Hero } from "./landing/hero"
 import { Market } from "./landing/market"
@@ -19,15 +20,15 @@ const questions = [
   ],
   [
     "Can a lender lose money?",
-    "Yes. If the borrower doesn’t repay in full, the remaining XLM could be worth less than the unpaid amount.",
+    "Yes, if the borrower doesn’t repay in full and the XLM left is worth less than what’s owed. Lenders choose how much XLM they want behind each loan.",
   ],
   [
     "Who sets the terms?",
-    "Borrowers can post a request and lenders can make an offer. Whoever posts sets the amounts, fixed interest and term. You can cancel an open listing. A loan starts when someone accepts.",
+    "You do. Post your own amount, fixed interest and length, or accept what someone else posted. A loan starts when the other side accepts.",
   ],
   [
     "Does Lumend use real funds?",
-    "This version runs on Stellar Testnet. A smart contract holds the collateral. Only test assets are used.",
+    "Not yet. This version runs on Stellar Testnet with test assets only.",
   ],
 ]
 
@@ -38,6 +39,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <Dip />
         <Terms />
         <Market />
         <Walk />

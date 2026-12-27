@@ -1,63 +1,249 @@
+<a href="https://lumend-tau.vercel.app"><img src="docs/images/cover.webp" alt="Lumend, liquidation-free lending on Stellar. The Borrow page lists USDC offers with the XLM to lock, the interest and the time."></a>
+
 # Lumend
 
-Liquidation-free lending on Stellar
+**Borrow against your XLM. Never get liquidated.**
 
-[Open Lumend on Stellar Testnet](https://lumend-tau.vercel.app) or [inspect two settled loans without a wallet](docs/testnet-rehearsal.md#verified-on-21-december-2026). A price drop cannot trigger liquidation. After the deadline the lender can claim the unreleased collateral.
+Lumend is liquidation-free lending on Stellar. Lock XLM, get USDC, and repay by a date you agreed to. XLM can crash in between and nothing happens to your loan.
 
-From **/**, try the illustrative 30-day loan. Choose **Launch App** to browse offers on **Borrow** and requests on **Lend**. **My activity** lists what each loan needs from you, and has an example repayment to try first. A connected Varial wallet on Stellar Testnet can post or take listings, cancel, refund, repay, withdraw and claim on configured deployments. With no manifests, only examples and the wallet check are available. Examples never transfer funds.
+[**Open the app**](https://lumend-tau.vercel.app) · [See it settle on-chain](#live-on-stellar-testnet) · [Run it locally](#run-locally)
+
+Live on Stellar Testnet.
+
+## Right about XLM. Liquidated anyway.
+
+You believe in your XLM. You just need USDC this month. So you borrow against it instead of selling.
+
+Then the market dips. If XLM drops too far, [your XLM can be auctioned](https://docs.blend.capital/users/lending-borrowing/liquidations) to pay the loan. Days later the price is back. The XLM they sold isn't.
+
+<img src="docs/images/problem.webp" alt="The same XLM price in two cards. It falls and then recovers. With most crypto loans the XLM can be sold when it drops too far, and the sold XLM doesn't come back. With Lumend nothing is sold, and paying back the USDC returns all the XLM.">
+
+<sub>Real XLM price from March 27 to April 26, 2025, by [DefiLlama](https://coins.llama.fi/chart/coingecko:stellar?start=1743073200&span=181&period=4h&searchWidth=2h). The marked day is when an example loan of 175 USDC against 1,000 XLM could be auctioned, with the limits of Blend's largest XLM pool on 27 December 2026 and interest left out.</sub>
+
+A forced sale like that can cost [10–30% of what is sold](https://www.bankofcanada.ca/wp-content/uploads/2026/04/sap2026-13.pdf), by a Bank of Canada staff paper's estimate for Aave V3. The only defense is to watch the price day and night.
+
+## You didn't need to sell. You needed time.
+
+We checked every 30-day loan you could have started since January 2021. In 43 out of 100, XLM fell far enough that it could have been sold.
+
+**In 42 of those 43, waiting was enough.** On the repayment date, the XLM was worth enough to pay the debt.
+
+<sub>2,154 start dates with 4-hour prices from DefiLlama, borrowing 60% of the XLM's value at 2.5% interest, with the same Blend limits. For all 30-day loans the XLM covered the debt 99% of the time, for 60 days 95% and for 90 days 89%.</sub>
+
+## So Lumend watches the date, not the price
+
+Zero-liquidation loans were pioneered on Ethereum by [MYSO](https://ethglobal.com/showcase/myso-x1uij), a finalist at ETHOnline 2021. The [idea](https://arxiv.org/abs/2110.13533) is simple: give the loan an end date, and nobody has to care about the price until then. Lumend brings it to Stellar.
+
+<img src="docs/images/outcomes.webp" alt="Two endings of an example loan. If the XLM is worth more than you owe on the due date, repay 82 USDC and take back all 1,000 XLM. If it is worth less, keep the 80 USDC, leave the XLM and owe nothing more.">
+
+**Borrowers sleep through the dips.** No margin calls, no auctions, no price alerts. If XLM takes off, the upside is yours. If it doesn't come back, keep the USDC and walk away. You know your worst case before you sign.
+
+**Lenders earn on their own terms.** Lend 80 USDC against 1,000 XLM. Either 82 USDC comes back, or you own XLM at $0.08, about 30% below its price on 27 December 2026. Think of it as a buy order below the market that pays you when it doesn't fill.
+
+## Pay half, unlock half
+
+And you don't have to wait for the due date. Every payment sends XLM back to you, in the same transaction.
+
+<img src="docs/images/solution.webp" alt="Day 0, lock 1,000 XLM and get 80 USDC. Day 15, pay 41 USDC and get 500 XLM back. Day 30, pay the rest and get the rest.">
+
+- **What you unlock stays yours.** Once XLM is back in your wallet, nothing that happens to the loan can touch it.
+- **Nothing to manipulate.** In February 2026 a manipulated price [drained over $10 million](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain) from a lending pool on Stellar. Lumend never reads a price, so there is nothing to feed it.
+- **Nobody holds the keys.** The contract has no owner, no admin and no upgrade switch. Not even we can change your loan.
+- **Your terms, locked in.** You see the USDC, the XLM, the interest and the due date before you sign. None of them can move afterwards.
+- **Deals close while you're away.** Borrowers post requests and lenders post offers, already funded. The other side can take yours at any hour.
+
+<img src="docs/images/cards.webp" alt="Three panels from the app. Take an offer of 80 USDC for 30 days, set your own terms for 45 days, and repay half of a loan to get 375 XLM back.">
+
+<sub>Panels from the app, shown with sample loans.</sub>
+
+## The market is already here
+
+XLM in, USDC out. That is what fills Blend, the largest lending protocol on Stellar, and it is exactly the pair Lumend is built for.
+
+<img src="docs/images/market.webp" alt="Blend V2 holds 92.5 million dollars in deposits, 87% of it XLM. 24.0 million dollars is borrowed, 99% of it USDC.">
+
+<sub>[DefiLlama](https://defillama.com/protocol/blend-pools-v2), 27 December 2026.</sub>
+
+- **For XLM holders** who need cash now and want their XLM back later.
+- **For USDC lenders** who want a fixed return, or XLM at a price they picked.
+
+| | Pooled lending | Lumend |
+| --- | --- | --- |
+| XLM drops 30% overnight | Your XLM can be sold | Nothing happens |
+| Until you repay | Watch the price | Remember one date |
+| Interest | Moves with demand | Fixed before you sign |
+| Pay back half | You get back what the current price allows | Half your XLM comes back |
+| Price feed | Required | None |
+| Your worst case | Decided by the market | Known on day one |
+
+## Try it
+
+**Without a wallet.** Open [Lumend](https://lumend-tau.vercel.app), choose **Try a price drop** and watch the example loan. In [My activity](https://lumend-tau.vercel.app/activity) you can try an example repayment.
+
+**With a wallet.** You need the [Varial](https://varialwallet.com) browser extension on Testnet. To play both sides, use two accounts.
+
+1. Fund each account with Testnet XLM from [Stellar Lab](https://lab.stellar.org/account/fund). Then add the USDC trustline and get Testnet USDC from [Circle's faucet](https://faucet.circle.com). The [wallet check](https://lumend-tau.vercel.app/check) shows what is missing.
+2. In the **Stellar Testnet** menu choose loans in days, or demo loans in minutes to see a due date pass.
+3. Post an offer on **Lend**, switch account and take it on **Borrow**.
+4. Repay part of it in **My activity** and see the XLM come back.
+5. Switch account to withdraw the USDC. After the due date, claim any XLM still locked.
+
+The first loan may pay a higher network fee, because it extends the contract's storage on Testnet. The app shows the estimate before you sign. If a submission is interrupted, reconnect the same wallet and Lumend checks the saved transaction before letting you send another.
+
+## Live on Stellar Testnet
+
+The same program runs twice. Only the unit of time is different.
+
+| Market | Loan length | Contract |
+| --- | --- | --- |
+| Standard | 1 to 3,650 days | [`CBCH4ZLY…HTN4X`](https://stellar.expert/explorer/testnet/contract/CBCH4ZLYB2VOCEF5QNZ22G6LQGPQEUXUVJLZOKCWVLHXMTYWBDXHTN4X) |
+| Demo | 1 to 3,650 minutes | [`CDME5S6X…N3HJK`](https://stellar.expert/explorer/testnet/contract/CDME5S6XAB52NLFTM2WMYK4PXQ3KOD4FKYQFJHYSV2VYLJLYKM5N3HJK) |
+
+Two loans were settled from start to finish on 21 December 2026.
+
+| What happened | Transaction |
+| --- | --- |
+| Borrower repays half, 50 of 100 XLM returns | [`2cb172b2…`](https://stellar.expert/explorer/testnet/tx/2cb172b2a94ba68ff0bdfe4df018fbdc97aeca7f43339b0456fc65e8bbc479bf) |
+| Borrower repays the rest, the other 50 XLM returns | [`42ff3bc7…`](https://stellar.expert/explorer/testnet/tx/42ff3bc742fb2425d13b7f587b4224b4602ecbb8ee08734b14914ded174bb2b3) |
+| On a second loan the date passes, the lender claims the last 50 XLM | [`dbe40f8a…`](https://stellar.expert/explorer/testnet/tx/dbe40f8aa7d72a94c71e5eefa0989751ad832168db92df7e4d86eedbf21c70d9) |
+
+These loans ran on our first deployment, which offered 7, 14 or 30 days. The current one opens that to any whole number of days, with the same settlement code. [All ten transactions](docs/testnet-rehearsal.md#verified-on-21-december-2026) are listed with their fees and balances.
+
+## How it works
+
+<img src="docs/images/system.webp" alt="The web app sends signed transactions to the Lumend contract. An indexer follows the contract's events into PostgreSQL. A read API serves them back to the web app.">
+
+The contract is the only part that holds funds. It has no owner, no admin function and no upgrade function. If the website or indexer stops, loans and deadlines continue on Stellar.
+
+| Function | Who | What it does |
+| --- | --- | --- |
+| `post_request` | Borrower | Locks XLM and asks for USDC |
+| `fund_offer` | Lender | Locks USDC and offers a loan |
+| `accept` | The other side | Pays the borrower and starts the clock |
+| `cancel`, `refund` | Maker | Returns the funds of an open or expired listing |
+| `repay` | Borrower | Takes USDC and returns the same share of XLM |
+| `withdraw_usdc` | Lender | Collects what the borrower has paid |
+| `claim_remaining` | Lender | After the due date, takes the XLM still locked |
+
+- **Nothing is lost to rounding.** Each release is worked out from the total paid so far, so the final payment returns the exact remainder.
+- **A payment can't be applied twice.** `repay` states how much had been paid when you reviewed it. If that changed, the contract refuses.
+- **You sign what you saw.** The app simulates each transaction and checks its contract, amounts and recipients before it asks the wallet.
+- **An outage is visible.** The indexer saves its place with every batch and the app says when its data is behind.
+
+| Folder | Contents |
+| --- | --- |
+| [`contracts/lumend`](contracts/lumend) | Soroban contract in Rust, with its tests |
+| [`apps/web`](apps/web) | Next.js app, wallet signing and the read API |
+| [`apps/worker`](apps/worker) | Event indexer, deployment and verification tools |
+| [`packages/shared`](packages/shared) | Types, event decoding and database access |
+| [`openspec/specs`](openspec/specs) | What the product must do, as testable scenarios |
 
 ## Run locally
 
-Use Node.js 24.18.0 with Corepack, Rust 1.95.0 with rustup, PostgreSQL 16+ (including pg_config, initdb, pg_ctl and psql), and macOS or Linux (glibc) on arm64 or x86_64. From the repository root run the following commands.
+You need Node.js 24.18.0 with Corepack, Rust 1.95.0 with rustup, and PostgreSQL 16 or later with its server tools (`pg_config`, `initdb`, `pg_ctl`, `psql`). It runs on macOS and glibc Linux, on arm64 or x86_64.
 
 ```sh
 nvm use
 corepack enable
 pnpm install --frozen-lockfile
+pnpm dev
+```
+
+If you use another Node manager, select the version in `.nvmrc`. Then open [localhost:3000](http://localhost:3000) for the landing page, the examples and the wallet check, with no further setup. Live offers and signing need a database and an indexer, described [below](#connect-to-testnet).
+
+## Run the checks
+
+```sh
 rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy --target wasm32v1-none
 export RUSTUP_TOOLCHAIN=1.95.0
 pnpm setup:stellar
 pnpm check
-pnpm dev
 ```
 
-If you use another Node manager, select the version in `.nvmrc` in place of `nvm use`. The setup script verifies the Stellar CLI 30.0.1 archive and installs it in the ignored `.tools/bin` directory. `pnpm check` validates OpenSpec, lints, checks types, runs the TypeScript and Rust tests, and builds Wasm and Next.js. CI uses offline test fixtures and requires no wallet.
+`pnpm setup:stellar` verifies Stellar CLI 30.0.1 and installs it in the ignored `.tools/bin` folder. `pnpm check` needs no wallet or funds and runs these in order.
 
-## Run the contract tests
+| Command | What it covers |
+| --- | --- |
+| `pnpm spec` | The specifications are complete and valid |
+| `pnpm lint`, `pnpm typecheck` | Formatting, lint rules and types |
+| `pnpm test` | Web, worker and shared TypeScript tests |
+| `pnpm check:rust` | Contract tests with local Stellar Asset Contracts |
+| `pnpm build:wasm`, `pnpm check:abi` | Tests of the built Wasm. Its events must rebuild the same positions in a temporary PostgreSQL |
+| `pnpm build` | Production build of the web app |
 
-`pnpm check:rust` exercises the contract with local Stellar Asset Contracts and simulated classic accounts. Then run `pnpm build:wasm && pnpm check:abi` to run the Wasm-only tests, generate temporary TypeScript bindings and compare the emitted events with position reads. The full `pnpm check` runs both stages.
+There is also a browser test that makes a partial payment across two tabs and a reload, with a simulated wallet and network. Install its browser once and start the built app.
 
-The same Wasm supports Standard, which counts a loan in days, and Accelerated, which counts it in minutes. Both take any whole term from 1 to 3,650. Both require the Stellar Testnet network ID, native XLM and Circle Testnet USDC. Listing windows are in seconds. Asset amounts use integer base units with seven decimal places. Repayment must execute before the deadline. From the deadline onward the lender can claim any XLM still locked.
+```sh
+pnpm --filter @lumend/web exec playwright install --only-shell chromium
+pnpm build
+pnpm start
+```
 
-## Use the marketplace
+Then, in a second terminal:
 
-Select loans in days (Standard) or demo loans in minutes (Accelerated) from the **Stellar Testnet** menu. The posting window defaults to 24 hours on both. Posting locks the maker's asset. A counterparty can start the loan while the maker is offline. Review the fixed interest, fee, release and deadline before signing. A price drop cannot trigger a sale. At maturity the lender can claim any remaining XLM and withdraw repayments separately. Loss is possible.
-
-To sign, use localhost or HTTPS and a browser with Web Locks. After an interrupted submission reconnect the same wallet and profile to check the saved hash. Check the receipt before starting a new review. Never clear pending transaction data to force a retry.
+```sh
+pnpm exec tsx apps/web/e2e/wallet.ts 3000
+```
 
 ## Check Testnet accounts
 
-Open [the wallet check](http://localhost:3000/check). Paste two different public Stellar addresses beginning with G or use Varial on Testnet to fill an address. The browser reads public balances and trustlines from Stellar's Testnet providers. Never provide a secret key or recovery phrase.
+Open [the wallet check](http://localhost:3000/check) and paste two public addresses beginning with G, or connect Varial on Testnet. It reads public balances and trustlines only. Never enter a secret key or recovery phrase.
 
-The rehearsal allows for two concurrent 100 XLM loans of 8 USDC each. After account reserves and open liabilities, the borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC. The lender needs 16 USDC and room for the interest and a 50 XLM claim. Both need a Circle USDC trustline and a separate fee allowance of 155 Testnet XLM each for the two journeys. Preflight budgets one acceptance (up to 75 XLM for extending storage) and four other calls (up to 20 XLM each). These limits apply only to Testnet. Review the simulated fee before signing each transaction.
+From the command line, the first command checks the network and assets. The second also checks both accounts.
 
-For the CLI, run `pnpm preflight --network-only` to verify the network and assets. To include accounts, export `LUMEND_BORROWER` and `LUMEND_LENDER` as public addresses and run `pnpm preflight`. Alternatively, copy `.env.example` to `.env`, fill in the two addresses and run `node --env-file=.env --import tsx apps/worker/src/preflight.ts`.
+```sh
+pnpm preflight --network-only
+LUMEND_BORROWER=G... LUMEND_LENDER=G... pnpm preflight
+```
 
-The [specifications](openspec/specs) define the behavior. The [archived checklist](openspec/changes/archive/2026-12-21-build-lumend-marketplace/tasks.md) records verification. The [manifest example](packages/shared/test/manifest.example.ts) contains placeholders. No deployment is required for the wallet check.
+<details>
+<summary>Balances needed for the two-loan rehearsal</summary>
 
+The [rehearsal](docs/testnet-rehearsal.md) opens two loans of 8 USDC against 100 XLM at the same time. After reserves and open liabilities:
 
-## Index contract events
+- The borrower needs 200 XLM, 0.40 USDC for interest and room to receive 16 USDC.
+- The lender needs 16 USDC, and room for the interest and a 50 XLM claim.
+- Each needs a Circle USDC trustline and 155 Testnet XLM set aside for fees. That covers one acceptance (up to 75 XLM, for extending storage) and four other calls (up to 20 XLM each).
 
-The ABI check projects fresh Wasm events into a disposable PostgreSQL cluster on a private Unix socket. Run as a non-root user. It never connects to a hosted database.
+</details>
 
-For [Testnet deployment](docs/deploy-testnet.md) and [hosting, verified TLS, backup and restore](docs/services.md), follow the operator guides. To run a separate local instance, apply `apps/worker/sql/001_index.sql` once to an empty database as its migration owner. Grant `lumend_writer` to a dedicated worker login and `lumend_reader` to a different web login. Set `WORKER_DATABASE_URL` to a direct or **session** connection. Remote databases require verified TLS. Supply the provider CA via the server-only WORKER_DATABASE_CA and READ_DATABASE_CA if needed. The worker uses a session advisory lock per deployment. Set `LUMEND_DEPLOYMENTS` to a JSON array of two [deployment manifests](packages/shared/test/manifest.example.ts), including each contract creation transaction hash. Run `pnpm --filter @lumend/worker start`. To change provider, restart with a trusted Testnet `STELLAR_RPC_URL`. Never put a signing key in either service.
+## Connect to Testnet
+
+The web app reads offers and loans from PostgreSQL. The worker fills it from contract events.
+
+1. Apply `apps/worker/sql/001_index.sql` once to an empty database.
+2. Create two logins. Grant `lumend_writer` to the worker's and `lumend_reader` to the web app's.
+3. Set the variables below, then run `pnpm --filter @lumend/worker start` and restart the web app.
+
+| Variable | Used by | Value |
+| --- | --- | --- |
+| `LUMEND_DEPLOYMENTS` | Both | JSON array of the two [deployment manifests](packages/shared/test/manifest.example.ts). The live pair is at [`/api/deployments`](https://lumend-tau.vercel.app/api/deployments) |
+| `WORKER_DATABASE_URL` | Worker | Direct or session connection with the writer login |
+| `READ_DATABASE_URL` | Web | Connection with the reader login |
+| `WORKER_DATABASE_CA`, `READ_DATABASE_CA` | Each | The provider's CA. Remote databases require verified TLS |
+| `STELLAR_RPC_URL` | Worker | Optional, another trusted Testnet provider |
+
+Neither service needs a signing key, so never give them one. To deploy your own contracts see [Testnet deployment](docs/deploy-testnet.md). For hosting, backup and restore see [operations](docs/services.md).
 
 ## Read API
 
-Set server-only `READ_DATABASE_URL` for the reader login and the same public `LUMEND_DEPLOYMENTS` as the worker. `GET /api/deployments` lists validated profiles. Use a returned `deployment` key on `/api/health`, `/api/positions/{id}`, `/api/market?kind=offers` (or `requests`) and `/api/activity?view=positions&address=G…` (or `events`). Use `term` on market or `positionId` on events to filter. Follow `nextCursor` as `cursor` with the same filters, even on an empty page. Amounts are decimal strings in base units. Check `meta.freshness` and `meta.historyCoverage` independently.
+All endpoints are public and read-only. Amounts are strings in base units, with seven decimal places.
 
-## Verify the loan journeys
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/deployments` | Both markets and their `deployment` keys |
+| `GET /api/health?deployment=KEY` | How far the indexer has read |
+| `GET /api/market?deployment=KEY&kind=offers` | Open offers, or `kind=requests`. Filter with `term` |
+| `GET /api/positions/ID?deployment=KEY` | One loan |
+| `GET /api/activity?deployment=KEY&view=positions&address=G...` | An account's loans, or `view=events` for its history. Filter events with `positionId` |
 
-For a local browser regression, run `pnpm --filter @lumend/web exec playwright install --only-shell chromium` once. After `pnpm build`, run `pnpm start`. In a second terminal run `pnpm exec tsx apps/web/e2e/wallet.ts 3000` from the repository root. This checks one partial payment across two tabs and a reload using synthetic ledgers, disposable in-memory keys and a simulated wallet. No RPC call leaves the browser.
+Follow `nextCursor` as `cursor` with the same filters, even when a page is empty. `meta.freshness` says whether the data is current and `meta.historyCoverage` whether the history is complete.
 
-Use the [Testnet rehearsal and receipt verifier](docs/testnet-rehearsal.md) for the two actual loans. The verifier requires confirmed public transaction hashes from both deployed profiles. Local examples and test fixtures are excluded from that evidence.
+## Good to know
+
+Lumend was built for Stellar Hacks: Full Orbit. It runs on Testnet with test assets and has not been audited.
+
+- **The due date is firm.** After it, the lender can claim the XLM still locked, whatever it is worth.
+- **Lenders take the price risk, and set their terms for it.** If XLM ends below what is owed, the borrower can leave it with them instead of repaying.
+- **The interest is fixed.** Repaying early unlocks XLM sooner but doesn't lower the total.
+- **Very long loans need one more step.** Past about 166 days, stored data may have to be restored before settlement. The app warns you, but can't restore it yet.
