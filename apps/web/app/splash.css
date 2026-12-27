@@ -12,10 +12,17 @@
     inset: 0;
     display: grid;
     place-items: center;
+  }
+  /* The colour is on its own layer. It clears before the arc lands. */
+  .page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: radial-gradient(95% 75% at 100% 100%, #1437c2, rgb(20 55 194 / 0) 78%) var(--blue);
   }
   /* As wide as the arc on the panel of the app, where it ends. */
   .days {
+    position: relative;
     width: min(328px, 74vw);
     transform-origin: 0 0;
   }
@@ -81,6 +88,7 @@
   }
   &[data-away] p {
     opacity: 0;
+    animation: none;
   }
 }
 

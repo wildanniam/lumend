@@ -239,11 +239,13 @@ export function Market({ side }: { side: Side }) {
   useEffect(() => {
     if (loaded) arrive()
   }, [loaded])
+  // Connecting a wallet can show that the chosen listing is one's own.
+  const own = !!data?.items.some((p) => p.id === picked && p.maker === wallet.address)
   // Hold the choice while the list refreshes. A new or closer offer must never replace the one
   // that someone is about to approve.
   useEffect(() => {
-    if (!picked && loaded) pick(first)
-  }, [picked, loaded, first])
+    if ((!picked || own) && loaded) pick(first)
+  }, [picked, own, loaded, first])
   const settle = useEffectEvent(() => {
     const value = amount(text) ?? 0n
     if (value === want) return

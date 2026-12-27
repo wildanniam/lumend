@@ -5,14 +5,16 @@ import { useDesk, useIndexed } from "./context"
 import { side } from "./numbers"
 
 export function usePage<T>(path: string | null, turn?: () => void) {
-  const [previous, set] = useState<string[]>([])
+  const [at, set] = useState({ path, cursors: [] as string[] })
+  // Another list, such as the one of another account, starts at its first page.
+  const previous = at.path === path ? at.cursors : []
   const cursor = previous.at(-1)
   const { data, error, retry } = useIndexed<Page<T>>(
     path ? path + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "") : null,
   )
   const next = data?.nextCursor
   const go = (cursors: string[]) => {
-    set(cursors)
+    set({ path, cursors })
     turn?.()
   }
   const paging =

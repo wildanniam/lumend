@@ -1,19 +1,19 @@
 .desk {
   --ink: #0c1330;
-  --soft: #4a5775;
-  --page: #f3f6fe;
+  --soft: #4d5a78;
   --pale: #e4ebfe;
-  --line: #dae3f8;
+  --line: #e7edfb;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Everything on a page hangs on two lines: the left and the right edge of --wide. */
+  /* Everything on a page hangs on two lines: the left edge of --wide, one --pad in, and the right one. */
   --wide: min(1180px, 100% - 104px);
   --card: 384px;
   --gap: 40px;
   --edge: 28px;
+  --pad: 20px;
   /* The first line of a list is as high as the space above the row that joins the panel. */
   --cap: 46px;
-  --title: clamp(36px, 3.3vw, 46px);
-  /* What is written on the blue panel. */
+  --title: clamp(38px, 3.6vw, 52px);
+  /* What is written on blue, on the page and on the panel. */
   --on: white;
   --dim: #dde6ff;
   --rule: rgb(255 255 255 / 0.22);
@@ -85,7 +85,14 @@
     margin: 12px;
     border-radius: 28px;
     overflow: clip;
-    background: var(--page);
+    /* The sky of the landing page. */
+    background:
+      radial-gradient(60% 55% at 88% 100%, #6f95ff, rgb(111 149 255 / 0) 75%),
+      radial-gradient(50% 45% at 8% 100%, #4a77ff, rgb(74 119 255 / 0) 75%),
+      linear-gradient(#0a1c86, #1338d0 46%, #2c5dfb);
+  }
+  & :is(.top, .intro) :focus-visible {
+    outline-color: white;
   }
   .top {
     position: relative;
@@ -96,6 +103,8 @@
     width: var(--wide);
     height: clamp(60px, 9.3svh, 76px);
     margin: 0 auto;
+    padding-left: var(--pad);
+    color: var(--on);
   }
   .brand {
     display: flex;
@@ -128,26 +137,21 @@
       transform 0.2s;
   }
   .net:where(:hover, [aria-expanded="true"]) {
-    background: var(--pale);
+    background: var(--veil);
   }
   .wallet {
     padding: 0 16px;
-    background: var(--ink);
-    color: white;
+    background: white;
+    color: var(--ink);
   }
-  .wallet:where(:enabled:hover) {
-    background: #232c52;
+  .wallet:where(:enabled:hover, [aria-expanded="true"]) {
+    background: var(--go-hover);
   }
   .wallet:where(:enabled:active) {
     transform: scale(0.97);
   }
   .holder .wallet {
     padding: 0 12px 0 14px;
-    background: white;
-    color: var(--ink);
-  }
-  .holder .wallet:where(:enabled:hover, [aria-expanded="true"]) {
-    background: var(--pale);
   }
 
   /* The menu hangs from the white page above the frame, exactly in the middle. */
@@ -187,7 +191,7 @@
     top: 0;
     left: 0;
     border-radius: 12px;
-    background: #e9effe;
+    background: var(--blue);
     transition:
       translate 0.5s var(--out),
       width 0.5s var(--out);
@@ -206,8 +210,11 @@
     white-space: nowrap;
     transition: color 0.2s;
   }
-  & nav a:where(:hover, [aria-current="page"]) {
+  & nav a:where(:hover) {
     color: var(--ink);
+  }
+  & nav a[aria-current="page"] {
+    color: white;
   }
   & sup {
     top: 0;
@@ -222,20 +229,35 @@
     letter-spacing: 0;
     text-align: center;
   }
+  & [aria-current="page"] sup {
+    background: white;
+    color: var(--blue);
+  }
 
-  /* Two rows: what this page is about, then the list next to the panel. */
+  /* Two rows: what this page is about, then the list next to the panel, both on one white sheet. */
   & main {
+    position: relative;
     display: grid;
     grid-template: auto minmax(0, 560px) / minmax(0, 1fr) var(--card);
     align-content: center;
-    row-gap: clamp(4px, 1.3svh, 10px);
+    row-gap: clamp(18px, 2.7svh, 28px);
     width: var(--wide);
     margin: 0 auto;
-    padding: clamp(10px, 4.4svh, 48px) 0 clamp(18px, 5.4svh, 56px);
+    padding: clamp(8px, 3.3svh, 48px) 0 clamp(22px, 4.1svh, 56px) var(--pad);
+  }
+  /* The same 10 pixels around the panel and around the picked row. An error page has no sheet. */
+  & main:has(> .panel)::before {
+    content: "";
+    grid-area: 2 / 1 / 3 / -1;
+    margin: -10px -10px -10px calc(-10px - var(--pad));
+    border-radius: 30px;
+    background: white;
+    box-shadow: 0 40px 80px -30px rgb(5 14 74 / 0.55);
   }
   /* The height of a one-line headline and its switch, also while the page opens. */
   .intro {
-    grid-column: 1 / -1;
+    grid-area: 1 / 1 / 2 / -1;
+    color: var(--on);
     min-height: calc(var(--title) * 1.14 + clamp(6px, 1.8svh, 14px) + 38px);
   }
   /* The switch and a short note share one line, so the panel starts at the same height everywhere. */
@@ -260,11 +282,8 @@
   .sub {
     max-width: 62ch;
     font-size: 17px;
-    color: var(--soft);
+    color: var(--dim);
     text-wrap: balance;
-  }
-  .opening {
-    color: var(--soft);
   }
   .back {
     display: inline-grid;
@@ -315,20 +334,14 @@
     background: white;
     color: var(--blue);
     cursor: text;
-    box-shadow:
-      inset 0 0 0 1.5px #c4d2fb,
-      0 0 0 0 rgb(36 83 244 / 0);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.3);
     transition: box-shadow 0.25s;
   }
   .fill:where(:hover) {
-    box-shadow:
-      inset 0 0 0 1.5px #7f9cf8,
-      0 0 0 0 rgb(36 83 244 / 0);
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.3);
   }
   .fill:where(:focus-within) {
-    box-shadow:
-      inset 0 0 0 2px var(--blue),
-      0 0 0 5px rgb(36 83 244 / 0.14);
+    box-shadow: 0 0 0 5px rgb(255 255 255 / 0.3);
   }
   .fill input::placeholder {
     color: #6a88f1;
@@ -404,6 +417,11 @@
     margin-left: -16px;
     padding: 0;
     background: none;
+    color: var(--dim);
+  }
+  .under :where(.pick) button:where(:enabled:hover) {
+    background: var(--veil);
+    color: var(--on);
   }
   .under .pick :is(button, .ink span) {
     padding: 0 16px;
@@ -419,17 +437,19 @@
 
   /* Left: find it. The list starts and ends level with the panel, and fades outside of that. */
   .left {
+    grid-area: 2 / 1;
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    margin: -18px 0 -22px -20px;
-    padding: 18px 0 22px;
+    margin: -10px 0 -10px calc(-1 * var(--pad));
+    padding: 10px 0;
     overflow: hidden auto;
     scrollbar-width: none;
-    mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 22px), transparent);
+    mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
   }
   .left > :not(.list) {
-    margin-inline: 20px var(--gap);
+    margin-inline: var(--pad) var(--gap);
   }
   .list {
     position: relative;
@@ -441,7 +461,7 @@
     gap: 16px;
     align-items: center;
     width: 100%;
-    padding: 0 var(--gap) 0 20px;
+    padding: 0 var(--gap) 0 var(--pad);
   }
   .row:where(:has(.q)) {
     grid-template-columns: 1.35fr 1fr 1.1fr;
@@ -478,13 +498,15 @@
     position: relative;
     z-index: 1;
     min-height: round(clamp(46px, 7svh, 56px), 1px);
+    /* Room for the head of the list above it, and for the curve that joins it to the panel below it. */
+    scroll-margin-block: calc(var(--cap) + 10px) 52px;
     transition: color 0.12s;
   }
   .row::before {
     content: "";
     position: absolute;
     top: 0;
-    left: 20px;
+    left: var(--pad);
     right: var(--gap);
     height: 1px;
     background: var(--line);
@@ -526,7 +548,7 @@
   }
   .grp > p:where(:first-child) {
     height: var(--cap);
-    padding: 0 20px;
+    padding: 0 var(--pad);
     font-size: 14.5px;
     line-height: var(--cap);
     color: var(--soft);
@@ -542,7 +564,7 @@
     clip-path: inset(50%);
   }
   .none {
-    padding: 15px 20px;
+    padding: 15px var(--pad);
     color: var(--soft);
   }
   .left > .none {
@@ -553,7 +575,7 @@
     animation: show 0.2s 0.2s backwards;
   }
   .list > .loading {
-    margin-inline: 20px var(--gap);
+    margin-inline: var(--pad) var(--gap);
   }
   .loading i {
     display: block;
@@ -589,7 +611,7 @@
   }
   .fresh {
     margin-top: auto;
-    padding-top: 22px;
+    padding-block: 22px 14px;
     font-size: 14px;
     color: var(--soft);
   }
@@ -600,7 +622,7 @@
     gap: 16px;
     padding: 12px 16px;
     border-radius: 14px;
-    background: white;
+    background: #eff3fe;
     font-size: 15px;
   }
   .late button {
@@ -654,9 +676,9 @@
   .hover::before {
     content: "";
     position: absolute;
-    inset: 1px calc(var(--gap) - 20px) 0 0;
+    inset: 1px calc(var(--gap) - var(--pad)) 0 0;
     border-radius: 14px;
-    background: #e8eefd;
+    background: #eff3fe;
   }
 
   /* A page comes in line by line, and its list again when it has loaded. The panel stays. */
@@ -673,16 +695,19 @@
 
   /* Right: understand it, then do it. */
   .panel {
-    grid-column: 2;
+    grid-area: 2 / 2;
     position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
     height: 100%;
-    border-radius: 24px;
+    border-radius: 20px;
     overflow: clip;
     color: var(--on);
-    background: radial-gradient(95% 75% at 100% 100%, #1437c2, rgb(20 55 194 / 0) 78%) var(--blue);
+    /* Plain where the picked row joins it. */
+    background:
+      radial-gradient(85% 60% at 100% 0, #4a77ff, rgb(74 119 255 / 0) 78%),
+      radial-gradient(95% 75% at 100% 100%, #1437c2, rgb(20 55 194 / 0) 78%), var(--blue);
   }
   .panel :focus-visible {
     outline-color: var(--go);
@@ -1311,6 +1336,11 @@
   @media (min-width: 961px) {
     .arc {
       width: min(100%, 75svh - 232px);
+      margin-block: auto;
+    }
+    /* Leaves the room of the text and the button that are still to come, so the arc does not jump. */
+    .body:has(> .arc[data-wait="true"]):not(:has(.title)) {
+      padding-bottom: 220px;
     }
     .row[aria-pressed="true"],
     .row[aria-pressed="true"] :is(small, .q),
@@ -1372,6 +1402,7 @@
     .top {
       width: auto;
       height: 62px;
+      padding-left: 0;
     }
     .net {
       padding: 0 8px;
@@ -1416,6 +1447,9 @@
       width: auto;
       padding: 16px 0 0;
     }
+    & main:has(> .panel)::before {
+      content: none;
+    }
     .intro {
       display: flex;
       flex-direction: column;
@@ -1448,10 +1482,16 @@
       padding: 0 14px;
     }
     .left {
-      margin: 18px 0 0;
+      margin: 20px 0 0;
       padding: 0;
       overflow: visible;
       mask: none;
+    }
+    .left:has(+ .panel) {
+      margin-inline: -12px;
+      padding: 8px 14px 20px;
+      border-radius: 22px;
+      background: white;
     }
     .loading {
       margin-top: 0;
@@ -1468,6 +1508,10 @@
     .row::before {
       left: 0;
       right: 0;
+    }
+    /* No line at the very top of the sheet. */
+    .row:where(:not(.row ~ .row, p ~ .row))::before {
+      opacity: 0;
     }
     .row > :nth-child(2) {
       justify-self: end;
@@ -1535,7 +1579,7 @@
       margin-top: 8px;
     }
     .fresh {
-      padding-top: 26px;
+      padding-block: 20px 0;
     }
 
     .panel {
