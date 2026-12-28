@@ -1,14 +1,35 @@
-<a href="https://lumend-tau.vercel.app"><img src="docs/images/cover.webp" alt="Lumend, liquidation-free lending on Stellar. The Borrow page lists USDC offers with the XLM to lock, the interest and the time."></a>
+<p align="center">
+  <a href="https://lumend-tau.vercel.app"><img src="docs/images/cover.webp" alt="Lumend, liquidation-free lending on Stellar. The Borrow page lists USDC offers with the XLM to lock, the interest and the time."></a>
+</p>
 
-# Lumend
+<h1 align="center">Lumend</h1>
 
-**Borrow against your XLM. Never get liquidated.**
+<p align="center">
+  <b>Borrow against your XLM. Never get liquidated.</b><br>
+  Lock XLM, get USDC, and repay by a date you agreed to.<br>
+  XLM can crash in between and nothing happens to your loan.
+</p>
 
-Lumend is liquidation-free lending on Stellar. Lock XLM, get USDC, and repay by a date you agreed to. XLM can crash in between and nothing happens to your loan.
+<p align="center">
+  <a href="https://lumend-tau.vercel.app"><b>Open the app</b></a> ·
+  <a href="https://youtu.be/kd3jSUHgq-8"><b>Watch the video</b></a> ·
+  <a href="#live-on-stellar-testnet">See it settle on-chain</a>
+</p>
 
-[**Open the app**](https://lumend-tau.vercel.app) · [**Watch the video**](https://youtu.be/kd3jSUHgq-8) (3:27) · [See it settle on-chain](#live-on-stellar-testnet) · [How to run](#how-to-run)
+<p align="center">
+  <img src="https://img.shields.io/badge/Stellar-Testnet-2448ED?style=for-the-badge&labelColor=34406F&logo=stellar&logoColor=white" alt="Stellar: Testnet">
+  <img src="https://img.shields.io/badge/Soroban-Rust-2448ED?style=for-the-badge&labelColor=34406F&logo=rust&logoColor=white" alt="Soroban: Rust">
+  <img src="https://img.shields.io/badge/Hackathon-Full_Orbit-2448ED?style=for-the-badge&labelColor=34406F" alt="Hackathon: Stellar Hacks Full Orbit">
+  <img src="https://img.shields.io/badge/License-MIT-2448ED?style=for-the-badge&labelColor=34406F" alt="License: MIT">
+</p>
 
-Live on Stellar Testnet.
+<p align="center">
+  <a href="#you-didnt-need-to-sell-you-needed-time">Why it matters</a> ·
+  <a href="#pay-half-unlock-half">What Lumend does</a> ·
+  <a href="#try-it">Try it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#how-to-run">How to run</a>
+</p>
 
 ## Right about XLM. Liquidated anyway.
 
