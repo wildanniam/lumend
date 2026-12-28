@@ -38,7 +38,7 @@ Funded at 08:01:40, due at 08:08:40 and claimed at 08:09:10. The 420-second term
 
 ### Recheck the evidence
 
-The [contract source](https://github.com/wildanniam/lumend/tree/556b171c7360b3be9a70f1753ce117c5b7e603a2/contracts/lumend) produced both instances. The [manifest](testnet-deployments.json) identifies their shared Wasm, immutable time units, XLM and Circle Testnet USDC. With the [local setup](../README.md#run-locally), check the ten [transaction hashes](testnet-receipts.json). Public RPC keeps receipts for a limited time, about a week. After that the explorer links above still show them.
+The [contract source](https://github.com/wildanniam/lumend/tree/556b171c7360b3be9a70f1753ce117c5b7e603a2/contracts/lumend) produced both instances. The [manifest](testnet-deployments.json) identifies their shared Wasm, immutable time units, XLM and Circle Testnet USDC. With the [local setup](../README.md#how-to-run), check the ten [transaction hashes](testnet-receipts.json). Public RPC keeps receipts for a limited time, about a week. After that the explorer links above still show them.
 
 ```sh
 export LUMEND_DEPLOYMENTS="$(cat docs/testnet-deployments.json)"
@@ -68,7 +68,7 @@ Use the confirmed funding time for step 2. The Accelerated deadline is 420 secon
 
 ## Verify without a wallet
 
-From a [clean checkout](../README.md#run-locally), save a JSON file at `.tools/receipts.json`. Replace every placeholder with the corresponding 64-character lowercase transaction hash.
+From a [clean checkout](../README.md#how-to-run), save a JSON file at `.tools/receipts.json`. Replace every placeholder with the corresponding 64-character lowercase transaction hash.
 
 ```json
 {

@@ -6,7 +6,7 @@
 
 Lumend is liquidation-free lending on Stellar. Lock XLM, get USDC, and repay by a date you agreed to. XLM can crash in between and nothing happens to your loan.
 
-[**Open the app**](https://lumend-tau.vercel.app) · [**Watch the video**](https://youtu.be/kd3jSUHgq-8) (3:27) · [See it settle on-chain](#live-on-stellar-testnet) · [Run it locally](#run-locally)
+[**Open the app**](https://lumend-tau.vercel.app) · [**Watch the video**](https://youtu.be/kd3jSUHgq-8) (3:27) · [See it settle on-chain](#live-on-stellar-testnet) · [How to run](#how-to-run)
 
 Live on Stellar Testnet.
 
@@ -138,7 +138,7 @@ The contract is the only part that holds funds. It has no owner, no admin functi
 | [`packages/shared`](packages/shared) | Types, event decoding and database access |
 | [`openspec/specs`](openspec/specs) | What the product must do, as testable scenarios |
 
-## Run locally
+## How to run
 
 The quickest way to try live loans is the [hosted app](https://lumend-tau.vercel.app). To run the web app yourself you only need Node.js 24.18.0 with Corepack.
 
