@@ -99,15 +99,15 @@ The same program runs twice. Only the unit of time is different.
 | Standard | 1 to 3,650 days | [`CBCH4ZLY…HTN4X`](https://stellar.expert/explorer/testnet/contract/CBCH4ZLYB2VOCEF5QNZ22G6LQGPQEUXUVJLZOKCWVLHXMTYWBDXHTN4X) |
 | Demo | 1 to 3,650 minutes | [`CDME5S6X…N3HJK`](https://stellar.expert/explorer/testnet/contract/CDME5S6XAB52NLFTM2WMYK4PXQ3KOD4FKYQFJHYSV2VYLJLYKM5N3HJK) |
 
-Two loans were settled from start to finish on 21 December 2026.
+Two loans were settled from start to finish on these contracts on 27 December 2026.
 
 | What happened | Transaction |
 | --- | --- |
-| Borrower repays half, 50 of 100 XLM returns | [`2cb172b2…`](https://stellar.expert/explorer/testnet/tx/2cb172b2a94ba68ff0bdfe4df018fbdc97aeca7f43339b0456fc65e8bbc479bf) |
-| Borrower repays the rest, the other 50 XLM returns | [`42ff3bc7…`](https://stellar.expert/explorer/testnet/tx/42ff3bc742fb2425d13b7f587b4224b4602ecbb8ee08734b14914ded174bb2b3) |
-| On a second loan the date passes, the lender claims the last 50 XLM | [`dbe40f8a…`](https://stellar.expert/explorer/testnet/tx/dbe40f8aa7d72a94c71e5eefa0989751ad832168db92df7e4d86eedbf21c70d9) |
+| Borrower repays half, 50 of 100 XLM returns | [`bf15c165…`](https://stellar.expert/explorer/testnet/tx/bf15c165ea2bc6779b4cf24948f998e52415fb277debdae25fbed139ed7836ce) |
+| Borrower repays the rest, the other 50 XLM returns | [`4876752b…`](https://stellar.expert/explorer/testnet/tx/4876752b2779d96a06a0adacbb0342e6c571606ee02806d8f0ac34bd32239154) |
+| On a second loan the date passes, the lender claims the last 50 XLM | [`bb880ed7…`](https://stellar.expert/explorer/testnet/tx/bb880ed77fa278506442fa7c46918a1b9cfe22090d84fb963537cac16a6285f8) |
 
-These loans ran on our first deployment, which offered 7, 14 or 30 days. The current one opens that to any whole number of days, with the same settlement code. [All ten transactions](docs/testnet-rehearsal.md#verified-on-21-december-2026) are listed with their fees and balances.
+[All ten transactions](docs/testnet-rehearsal.md#verified-on-27-december-2026) are listed with their amounts and fees. We ran these loans and posted the first listings with our own test accounts, so there is something to try.
 
 ## How it works
 
@@ -140,18 +140,25 @@ The contract is the only part that holds funds. It has no owner, no admin functi
 
 ## Run locally
 
-You need Node.js 24.18.0 with Corepack, Rust 1.95.0 with rustup, and PostgreSQL 16 or later with its server tools (`pg_config`, `initdb`, `pg_ctl`, `psql`). It runs on macOS and glibc Linux, on arm64 or x86_64.
+The quickest way to try live loans is the [hosted app](https://lumend-tau.vercel.app). To run the web app yourself you only need Node.js 24.18.0 with Corepack.
 
 ```sh
-nvm use
+git clone https://github.com/wildanniam/lumend.git
+cd lumend
+nvm install
 corepack enable
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-If you use another Node manager, select the version in `.nvmrc`. Then open [localhost:3000](http://localhost:3000) for the landing page, the examples and the wallet check, with no further setup. Live offers and signing need a database and an indexer, described [below](#connect-to-testnet).
+If you use another Node manager, select the version in `.nvmrc`. Then open [localhost:3000](http://localhost:3000).
+
+- **Works right away:** the landing page, the price drop example, the example repayment in **My activity** and the wallet check.
+- **Needs a database and an indexer:** live offers and signing. Until you [connect them](#connect-to-testnet), **Borrow** and **Lend** say that the Testnet market is offline.
 
 ## Run the checks
+
+The checks also need Rust with rustup, and PostgreSQL 16 or later with its server tools (`pg_config`, `initdb`, `pg_ctl`, `psql`). They run on macOS and glibc Linux, on arm64 or x86_64.
 
 ```sh
 rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy --target wasm32v1-none
@@ -247,3 +254,7 @@ Lumend was built for Stellar Hacks: Full Orbit. It runs on Testnet with test ass
 - **Lenders take the price risk, and set their terms for it.** If XLM ends below what is owed, the borrower can leave it with them instead of repaying.
 - **The interest is fixed.** Repaying early unlocks XLM sooner but doesn't lower the total.
 - **Very long loans need one more step.** Past about 166 days, stored data may have to be restored before settlement. The app warns you, but can't restore it yet.
+
+## License
+
+[MIT](LICENSE). The DM Sans font has its own [Open Font License](apps/web/app/fonts/OFL.txt).
