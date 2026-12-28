@@ -1,44 +1,44 @@
 # Rehearse and verify two Lumend loans
 
-## Verified on 21 December 2026
+## Verified on 27 December 2026
 
-Open either position below without connecting a wallet. Each shows a past Stellar Testnet loan. Two dedicated CLI signers ran the transactions. Each row links to a confirmed transaction. Amounts are wallet changes, with the network fee charged separately to the signer. Times are UTC.
+Open either position below without connecting a wallet. Each shows a past Stellar Testnet loan on the contracts the app uses today. Two test accounts of ours signed the transactions from the command line. Each row links to a confirmed transaction. Amounts are wallet changes, with the network fee charged separately to the signer. Times are UTC.
 
 Borrower `GCUU3E2X4ABW7WE2GCCTRI22PDT5VLTK5FYHMSVOYIJQ24I6ZUWSMPCI`
 
 Lender `GDXDSDGVLRVFN4EIZP4TXYMLKHCBN7FWATJZUYVRPUTMXLYQZY72TXGO`
 
-### [Standard · 30 days · position #1](https://lumend-tau.vercel.app/loans/1?deployment=standard-1768910b71459a72a0252ca063ab1553ce8a5cde13aaf121d2a9e6b4a1980d55)
+### [Standard · 30 days · position #1](https://lumend-tau.vercel.app/loans/1?deployment=standard-60a516185a05c23af8c33f9b4cb4c7dcff32e9767fbcc03000ff913e3f804ba6)
 
-[Contract creation](https://stellar.expert/explorer/testnet/tx/1768910b71459a72a0252ca063ab1553ce8a5cde13aaf121d2a9e6b4a1980d55) · `CCNU624RBZLAHYY4E62MVTP3W2POGZHHS7TAMCTLI5SSXGJ3XZMLO4YD`
+[Contract creation](https://stellar.expert/explorer/testnet/tx/60a516185a05c23af8c33f9b4cb4c7dcff32e9767fbcc03000ff913e3f804ba6) · `CBCH4ZLYB2VOCEF5QNZ22G6LQGPQEUXUVJLZOKCWVLHXMTYWBDXHTN4X`
 
-Repaid early. The original deadline was 20 January 2027 at 15:52:22 UTC.
-
-| Time | Ledger | Signer | Transaction | Wallet change | Fee in XLM |
-| --- | ---: | --- | --- | --- | ---: |
-| 15:51:17 | 6368924 | Lender | [fund_offer](https://stellar.expert/explorer/testnet/tx/60ca8e3c3cecfc493fe75b8e9e68eebe3fa67b9901a1e6e9841f99223f049f4d) | -8 USDC | 14.7822737 |
-| 15:52:22 | 6368937 | Borrower | [accept](https://stellar.expert/explorer/testnet/tx/98d7a57bd3ab9e867d4b10f63d8d398829a1b1aba45697594b101f02a2e9c849) | +8 USDC, -100 XLM | 53.1519635 |
-| 15:52:32 | 6368939 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/2cb172b2a94ba68ff0bdfe4df018fbdc97aeca7f43339b0456fc65e8bbc479bf) | -4.1 USDC, +50 XLM | 0.0015728 |
-| 15:52:47 | 6368942 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/42ff3bc742fb2425d13b7f587b4224b4602ecbb8ee08734b14914ded174bb2b3) | -4.1 USDC, +50 XLM | 0.0015728 |
-| 15:52:57 | 6368944 | Lender | [withdraw_usdc](https://stellar.expert/explorer/testnet/tx/ff3d5bc83db4cdc647a32df8d635eebfb0395c7209f6a9b90aac1e7980a37a98) | +8.2 USDC | 0.0010822 |
-
-### [Accelerated demo · 7 minutes · position #1](https://lumend-tau.vercel.app/loans/1?deployment=accelerated-cfa41305aa249b3adf5ec940e8076eaec1324e54825be6b3714b912a79fdabd4)
-
-[Contract creation](https://stellar.expert/explorer/testnet/tx/cfa41305aa249b3adf5ec940e8076eaec1324e54825be6b3714b912a79fdabd4) · `CDMMRD4XYCN2KZAXZ3RDKY2WPQL7UBYJULNX6KPEXQBVZKVA6QBHEXHS`
-
-Funded at 15:53:27, due at 16:00:27 and claimed at 16:00:47. The 420-second term elapsed on Testnet. The borrower’s signing process exited after posting. Only the lender signed the funding call.
+Repaid early. The original deadline was 26 January 2027 at 08:01:35 UTC.
 
 | Time | Ledger | Signer | Transaction | Wallet change | Fee in XLM |
 | --- | ---: | --- | --- | --- | ---: |
-| 15:53:12 | 6368947 | Borrower | [post_request](https://stellar.expert/explorer/testnet/tx/14cd2121b6d73ea9c05baa33072432cb431cc333d56ccc3b13fc9efcee2732ef) | -100 XLM | 0.2579375 |
-| 15:53:27 | 6368950 | Lender | [accept](https://stellar.expert/explorer/testnet/tx/29d439648bfc314e240d0fc8a129b5bb3634b215494e46a114d58044497e4851) | -8 USDC, borrower +8 USDC | 0.0187378 |
-| 15:53:42 | 6368953 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/a626337b2b9b6693cc9dd61ea31f2007b642a944ec91b550a04003ef97c0aef8) | -4.1 USDC, +50 XLM | 0.0836436 |
-| 16:00:47 | 6369038 | Lender | [claim_remaining](https://stellar.expert/explorer/testnet/tx/dbe40f8aa7d72a94c71e5eefa0989751ad832168db92df7e4d86eedbf21c70d9) | +50 XLM | 0.0010598 |
-| 16:01:02 | 6369041 | Lender | [withdraw_usdc](https://stellar.expert/explorer/testnet/tx/7243b0f8d861e550b945605bcdaa658df19b40db118791f3bbf54dedde001fd2) | +4.1 USDC | 0.0010822 |
+| 08:01:25 | 6466965 | Lender | [fund_offer](https://stellar.expert/explorer/testnet/tx/fbdd48f379159d449bc991c4572ba2f632f213a57bfb70f21c7dae2dcd4dd722) | -8 USDC | 0.0310661 |
+| 08:01:35 | 6466967 | Borrower | [accept](https://stellar.expert/explorer/testnet/tx/26457d86ba97516a08df9b99cc73fda6b99e6fb9f3774dccc3ea7d01315e22cb) | +8 USDC, -100 XLM | 0.0624197 |
+| 08:01:50 | 6466970 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/bf15c165ea2bc6779b4cf24948f998e52415fb277debdae25fbed139ed7836ce) | -4.1 USDC, +50 XLM | 0.0015691 |
+| 08:02:00 | 6466972 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/4876752b2779d96a06a0adacbb0342e6c571606ee02806d8f0ac34bd32239154) | -4.1 USDC, +50 XLM | 0.0015691 |
+| 08:02:05 | 6466973 | Lender | [withdraw_usdc](https://stellar.expert/explorer/testnet/tx/a1ff401704b6835fe6a4343153cfe94b6071bf04e59c9a3b6164709d51372b32) | +8.2 USDC | 0.0010785 |
+
+### [Accelerated demo · 7 minutes · position #1](https://lumend-tau.vercel.app/loans/1?deployment=accelerated-132d1754c0730590c9191b57f8fbcb695155bf54a7c71b4eba89c4140f26ac4a)
+
+[Contract creation](https://stellar.expert/explorer/testnet/tx/132d1754c0730590c9191b57f8fbcb695155bf54a7c71b4eba89c4140f26ac4a) · `CDME5S6XAB52NLFTM2WMYK4PXQ3KOD4FKYQFJHYSV2VYLJLYKM5N3HJK`
+
+Funded at 08:01:40, due at 08:08:40 and claimed at 08:09:10. The 420-second term elapsed on Testnet. Only the lender signed the funding call.
+
+| Time | Ledger | Signer | Transaction | Wallet change | Fee in XLM |
+| --- | ---: | --- | --- | --- | ---: |
+| 08:01:30 | 6466966 | Borrower | [post_request](https://stellar.expert/explorer/testnet/tx/4cd6f18c8e4b3f3573ca9da1764683b1824f1b72ddbc0cb3c67339a3a4f530c6) | -100 XLM | 0.0309988 |
+| 08:01:40 | 6466968 | Lender | [accept](https://stellar.expert/explorer/testnet/tx/8ab23b6648d35545bd038e22ca04b49f13c8d187092930b140c7caad56b7ad61) | -8 USDC, borrower +8 USDC | 0.0031944 |
+| 08:01:55 | 6466971 | Borrower | [repay](https://stellar.expert/explorer/testnet/tx/aa6884d07d423bf53665798b8725b91ea0fb1e814eed3301ed2c192bb3a0a7aa) | -4.1 USDC, +50 XLM | 0.0111200 |
+| 08:09:10 | 6467058 | Lender | [claim_remaining](https://stellar.expert/explorer/testnet/tx/bb880ed77fa278506442fa7c46918a1b9cfe22090d84fb963537cac16a6285f8) | +50 XLM | 0.0010563 |
+| 08:09:15 | 6467059 | Lender | [withdraw_usdc](https://stellar.expert/explorer/testnet/tx/5c33bb43cc9f94e4550fb3119a8125f59636f47f0992432d322695a6516747ee) | +4.1 USDC | 0.0010787 |
 
 ### Recheck the evidence
 
-The [contract source](https://github.com/wildanniam/lumend/tree/3438bad8c666ca158a9725e4a04e8512962d9c6a/contracts/lumend) produced both instances. The [manifest](testnet-deployments.json) identifies their shared Wasm, immutable time units, XLM and Circle Testnet USDC. From the [local setup](../README.md#run-locally), check the ten [transaction hashes](testnet-receipts.json) while the RPC still retains the receipts.
+The [contract source](https://github.com/wildanniam/lumend/tree/556b171c7360b3be9a70f1753ce117c5b7e603a2/contracts/lumend) produced both instances. The [manifest](testnet-deployments.json) identifies their shared Wasm, immutable time units, XLM and Circle Testnet USDC. With the [local setup](../README.md#run-locally), check the ten [transaction hashes](testnet-receipts.json). Public RPC keeps receipts for a limited time, about a week. After that the explorer links above still show them.
 
 ```sh
 export LUMEND_DEPLOYMENTS="$(cat docs/testnet-deployments.json)"
@@ -46,9 +46,9 @@ pnpm exec tsx apps/worker/src/ops/testnet.ts verify
 pnpm exec tsx apps/worker/src/proof/verify.ts docs/testnet-receipts.json
 ```
 
-At ledger 6368919 the borrower had 9,997.5811843 spendable XLM and 2 USDC. The lender had 9,989.312022 spendable XLM and 20 USDC. Both had authorized trustlines and 1.5 XLM reserved. The borrower's fees totaled 53.4966902 XLM and the lender's 14.8042357 XLM. Final balances including reserves matched Horizon at 9,895.5844941 XLM and 5.70 USDC for the borrower and 10,026.0077863 XLM and 16.30 USDC for the lender.
+Both commands passed on 28 December 2026. The second also simulated a duplicate claim without submitting it, and the contract refused it with `NothingDue`.
 
-**Test boundaries.** A controlled refusal before the first signature left the sequence unchanged. A fresh review then succeeded. Each transaction used a separate CLI signing process. Real browser extension signing was not tested. Two unsigned Testnet simulations rejected an early claim (`TooEarly`) and a duplicate claim (`NothingDue`). Neither submitted a transaction. The price drop on the landing page is illustrative. No real funds or customers were involved.
+**Test boundaries.** These loans were signed from the command line, not with a browser extension. The price drop on the landing page is illustrative. No real funds or customers were involved.
 
 ## Collect public receipts
 
