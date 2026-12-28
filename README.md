@@ -1,14 +1,35 @@
-<a href="https://lumend-tau.vercel.app"><img src="docs/images/cover.webp" alt="Lumend, liquidation-free lending on Stellar. The Borrow page lists USDC offers with the XLM to lock, the interest and the time."></a>
+<p align="center">
+  <a href="https://lumend-tau.vercel.app"><img src="docs/images/cover.webp" alt="Lumend, liquidation-free lending on Stellar. The Borrow page lists USDC offers with the XLM to lock, the interest and the time."></a>
+</p>
 
-# Lumend
+<h1 align="center">Lumend</h1>
 
-**Borrow against your XLM. Never get liquidated.**
+<p align="center">
+  <b>Borrow against your XLM. Never get liquidated.</b><br>
+  Lock XLM, get USDC, and repay by a date you agreed to.<br>
+  XLM can crash in between and nothing happens to your loan.
+</p>
 
-Lumend is liquidation-free lending on Stellar. Lock XLM, get USDC, and repay by a date you agreed to. XLM can crash in between and nothing happens to your loan.
+<p align="center">
+  <a href="https://lumend-tau.vercel.app"><b>Open the app</b></a> ·
+  <a href="https://youtu.be/kd3jSUHgq-8"><b>Watch the video</b></a> ·
+  <a href="#live-on-stellar-testnet">See it settle on-chain</a>
+</p>
 
-[**Open the app**](https://lumend-tau.vercel.app) · [See it settle on-chain](#live-on-stellar-testnet) · [Run it locally](#run-locally)
+<p align="center">
+  <img src="https://img.shields.io/badge/Stellar-Testnet-2448ED?style=for-the-badge&labelColor=34406F&logo=stellar&logoColor=white" alt="Stellar: Testnet">
+  <img src="https://img.shields.io/badge/Soroban-Rust-2448ED?style=for-the-badge&labelColor=34406F&logo=rust&logoColor=white" alt="Soroban: Rust">
+  <img src="https://img.shields.io/badge/Hackathon-Full_Orbit-2448ED?style=for-the-badge&labelColor=34406F" alt="Hackathon: Stellar Hacks Full Orbit">
+  <img src="https://img.shields.io/badge/License-MIT-2448ED?style=for-the-badge&labelColor=34406F" alt="License: MIT">
+</p>
 
-Live on Stellar Testnet.
+<p align="center">
+  <a href="#you-didnt-need-to-sell-you-needed-time">Why it matters</a> ·
+  <a href="#pay-half-unlock-half">What Lumend does</a> ·
+  <a href="#try-it">Try it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#how-to-run">How to run</a>
+</p>
 
 ## Right about XLM. Liquidated anyway.
 
@@ -32,7 +53,9 @@ We checked every 30-day loan you could have started since January 2021. In 43 ou
 
 ## So Lumend watches the date, not the price
 
-Zero-liquidation loans were pioneered on Ethereum by [MYSO](https://ethglobal.com/showcase/myso-x1uij), a finalist at ETHOnline 2021. The [idea](https://arxiv.org/abs/2110.13533) is simple: give the loan an end date, and nobody has to care about the price until then. Lumend brings it to Stellar.
+A price can do anything in a night. A date can't. So every Lumend loan runs on one: agree on it up front, and until it comes, nobody can sell your XLM. Not at minus 30%. Not at minus 90%.
+
+It is an open market, built for Stellar. Borrowers ask for the loan they want, lenders offer the loan they like, and the contract keeps both to the deal.
 
 <img src="docs/images/outcomes.webp" alt="Two endings of an example loan. If the XLM is worth more than you owe on the due date, repay 82 USDC and take back all 1,000 XLM. If it is worth less, keep the 80 USDC, leave the XLM and owe nothing more.">
 
@@ -138,7 +161,7 @@ The contract is the only part that holds funds. It has no owner, no admin functi
 | [`packages/shared`](packages/shared) | Types, event decoding and database access |
 | [`openspec/specs`](openspec/specs) | What the product must do, as testable scenarios |
 
-## Run locally
+## How to run
 
 The quickest way to try live loans is the [hosted app](https://lumend-tau.vercel.app). To run the web app yourself you only need Node.js 24.18.0 with Corepack.
 

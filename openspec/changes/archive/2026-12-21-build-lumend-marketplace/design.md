@@ -223,7 +223,7 @@ B boleh dimulai lebih dahulu agar waktunya bertepatan dengan demo. Catat profil,
 | Kriteria | Bukti yang dituju |
 | --- | --- |
 | Working product · 30, pemecah seri | Jalankan dari checkout bersih. Dua akun, satu pinjaman, bukti hash sebelum dan sesudah. Ulangi kasus telat dengan posisi terpisah. |
-| Innovation · 25 | Perlihatkan XLM kembali sebelum lunas dan absennya pemicu likuidasi harga. Akui inspirasi [MYSO](https://github.com/mysofinance/v2) dan bandingkan mekanisme dengan [Lumbung](https://github.com/MOONAJI/Lumbung/blob/59f6400f911b17d74e2e969563e605fddae111a7/contracts/notes/src/lib.rs#L442-L483). |
+| Innovation · 25 | Perlihatkan XLM kembali sebelum lunas dan absennya pemicu likuidasi harga. Bandingkan mekanisme dengan [Lumbung](https://github.com/MOONAJI/Lumbung/blob/59f6400f911b17d74e2e969563e605fddae111a7/contracts/notes/src/lib.rs#L442-L483). |
 | Market fit · 25 | Tunjukkan satu penawaran identik ke pemegang XLM dan USDC. Uji apa yang mereka pahami, syarat yang ditolak dan alasannya. Catat jika belum ada wawancara. |
 | Code quality · 20 | ABI dan unit konsisten, uji otorisasi dan konservasi aset, log kegagalan yang berguna, CI, README yang menunjukkan keterbatasan dan bukti build. |
 

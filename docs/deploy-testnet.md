@@ -4,7 +4,7 @@ Run from the repository root on the operator's machine. The web and worker servi
 
 ## Review the build
 
-Use the [pinned toolchain](../README.md#run-locally). The following commands use local tests and read the compiled Wasm. They do not submit transactions.
+Use the [pinned toolchain](../README.md#how-to-run). The following commands use local tests and read the compiled Wasm. They do not submit transactions.
 
 ```sh
 pnpm setup:stellar
