@@ -32,7 +32,9 @@ We checked every 30-day loan you could have started since January 2021. In 43 ou
 
 ## So Lumend watches the date, not the price
 
-Zero-liquidation loans were pioneered on Ethereum by [MYSO](https://ethglobal.com/showcase/myso-x1uij), a finalist at ETHOnline 2021. The [idea](https://arxiv.org/abs/2110.13533) is simple: give the loan an end date, and nobody has to care about the price until then. Lumend brings it to Stellar.
+A price can do anything in a night. A date can't. So every Lumend loan runs on one: agree on it up front, and until it comes, nobody can sell your XLM. Not at minus 30%. Not at minus 90%.
+
+It is an open market, built for Stellar. Borrowers ask for the loan they want, lenders offer the loan they like, and the contract keeps both to the deal.
 
 <img src="docs/images/outcomes.webp" alt="Two endings of an example loan. If the XLM is worth more than you owe on the due date, repay 82 USDC and take back all 1,000 XLM. If it is worth less, keep the 80 USDC, leave the XLM and owe nothing more.">
 
