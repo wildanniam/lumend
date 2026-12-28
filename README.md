@@ -6,7 +6,7 @@
 
 Lumend is liquidation-free lending on Stellar. Lock XLM, get USDC, and repay by a date you agreed to. XLM can crash in between and nothing happens to your loan.
 
-[**Open the app**](https://lumend-tau.vercel.app) · [See it settle on-chain](#live-on-stellar-testnet) · [Run it locally](#run-locally)
+[**Open the app**](https://lumend-tau.vercel.app) · [**Watch the video**](https://youtu.be/kd3jSUHgq-8) (3:27) · [See it settle on-chain](#live-on-stellar-testnet) · [Run it locally](#run-locally)
 
 Live on Stellar Testnet.
 
