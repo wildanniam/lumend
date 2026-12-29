@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { Slide } from "../controls"
+import { Slide, useCut } from "../controls"
 import { arrive } from "../splash"
 import type { Preview } from "../wallet"
 import { type Update, useWallet } from "../wallet"
@@ -115,9 +115,10 @@ function Nav() {
   const account = wallet.address
   const now = data?.meta.indexedCloseTime ?? null
   const turns = account ? items.filter((p) => task(p, account, now, profile).turn).length : 0
+  const box = useCut<HTMLElement>('[aria-current="page"]')
   return (
-    <nav aria-label="Main">
-      <Slide className="here" rest='[aria-current="page"]' over="a" />
+    <nav aria-label="Main" ref={box}>
+      <Slide className="near" over='a:not([aria-current="page"])' />
       {pages.map(([title, route]) => (
         <Link key={route} href={href(route)} aria-current={path === route ? "page" : undefined}>
           {title}
@@ -129,6 +130,17 @@ function Nav() {
           )}
         </Link>
       ))}
+      <span
+        className="here"
+        aria-hidden="true"
+        data-off={!pages.some(([, route]) => route === path)}
+      >
+        {pages.map(([title, route]) => (
+          <span key={route} data-name={title}>
+            {route === "/activity" && turns > 0 && <sup data-name={turns} />}
+          </span>
+        ))}
+      </span>
     </nav>
   )
 }
