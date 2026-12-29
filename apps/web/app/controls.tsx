@@ -56,28 +56,16 @@ export function Slide({ className, rest, over }: Record<"className", string> & M
 type Marks = { rest?: string; over?: string }
 
 /**
- * A switch. A bright copy of its labels is cut to the chosen one, so each letter changes color
- * exactly when the edge passes it.
+ * Measures the chosen label for a bright copy of all labels that is cut to it. Each letter then
+ * changes color exactly when the edge passes it.
  */
-export function Pick<T extends string | number>({
-  label,
-  options,
-  value,
-  change,
-  disabled,
-}: {
-  label: string
-  options: readonly (readonly [value: T, name: string])[]
-  value?: T
-  change: (value: T) => void
-  disabled?: boolean
-}) {
-  const box = useRef<HTMLFieldSetElement>(null)
+export function useCut<T extends HTMLElement>(chosen: string) {
+  const box = useRef<T>(null)
   useLayoutEffect(() => {
     const node = box.current
     if (!node) return
     function cut() {
-      const on = node?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      const on = node?.querySelector<HTMLElement>(chosen)
       if (!node || !on) return
       // Appear in place the first time, then slide.
       node.dataset.still = String(!node.style.getPropertyValue("--left"))
@@ -91,6 +79,24 @@ export function Pick<T extends string | number>({
     watch.observe(node)
     return () => watch.disconnect()
   })
+  return box
+}
+
+/** A switch with the chosen label in a bright copy. */
+export function Pick<T extends string | number>({
+  label,
+  options,
+  value,
+  change,
+  disabled,
+}: {
+  label: string
+  options: readonly (readonly [value: T, name: string])[]
+  value?: T
+  change: (value: T) => void
+  disabled?: boolean
+}) {
+  const box = useCut<HTMLFieldSetElement>('[aria-pressed="true"]')
   return (
     <fieldset className="pick" ref={box}>
       <legend className="unseen">{label}</legend>

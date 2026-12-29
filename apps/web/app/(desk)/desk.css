@@ -186,17 +186,41 @@
     display: flex;
     gap: 2px;
   }
-  .here {
+  /* The open page stays blue. A pale mark follows the mouse over the others. */
+  .near {
     position: absolute;
     top: 0;
     left: 0;
     border-radius: 12px;
-    background: var(--blue);
+    background: #e6ecfe;
     transition:
-      translate 0.5s var(--out),
-      width 0.5s var(--out);
+      translate 0.42s var(--out),
+      width 0.42s var(--out);
+    animation: show 0.2s;
   }
-  & nav a {
+  .here {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: inherit;
+    background: var(--blue);
+    color: white;
+    pointer-events: none;
+    clip-path: inset(0 var(--right, 100%) 0 var(--left, 0px) round 12px);
+    transition:
+      clip-path 0.5s var(--out),
+      opacity 0.2s;
+  }
+  .here:where([data-off="true"]) {
+    opacity: 0;
+  }
+  & nav[data-still="true"] .here {
+    transition: none;
+  }
+  .here :is(span, sup)::before {
+    content: attr(data-name);
+  }
+  & nav :is(a, .here span) {
     position: relative;
     display: flex;
     align-items: center;
@@ -206,15 +230,14 @@
     border-radius: 12px;
     font-size: 15.5px;
     font-weight: 500;
-    color: #33405f;
     white-space: nowrap;
+  }
+  & nav a {
+    color: #33405f;
     transition: color 0.2s;
   }
   & nav a:where(:hover) {
-    color: var(--ink);
-  }
-  & nav a[aria-current="page"] {
-    color: white;
+    color: var(--blue);
   }
   & sup {
     top: 0;
@@ -229,7 +252,7 @@
     letter-spacing: 0;
     text-align: center;
   }
-  & [aria-current="page"] sup {
+  .here sup {
     background: white;
     color: var(--blue);
   }
@@ -1436,7 +1459,7 @@
     .cols {
       display: none;
     }
-    & nav a {
+    & nav :is(a, .here span) {
       flex: 1;
       justify-content: center;
       height: 46px;
