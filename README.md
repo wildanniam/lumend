@@ -5,9 +5,9 @@
 <h1 align="center">Lumend</h1>
 
 <p align="center">
-  <b>Borrow against your XLM. Never get liquidated.</b><br>
-  Lock XLM, get USDC, and repay by a date you agreed to.<br>
-  XLM can crash in between and nothing happens to your loan.
+  <b>The price drops. Your XLM stays.</b><br>
+  Borrow USDC without selling your XLM, and repay by a date you agreed to.<br>
+  No price can liquidate you, and every payment brings XLM back.
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ It is an open market, built for Stellar. Borrowers ask for the loan they want, l
 
 **Borrowers sleep through the dips.** No margin calls, no auctions, no price alerts. If XLM takes off, the upside is yours. If it doesn't come back, keep the USDC and walk away. You know your worst case before you sign.
 
-**Lenders earn on their own terms.** Lend 80 USDC against 1,000 XLM. Either 82 USDC comes back, or you own XLM at $0.08, about 30% below its price on 27 December 2026. Think of it as a buy order below the market that pays you when it doesn't fill.
+**Lenders earn on their own terms.** Either you're paid back with interest, or you get XLM at the price you picked. Lend 80 USDC against 1,000 XLM, and you end up with 82 USDC or with XLM at $0.08, about 30% below its price on 27 December 2026.
 
 ## Pay half, unlock half
 
